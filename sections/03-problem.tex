@@ -8,6 +8,16 @@ Consider a computing continuum in which application requests can be dispatched t
 
 In an Industry 4.0 scenario, inspection and anomaly detection services may compete for computational resources whose availability changes with production cycles. In smart cities, traffic analysis services may experience fluctuating demand associated with urban activity. In smart agriculture, environmental analysis and irrigation recommendations may tolerate longer response times, although the underlying computational infrastructure can still exhibit rapidly changing workloads. These scenarios illustrate different application timing requirements rather than measured domain-specific workloads.
 
+% The approved illustration is included when the PNG is present.
+\IfFileExists{figures/use-cases.png}{
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=\linewidth]{figures/use-cases.png}
+ \caption{Motivating use cases for service binding under uncertain resource telemetry: industrial inspection, urban traffic analytics, and agricultural monitoring. The depicted deployments are conceptual.}
+ \label{fig:use-cases}
+\end{figure}
+}{}
+
 Decision latency constitutes an additional concern for AI-assisted orchestration. Resource-constrained edge devices may require substantial processing time for complex inference, whereas remote inference introduces communication and potentially queueing delays. During either process, the monitored state may evolve. Thus, the suitability of a decision depends on the state at its application time, not exclusively on the information available when computation begins.
 
 Let $s_i$ denote the generation time of the latest observation of worker $i$ used by the decision maker, $t_d$ the decision start time, $t_f$ its completion time, and $t_a$ the application time of the decision. The effective age of that observation is
@@ -61,4 +71,4 @@ For the stable profile, increasing the monitoring interval from 1 to 30\,s resul
 
 The pilot also exhibited a nonmonotonic relationship between update interval and MAE for the periodic profile: the error was 34.42\,pp at 5\,s, 31.66\,pp at 15\,s, and 30.25\,pp at 30\,s. This observation is consistent with the interaction between the temporal structure of a signal and its sampling schedule. It does not establish that older observations are generally more accurate; rather, it motivates examining age-dependent error in conjunction with resource dynamics.
 
-These results characterize telemetry error on a single physical device under controlled synthetic workloads. They do not establish improvements in service binding, nor do they demonstrate generalization to heterogeneous nodes or real application workloads. The following section introduces FreshBind as a candidate mechanism for exploiting predictable differences in telemetry uncertainty.
+These results characterize telemetry error on a single physical device under controlled synthetic workloads. They do not establish improvements in service binding, nor do they demonstrate generalization to heterogeneous nodes or real application workloads. The following section introduces uncertainty-aware service binding as a candidate mechanism for exploiting predictable differences in telemetry uncertainty.
