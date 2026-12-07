@@ -1,3 +1,25 @@
 \section{Introduction}
 \label{sec:introduction}
-% TODO
+
+The Internet of Things (IoT) computing continuum enables application services to execute across heterogeneous computational resources located near data sources, at intermediate fog nodes, or in the cloud. Selecting an execution site requires balancing computational capacity, communication costs, and application timing requirements. In shared infrastructures, however, concurrent workloads continuously modify resource availability, and the information used by an orchestrator may no longer represent the state of the system when a decision is applied.
+
+Periodic monitoring introduces a fundamental trade-off between the availability of recent resource observations and the cost of disseminating them. Age of Information (AoI) characterizes the temporal freshness of status updates \cite{yates2021aoi}, but elapsed time alone does not determine the magnitude of estimation error \cite{maatouk2020aoii,sun2020remote}. Furthermore, the validity of resource information may deteriorate between decision and actuation \cite{beraldi2022stale}. This issue motivates considering the computational cost of AI-assisted orchestration itself: a more expensive decision procedure may consume part of the time during which its inputs remain representative. The relevance of this trade-off depends on both resource dynamics and application timing requirements.
+
+Existing approaches address imperfect resource information through distributed load balancing, reconstruction of missing observations, and predictive resource management \cite{vargaftik2020lsq,pittala2024crisp,zhang2026offloading}. In particular, the PDASS framework proposed by \cite{hamid2026staleness} uses lightweight load predictors to support asynchronous, decentralized server migration decisions under stale information. Its results motivate predictive compensation as an alternative to increasing monitoring frequency. Our study addresses a complementary question: instead of replacing the last observation with an estimate of the current load, can a controller estimate the expected absolute error of that observation and use this quantity to improve per-request service binding? Unlike migration among servers, the binding problem considered here selects a preinstalled service instance for each incoming request.
+
+We investigate this question through an uncertainty-aware service binding approach that combines lightweight telemetry error estimation with resource selection. The approach distinguishes information age, the latest observed utilization, and historical resource descriptors, without assuming that any particular feature group necessarily improves predictions. Its evaluation separates predictive accuracy from application-level performance and considers the overhead of monitoring and decision-making. The following research questions guide the study:
+
+\begin{itemize}
+ \item \textbf{RQ1:} How do resource dynamics and telemetry update intervals affect the error of the latest available resource observation?
+ \item \textbf{RQ2:} To what extent can lightweight estimators predict telemetry error beyond an age-only reference, and do these estimates generalize across workload regimes and heterogeneous devices?
+ \item \textbf{RQ3:} Does incorporating estimated telemetry error improve per-request service binding compared with conventional and predictive resource-selection policies?
+ \item \textbf{RQ4:} How do monitoring overhead and decision latency influence the performance of uncertainty-aware binding?
+\end{itemize}
+
+The study is organized around an experimental characterization of telemetry error, a supervised estimation approach with feature ablation, and a physical testbed evaluation of service binding. The characterization controls mean CPU utilization while varying temporal workload behavior. The predictive evaluation distinguishes exploratory model development from independent validation, and the distributed evaluation is designed to measure application performance under comparable monitoring budgets.
+
+% TODO: Replace the provisional contribution paragraph with final, quantitative
+% contributions after independent validation and distributed evaluation.
+% TODO: Confirm inclusion of a direct load-prediction baseline in the final protocol.
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related-work} reviews related approaches. Section~\ref{sec:problem} characterizes the problem and motivating use cases. Section~\ref{sec:freshbind} describes the proposed approach. Section~\ref{sec:methodology} presents the experimental methodology, and Section~\ref{sec:results} discusses the results and limitations. Section~\ref{sec:conclusion} concludes the paper.
