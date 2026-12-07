@@ -15,10 +15,12 @@ import math
 import random
 
 DEMANDS = {
-    # name: (task, params) -- provisional, to be re-fixed after calibration on each node type
-    "low": ("agri_ts", dict(points=2000, window=24)),
-    "medium": ("agri_ts", dict(points=8000, window=48)),
-    "high": ("agri_ts", dict(points=24000, window=96)),
+    # Calibrated 2026-12-07 on the slowest node (Jetson Nano, 5 W mode, ~39 us/point):
+    # target isolated service time ~50 / 200 / 800 ms there (Pi 4 ~3.1x faster, LuffyUB ~50x).
+    # Provisional pre-calibration values were 2000/8000/24000 points (smoke tests of 2026-12-07).
+    "low": ("agri_ts", dict(points=1300, window=24)),
+    "medium": ("agri_ts", dict(points=5100, window=48)),
+    "high": ("agri_ts", dict(points=20000, window=96)),
 }
 
 

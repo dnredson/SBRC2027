@@ -70,14 +70,30 @@ class CpuSampler(object):
 
 
 def read_temperature_c():
-    temps = []
-    for path in glob.glob("/sys/class/thermal/thermal_zone*/temp"):
+    """CPU temperature (C): thermal zone whose type mentions 'cpu' (Pi: cpu-thermal,
+    Jetson: CPU-therm), else hwmon k10temp/coretemp (x86), else max over zones."""
+    zones = []
+    for path in sorted(glob.glob("/sys/class/thermal/thermal_zone*")):
         try:
-            with open(path) as f:
-                temps.append(int(f.read().strip()) / 1000.0)
+            with open(path + "/type") as f:
+                kind = f.read().strip()
+            with open(path + "/temp") as f:
+                zones.append((kind, int(f.read().strip()) / 1000.0))
         except (OSError, ValueError):
             pass
-    return max(temps) if temps else None
+    for kind, value in zones:
+        if "cpu" in kind.lower():
+            return value
+    for path in sorted(glob.glob("/sys/class/hwmon/hwmon*")):
+        try:
+            with open(path + "/name") as f:
+                name = f.read().strip()
+            if name in ("k10temp", "coretemp", "zenpower"):
+                with open(path + "/temp1_input") as f:
+                    return int(f.read().strip()) / 1000.0
+        except (OSError, ValueError):
+            pass
+    return max(v for _, v in zones) if zones else None
 
 
 def read_freq_khz():

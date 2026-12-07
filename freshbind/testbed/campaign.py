@@ -97,7 +97,8 @@ class Proc(object):
             self.cmd = cmd
         else:  # repo path may start with ~ : leave it unquoted for remote shell expansion
             remote = "cd %s && exec %s" % (node.get("repo", "."), " ".join(shlex.quote(c) for c in cmd))
-            self.cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", node["ssh"], remote]
+            self.cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "LogLevel=ERROR",
+                        node["ssh"], remote]
         self.p = subprocess.Popen(self.cmd, stdout=self.log, stderr=subprocess.STDOUT, cwd=ROOT,
                                   start_new_session=True)
 
@@ -138,6 +139,47 @@ def node_cmd(node, inv, module, args, duration=None):
     return base + [py, os.path.join(TB, module)] + [str(a) for a in args]
 
 
+STALE = "freshbind/testbed/(agent|truth|loadgen|worker).py"
+
+
+def cleanup_stale(inv, log_path):
+    """Run isolation: stop leftover node components (previous runs/probes) and log what was found."""
+    with open(log_path, "w") as log:
+        for n in inv["nodes"]:
+            if n.get("ssh"):
+                cmd = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", n["ssh"],
+                       "pgrep -af '%s'; pkill -INT -f '%s'; sleep 3; pkill -KILL -f '%s'; true" % (STALE, STALE, STALE)]
+            else:
+                cmd = ["bash", "-c", "pgrep -af '%s'; pkill -INT -f '%s'; sleep 3; pkill -KILL -f '%s'; true"
+                       % (STALE, STALE, STALE)]
+            log.write("## %s\n" % n["name"])
+            log.flush()
+            subprocess.call(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=60)
+            if not n.get("ssh"):
+                break  # local pkill covers every local node
+
+
+def verify_workers(inv, tag, timeout=30.0):
+    """Refuse to start requests unless every worker answering is this run's worker."""
+    sys.path.insert(0, ROOT)
+    from freshbind.testbed.common import send_request
+    deadline = time.time() + timeout
+    pending = {n["name"]: n for n in inv["nodes"]}
+    last = {}
+    while pending and time.time() < deadline:
+        for name, n in list(pending.items()):
+            try:
+                r = send_request(n["host"], int(n["port"]), dict(task="info"), timeout=5)
+                last[name] = r.get("tag")
+                if r.get("tag") == tag:
+                    del pending[name]
+            except Exception as exc:
+                last[name] = repr(exc)
+        time.sleep(1)
+    if pending:
+        raise RuntimeError("worker isolation check failed: %s" % {k: last.get(k) for k in pending})
+
+
 def git_commit():
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, universal_newlines=True).strip()
@@ -172,6 +214,7 @@ def execute(run, inv, run_dir, dry=False):
                  + (["--compensate-delay"] if run.get("compensate_delay") else []), None, None))
     for i, n in enumerate(inv["nodes"]):
         plan.append(("worker-" + n["name"], node_cmd(n, inv, "worker.py", ["--node", n["name"], "--port", n["port"],
+                                                                         "--tag", run["run_id"],
                                                                          "--slots", n.get("slots", 0) or
                                                                          n.get("ncpu", 1)], total), n, None))
         plan.append(("truth-" + n["name"], node_cmd(n, inv, "truth.py", ["send", "--node", n["name"], "--server",
@@ -195,11 +238,13 @@ def execute(run, inv, run_dir, dry=False):
     if dry:
         return
     os.makedirs(os.path.join(run_dir, "logs"), exist_ok=True)
+    cleanup_stale(inv, os.path.join(run_dir, "logs", "preflight.log"))
     procs = []
     try:
         for name, cmd, node, _ in plan:
             procs.append((name, Proc([str(c) for c in cmd], os.path.join(run_dir, "logs", name + ".log"), node)))
             time.sleep(0.3)
+        verify_workers(inv, run["run_id"])
         time.sleep(3 + warm)
         rq = Proc([str(c) for c in reqgen], os.path.join(run_dir, "logs", "reqgen.log"))
         code = rq.wait(dur + 600)
@@ -207,10 +252,18 @@ def execute(run, inv, run_dir, dry=False):
             raise RuntimeError("reqgen exit %s" % code)
         time.sleep(cool)
     finally:
+        # Remote components: SIGINT them on the node so they exit cleanly and their final
+        # stdout (e.g. agent overhead summary) still reaches the desktop through SSH.
+        for n in inv["nodes"]:
+            if n.get("ssh"):
+                subprocess.call(["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR", n["ssh"],
+                                 "pkill -INT -f 'freshbind/testbed/(agent|truth|loadgen|worker).py' || true"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
         for name, p in reversed(procs):
-            p.stop(signal.SIGINT)
+            if not (p.cmd and p.cmd[0] == "ssh"):
+                p.stop(signal.SIGINT)
         for name, p in procs:
-            p.wait(15)
+            p.wait(20)
 
 
 def versions(inv):

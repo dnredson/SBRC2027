@@ -95,24 +95,27 @@ def agent_overhead(seconds, interval, sample_hz):
 
 
 def inference(model_dir, reps, warmup):
-    from freshbind.portable_trees import PortableTrees
-    from freshbind.stat_model import StatModel
+    """Frozen E0.5 models (portable JSON): load time and per-call latency, separately."""
+    from freshbind.frozen import E05_MODELS, load
     import random
     rnd = random.Random(2027)
+    nan = float("nan")
     samples = [dict(age_s=rnd.uniform(0, 30), last_cpu=rnd.uniform(0, 100), msg_delta1=rnd.uniform(-30, 30),
-                    msg_absdelta_mean=rnd.uniform(0, 30), msg_std=rnd.uniform(0, 30)) for _ in range(reps)]
+                    msg_absdelta_mean=rnd.uniform(0, 30), msg_std=rnd.uniform(0, 30),
+                    mean_cpu=rnd.choice([nan, rnd.uniform(0, 100)]), std_cpu=rnd.choice([nan, rnd.uniform(0, 20)]),
+                    mean_abs_step=rnd.choice([nan, rnd.uniform(0, 20)]), slope=rnd.choice([nan, rnd.uniform(-5, 5)]),
+                    delta_1s=rnd.choice([nan, rnd.uniform(-30, 30)]), delta_5s=rnd.choice([nan, rnd.uniform(-30, 30)]),
+                    delta_10s=nan) for _ in range(reps)]
+    root = os.path.dirname(os.path.abspath(model_dir))  # .../models
     out = {}
-    for fname in ("freshbind-ml-gb-a3.portable.json", "freshbind-stat.json", "reference-stat-age.json",
-                  "reference-rf-a3.portable.json"):
-        path = os.path.join(model_dir, fname)
+    for name, rel in E05_MODELS:
+        path = os.path.join(root, rel)
         if not os.path.exists(path):
             continue
         loads = []
         for _ in range(5):
             t0 = time.perf_counter()
-            with open(path) as f:
-                text = f.read()
-            m = PortableTrees(text) if fname.endswith(".portable.json") else StatModel.from_json(text)
+            m = load(path)
             loads.append(time.perf_counter() - t0)
         for i in range(warmup):
             m.predict_one(samples[i % reps])
@@ -122,8 +125,15 @@ def inference(model_dir, reps, warmup):
             t0 = time.perf_counter()
             m.predict_one(s)
             lat.append((time.perf_counter() - t0) * 1e6)
-        out[fname] = dict(bytes=os.path.getsize(path), load_ms=pct([x * 1e3 for x in loads]), infer_us=pct(lat))
+        out[name] = dict(file=rel, bytes=os.path.getsize(path), load_ms=pct([x * 1e3 for x in loads]),
+                         infer_us=pct(lat))
     return out
+
+
+def inference_only(args):
+    print(json.dumps(dict(kind="inference-calibration", info=host_info(), sensors_before=sensors(),
+                          inference=inference(args.model_dir, args.inf_reps, args.inf_warmup),
+                          sensors_end=sensors()), indent=1))
 
 
 def node(args):
@@ -175,12 +185,16 @@ def main():
     n.add_argument("--model-dir", default=os.path.join(ROOT, "models", "freshbind-v0"))
     n.add_argument("--inf-reps", type=int, default=2000)
     n.add_argument("--inf-warmup", type=int, default=200)
+    i = sub.add_parser("inference")
+    i.add_argument("--model-dir", default=os.path.join(ROOT, "models", "freshbind-v0"))
+    i.add_argument("--inf-reps", type=int, default=3000)
+    i.add_argument("--inf-warmup", type=int, default=300)
     t = sub.add_parser("net")
     t.add_argument("--worker", required=True)
     t.add_argument("--n", type=int, default=200)
     t.add_argument("--gap", type=float, default=0.02)
     args = parser.parse_args()
-    {"node": node, "net": net}[args.cmd](args)
+    {"node": node, "net": net, "inference": inference_only}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+{
+ "note": "Frozen before any E0.5 data was collected; fitted on E0.2 seeds 101-105 only.",
+ "source_dataset": {
+  "path": "results/e03/dataset/A-10.npz",
+  "sha256": "341ac4b4c99cd594465145c56d84db0d476f36d41bf97b5701396c4d4f9ea623",
+  "rows": 681192
+ },
+ "spec": "E0.3 'age' model: median imputer + StandardScaler + Ridge(alpha=10) on (age, log1p(age), sqrt(age))",
+ "portable_vs_sklearn_max_abs_diff_pp": 2.1316282072803006e-14,
+ "in_sample_mae_pp": {
+  "age_ridge": 18.717972622577367,
+  "constant": 21.40227502421238
+ },
+ "environment": {
+  "python": "3.14.4",
+  "packages": {
+   "numpy": "2.5.4",
+   "scikit-learn": "1.9.1"
+  }
+ },
+ "files": {
+  "reference-age-ridge.pkl": "0d8ceea48b71a00cdfb570514d5a3a0e55878509e12eaad0820319f43823600e",
+  "reference-age-ridge.portable.json": "3d76bf2d06f82ba74f2188a875a952bd152ba008e20074c1ffee2c71d8801047",
+  "reference-constant.json": "b6c00dc4cfc101a0ce05ccc2322990250ccba5c7b40ab85563f36d06e015f2b3"
+ }
+}

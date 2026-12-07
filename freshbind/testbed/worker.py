@@ -38,7 +38,7 @@ class Handler(socketserver.BaseRequestHandler):
         elif task == "clock":
             reply = dict(t2=t_recv, t3=wall())
         elif task == "info":
-            reply = dict(info=host_info(), slots=self.server.slots)
+            reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid())
         else:
             with self.server.lock:
                 self.server.inflight += 1
@@ -70,9 +70,10 @@ def main():
     parser.add_argument("--bind", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=7100)
     parser.add_argument("--slots", type=int, default=os.cpu_count())
+    parser.add_argument("--tag", default="", help="run identifier, checked by the campaign runner")
     args = parser.parse_args()
     server = Server((args.bind, args.port), Handler)
-    server.node, server.slots = args.node, args.slots
+    server.node, server.slots, server.tag = args.node, args.slots, args.tag
     server.pool = ProcessPoolExecutor(args.slots)
     server.lock, server.inflight = threading.Lock(), 0
     server.pool.submit(_execute, "synthetic", dict(iterations=10)).result()  # warm pool

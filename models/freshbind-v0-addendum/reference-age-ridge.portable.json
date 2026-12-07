@@ -1,0 +1,1 @@
+{"format": "freshbind-portable-linear", "version": 1, "basis": ["age_s", "log1p(age_s)", "sqrt(age_s)"], "coef": [-0.5258650735428773, 26.35280097452955, -9.924464243115207], "intercept": -0.022522422369416262, "clip": [0.0, 100.0]}
