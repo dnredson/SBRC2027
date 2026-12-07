@@ -18,7 +18,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from freshbind.testbed.common import wall  # noqa: E402
+from freshbind.testbed.common import parse_cpus, wall  # noqa: E402
+from freshbind.testbed import e05_profiles  # noqa: E402
 
 PROFILES = ("stable", "periodic", "burst", "random")
 
@@ -50,6 +51,29 @@ def make_trace(profile, intensity, seed, duration, period_s=60.0):
     return out
 
 
+def make_trace_e05(profile, intensity, seed, duration):
+    """Validated E0.5 schedules (mean within 0.005 of nominal), as percentages."""
+    return [round(100.0 * v, 2) for v in e05_profiles.schedule(profile, intensity / 100.0, seed, int(math.ceil(duration)))]
+
+
+def _pinned_burner(core, trace, t0, stop_at):
+    """E0.2/E0.5 mechanism: pinned to one core, 50 ms duty slices."""
+    if core is not None and hasattr(os, "sched_setaffinity"):
+        os.sched_setaffinity(0, {core})
+    while True:
+        now = time.monotonic()
+        wall_now = time.time()
+        if wall_now >= stop_at:
+            return
+        idx = min(max(0, int(wall_now - t0)), len(trace) - 1)
+        end = now + 0.05 * trace[idx] / 100.0
+        while time.monotonic() < end:
+            pass
+        rest = now + 0.05 - time.monotonic()
+        if rest > 0:
+            time.sleep(rest)
+
+
 def _burner(trace, t0, stop_at):
     slice_s = 0.1
     while True:
@@ -75,20 +99,31 @@ def main():
     parser.add_argument("--procs", type=int, default=os.cpu_count())
     parser.add_argument("--start-at", type=float, default=0.0, help="wall-clock start (0 = now)")
     parser.add_argument("--emit-trace", action="store_true")
+    parser.add_argument("--generator", choices=("v0", "e05"), default="v0",
+                        help="v0: provisional profiles; e05: validated E0.5 schedules + pinned burners")
+    parser.add_argument("--cpus", default="", help="cores to load (e05 generator); default all in affinity")
     args = parser.parse_args()
-    trace = make_trace(args.profile, args.intensity, args.seed, args.duration)
+    if args.generator == "e05":
+        trace = make_trace_e05(args.profile, args.intensity, args.seed, args.duration)
+    else:
+        trace = make_trace(args.profile, args.intensity, args.seed, args.duration)
     if args.emit_trace:
         print(json.dumps(dict(profile=args.profile, intensity=args.intensity, seed=args.seed, trace=trace)))
         return
     t0 = args.start_at or wall()
     while wall() < t0:
         time.sleep(min(0.05, t0 - wall()))
-    procs = [mp.Process(target=_burner, args=(trace, t0, t0 + args.duration)) for _ in range(args.procs)]
+    if args.generator == "e05":
+        cores = parse_cpus(args.cpus) or sorted(os.sched_getaffinity(0))
+        procs = [mp.Process(target=_pinned_burner, args=(c, trace, t0, t0 + args.duration)) for c in cores]
+    else:
+        procs = [mp.Process(target=_burner, args=(trace, t0, t0 + args.duration)) for _ in range(args.procs)]
     for p in procs:
         p.start()
     for p in procs:
         p.join()
-    print(json.dumps(dict(loadgen="done", t0=t0, profile=args.profile, intensity=args.intensity, seed=args.seed)),
+    print(json.dumps(dict(loadgen="done", t0=t0, profile=args.profile, intensity=args.intensity, seed=args.seed,
+                          generator=args.generator)),
           flush=True)
 
 

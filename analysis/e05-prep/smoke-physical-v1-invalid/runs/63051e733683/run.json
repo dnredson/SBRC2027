@@ -1,0 +1,33 @@
+{
+ "run": {
+  "warmup_s": 15,
+  "duration_s": 60,
+  "cooldown_s": 10,
+  "interval_s": 5,
+  "profile": "burst",
+  "intensity": 50,
+  "demand": "medium",
+  "rate": 20,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "risk_lambda": 1.0,
+  "inflight_weight": 1.0,
+  "compensate_delay": false,
+  "policy": "round_robin",
+  "block": "strategies",
+  "replicate": 0,
+  "run_id": "63051e733683"
+ },
+ "order_index": 2,
+ "versions": {
+  "git_commit": "259a81965fa69044aee32397af32ed52fbaef2d6",
+  "controller_python": "3.14.4",
+  "nodes": {
+   "mist-ros": "3.13.5 Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+   "fog-jetson": "3.6.9 Linux-4.9.337-tegra-aarch64-with-Ubuntu-18.04-bionic",
+   "cloud-luffyub": "3.14.4 Linux-7.0.0-44-generic-x86_64-desconhecido-with-glibc2.43"
+  }
+ },
+ "started": 1796678645.7671595
+}

@@ -197,7 +197,8 @@ def execute(run, inv, run_dir, dry=False):
     nodes_file = os.path.join(run_dir, "nodes.json")
     with open(nodes_file, "w") as f:
         json.dump([dict(name=n["name"], host=n["host"], port=n["port"], speed=n.get("speed", 1.0),
-                        slots=n.get("slots") or n.get("ncpu", 1))
+                        slots=n.get("slots") or n.get("ncpu", 1), rtt_ms=n.get("rtt_ms", 0.0),
+                        us_per_point=n.get("us_per_point"), emulated_rtt_ms=n.get("emulated_rtt_ms", 0.0))
                    for n in inv["nodes"]], f, indent=1)
     exo = run.get("exo_seed", 1000 + run["replicate"])
     plan = []
@@ -223,12 +224,15 @@ def execute(run, inv, run_dir, dry=False):
         plan.append(("agent-" + n["name"], node_cmd(n, inv, "agent.py", [
             "--node", n["name"], "--controller", "%s:%d" % (ctl_host, tport), "--interval", run["interval_s"],
             "--phase", (i + 0.5) / len(inv["nodes"]), "--loss", run.get("loss", 0.0),
-            "--extra-delay-ms", run.get("extra_delay_ms", 0.0), "--seed", exo,
+            "--extra-delay-ms", float(run.get("extra_delay_ms", 0.0)) + float(n.get("telemetry_delay_ms", 0.0)),
+            "--seed", exo,
             "--duration", total - 10], total), n, None))
         if run.get("intensity", 0) > 0:
             plan.append(("loadgen-" + n["name"], node_cmd(n, inv, "loadgen.py", [
                 "--profile", run["profile"], "--intensity", run["intensity"], "--seed", exo * 100 + i,
-                "--duration", warm + dur + cool, "--procs", n.get("ncpu", 1)], total), n, "start"))
+                "--duration", warm + dur + cool, "--procs", n.get("ncpu", 1),
+                "--generator", run.get("load_generator", "v0")]
+                + (["--cpus", n["cores"]] if n.get("cores") and not n.get("ssh") else []), total), n, "start"))
     reqgen = [os.path.expanduser(inv.get("python", sys.executable)), os.path.join(TB, "reqgen.py"), "--controller",
               "127.0.0.1:%d" % rport, "--rate", run["rate"], "--duration", dur, "--demand", run["demand"],
               "--seed", exo, "--log", os.path.join(run_dir, "requests.jsonl")]

@@ -1,0 +1,11 @@
+{"_comment": "E1 v2 topology. Copy to configs/testbed/inventory.json (git-ignored) and fill addresses. us_per_point/rtt_ms from physical calibration 2026-12-07; cloud = 1 core with emulated 80 ms WAN RTT (application) and +40 ms one-way telemetry delay.",
+ "controller_host": "<LuffyUB LAN address>", "python": "~/freshbind-recovery/SBRC2027/.venv/bin/python",
+ "ports": {"telemetry": 7200, "oracle": 7201, "request": 7000, "truth": 7300},
+ "nodes": [
+  {"name": "mist-ros",   "ssh": "<ssh alias>", "host": "<addr>", "port": 7100, "python": "python3", "repo": "~/freshbind-tb",
+   "ncpu": 4, "speed": 1.0,  "us_per_point": 12.55, "rtt_ms": 2.7},
+  {"name": "fog-jetson", "ssh": "<ssh alias>", "host": "<addr>", "port": 7100, "python": "python3", "repo": "~/freshbind-tb",
+   "ncpu": 2, "speed": 0.32, "us_per_point": 39.1,  "rtt_ms": 6.1},
+  {"name": "cloud-luffyub", "ssh": null, "host": "127.0.0.1", "port": 7103, "python": "python3", "cores": "7",
+   "ncpu": 1, "speed": 15.9, "us_per_point": 0.79, "rtt_ms": 80.2, "emulated_rtt_ms": 80, "telemetry_delay_ms": 40}
+ ]}

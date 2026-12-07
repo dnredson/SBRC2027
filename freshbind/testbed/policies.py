@@ -7,6 +7,11 @@ Optionally the controller's own in-flight dispatches are added to u_hat as
 inflight_weight * inflight * 100 / slots (same rule for every strategy except
 Round Robin), which prevents herding between telemetry updates.
 
+If the node carries calibration (us_per_point, rtt_ms) and the request carries
+params.points, the cost is the expected completion time in ms instead:
+  rtt_ms + points * us_per_point / 1000 / max(eps, 1 - u_hat/100)
+which lets a fast-but-distant Cloud be weighed against slower nearby nodes.
+
 `horizon` (select(..., horizon=d)) evaluates ages at now + d: with an expected
 decision delay d, the risk models receive the age the telemetry will have when
 the decision is applied (delay compensation).
@@ -32,11 +37,13 @@ EPS = 0.05
 
 
 class NodeView(object):
-    __slots__ = ("name", "speed", "slots", "last_cpu", "sample_ts", "recv_ts", "seq", "history", "ewma",
+    __slots__ = ("name", "speed", "slots", "rtt_ms", "us_per_point", "last_cpu", "sample_ts", "recv_ts", "seq", "history", "ewma",
                  "inflight", "truth_cpu", "truth_ts")
 
-    def __init__(self, name, speed=1.0, slots=1):
+    def __init__(self, name, speed=1.0, slots=1, rtt_ms=0.0, us_per_point=None):
         self.name, self.speed, self.slots = name, float(speed), max(1, int(slots))
+        self.rtt_ms = float(rtt_ms or 0.0)
+        self.us_per_point = None if us_per_point is None else float(us_per_point)
         self.last_cpu = self.sample_ts = self.recv_ts = self.ewma = None
         self.seq = 0
         self.history = []  # last K+1 delivered cpu values (oldest first)
@@ -65,14 +72,21 @@ class Policy(object):
     def estimate(self, node, now):
         raise NotImplementedError
 
-    def select(self, nodes, now, horizon=0.0):
+    def select(self, nodes, now, horizon=0.0, request=None):
         best, best_cost, detail = [], None, {}
+        points = None
+        if request and isinstance(request.get("params"), dict):
+            points = request["params"].get("points")
+        timed = points is not None and all(n.us_per_point is not None for n in nodes)
         for n in nodes:
             u = self.estimate(n, now + horizon)
             if u is None:  # no telemetry yet: treat as unknown-but-idle, explored first
                 u = 0.0
             u = min(100.0, max(0.0, u + self.inflight_weight * n.inflight * 100.0 / n.slots))
-            cost = 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
+            if timed:
+                cost = n.rtt_ms + points * n.us_per_point / 1000.0 / max(EPS, 1.0 - u / 100.0)
+            else:
+                cost = 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
             detail[n.name] = dict(u_hat=round(u, 3), cost=round(cost, 5),
                                   age_s=None if n.sample_ts is None else round(now - n.sample_ts, 4),
                                   last_cpu=n.last_cpu, inflight=n.inflight)
@@ -90,7 +104,7 @@ class RoundRobin(Policy):
         Policy.__init__(self, **kw)
         self.i = -1
 
-    def select(self, nodes, now, horizon=0.0):
+    def select(self, nodes, now, horizon=0.0, request=None):
         self.i = (self.i + 1) % len(nodes)
         return nodes[self.i], {}
 

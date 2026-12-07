@@ -29,7 +29,10 @@ K_HISTORY = 3
 
 class State(object):
     def __init__(self, nodes, ewma_alpha):
-        self.nodes = [NodeView(n["name"], n.get("speed", 1.0), n.get("slots", 1)) for n in nodes]
+        self.nodes = [NodeView(n["name"], n.get("speed", 1.0), n.get("slots", 1), n.get("rtt_ms", 0.0),
+                               n.get("us_per_point")) for n in nodes]
+        # emulated extra application-path RTT (e.g. distant Cloud), applied half before dispatch, half after
+        self.wan_rtt_s = {n["name"]: float(n.get("emulated_rtt_ms", 0.0)) / 1000.0 for n in nodes}
         self.by_name = {n.name: n for n in self.nodes}
         self.addr = {n["name"]: (n["host"], int(n["port"])) for n in nodes}
         self.lock = threading.Lock()
@@ -75,7 +78,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
         with st.lock:
             t_dec_start = wall()
             horizon = srv.decision_delay if srv.compensate_delay else 0.0
-            node, detail = policy.select(st.nodes, t_dec_start, horizon=horizon)
+            node, detail = policy.select(st.nodes, t_dec_start, horizon=horizon, request=req)
             snapshot_sample_ts = node.sample_ts
             node.inflight += 1
             t_dec_compute = wall()
@@ -91,8 +94,14 @@ class RequestHandler(socketserver.BaseRequestHandler):
                    snapshot=detail)
         try:
             rec["t_dispatch"] = wall()
+            wan = st.wan_rtt_s.get(node.name, 0.0)
+            if wan > 0:
+                time.sleep(wan / 2)
+                rec["emulated_rtt_ms"] = wan * 1000
             reply = send_request(*st.addr[node.name], obj=dict(req_id=req.get("req_id"), task=req["task"],
                                                                params=req.get("params")), timeout=srv.task_timeout)
+            if wan > 0:
+                time.sleep(wan / 2)
             rec["t_complete"] = wall()
             rec["ok"] = bool(reply and reply.get("ok"))
             for k in ("t_worker_recv", "t_exec_start", "t_exec_end", "t_worker_send", "inflight_at_arrival", "error"):

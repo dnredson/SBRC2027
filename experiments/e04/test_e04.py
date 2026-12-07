@@ -103,6 +103,14 @@ class PolicyTest(unittest.TestCase):
             pick = POLICIES["aoi_aware"](seed=0, model_dir=model_dir).select(nodes, 130.0)[0].name
             self.assertEqual(pick, "b")
 
+    def test_expected_time_cost_tradeoff(self):
+        edge, cloud = NodeView("edge", 1, 4, 2.0, 12.5), NodeView("cloud", 16, 1, 80.0, 0.79)
+        for n, u in ((edge, 30.0), (cloud, 10.0)):
+            n.last_cpu, n.sample_ts, n.history, n.ewma = u, 0.0, [u, u], u
+        lv = POLICIES["last_value"](seed=0)
+        self.assertEqual(lv.select([edge, cloud], 1.0, request=dict(params=dict(points=1300)))[0].name, "edge")
+        self.assertEqual(lv.select([edge, cloud], 1.0, request=dict(params=dict(points=20000)))[0].name, "cloud")
+
     def test_round_robin_cycles(self):
         rr = POLICIES["round_robin"]()
         nodes = self.nodes()
