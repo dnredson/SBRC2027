@@ -2,5 +2,63 @@
 \label{sec:problem}
 
 \subsection{Motivating Use Cases}
+\label{subsec:use-cases}
+
+Consider a computing continuum in which application requests can be dispatched to heterogeneous workers distributed across the mist, fog, and cloud tiers. Workers execute preinstalled services and share their computational resources with concurrent workloads. The orchestrator selects a worker for each request using periodically received resource telemetry.
+
+In an Industry 4.0 scenario, inspection and anomaly detection services may compete for computational resources whose availability changes with production cycles. In smart cities, traffic analysis services may experience fluctuating demand associated with urban activity. In smart agriculture, environmental analysis and irrigation recommendations may tolerate longer response times, although the underlying computational infrastructure can still exhibit rapidly changing workloads. These scenarios illustrate different application timing requirements rather than measured domain-specific workloads.
+
+Decision latency constitutes an additional concern for AI-assisted orchestration. Resource-constrained edge devices may require substantial processing time for complex inference, whereas remote inference introduces communication and potentially queueing delays. During either process, the monitored state may evolve. Thus, the suitability of a decision depends on the state at its application time, not exclusively on the information available when computation begins.
+
+Let $s_i$ denote the generation time of the latest observation of worker $i$ used by the decision maker, $t_d$ the decision start time, $t_f$ its completion time, and $t_a$ the application time of the decision. The effective age of that observation is
+\begin{equation}
+ A_i^{\mathrm{eff}} = t_a-s_i =
+ (t_d-s_i)+(t_f-t_d)+(t_a-t_f).
+ \label{eq:effective-age}
+\end{equation}
+This decomposition distinguishes the initial information age from decision processing and subsequent actuation delays. It motivates investigating lightweight estimators that account for temporal uncertainty without introducing excessive decision latency.
+
 \subsection{Experimental Characterization}
+\label{subsec:e0-characterization}
+
+An exploratory experiment (E0) was conducted on a four-core Raspberry Pi 4 to isolate the relationship between monitoring intervals, workload dynamics, and telemetry error. CPU utilization was sampled locally every 250\,ms under four synthetic background workload profiles: stable, periodic, bursty, and random. All profiles targeted the same average utilization of 50\%, while differing in their temporal variation.
+
+The initial pilot (E0.1) comprised one campaign with 1,200\,s of measurement per profile. Five subsequent campaigns (E0.2), using seeds 101--105, comprised 600\,s per profile and a 60\,s warm-up. The latter campaigns produced 48,000 raw observations across 20 physical executions. Observed mean utilization across these executions ranged from 49.997\% to 50.105\%. The collected traces had no missing expected numerical measurements, and firmware throttling flags were zero at the recorded checkpoints.
+
+Periodic telemetry delivery was reconstructed offline using update intervals of 1, 5, 15, and 30\,s, with four update phases per interval. Each reconstruction retained the latest available observation and assumed instantaneous, lossless delivery. Decisions within the initial 30\,s of each trace were excluded from the analysis. These reconstructions reuse the same physical traces and therefore do not constitute independent experimental repetitions.
+
+Let $u(t)$ represent the observed CPU utilization at time $t$, and let $\hat{u}(t)=u(s(t))$ be the latest utilization available under the reconstructed monitoring schedule. We define the observed absolute telemetry error as
+\begin{equation}
+ e(t)=|u(t)-\hat{u}(t)|,
+ \label{eq:telemetry-error}
+\end{equation}
+expressed in percentage points (pp). The mean absolute error (MAE) was calculated for each reconstruction, averaged across its four phases, and subsequently aggregated with equal weight across the five E0.2 campaigns. The original summaries were independently reproduced as part of the data integrity audit.
+
 \subsection{Impact of Telemetry Age and Resource Dynamics}
+\label{subsec:e0-results}
+
+Table~\ref{tab:e0-characterization} presents the exploratory E0.2 results. Despite comparable mean CPU utilization, the four workload profiles exhibit substantially different telemetry errors under identical update intervals.
+
+\begin{table}[ht]
+\centering
+\caption{Mean absolute telemetry error (pp) across five E0.2 campaigns.}
+\label{tab:e0-characterization}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Workload} & \multicolumn{4}{c}{\textbf{Update interval (s)}} \\
+\cmidrule(lr){2-5}
+ & 1 & 5 & 15 & 30 \\
+\midrule
+Stable   & 1.10 & 1.04 & 1.06 & 1.08 \\
+Periodic & 5.62 & 17.75 & 29.42 & 30.44 \\
+Bursty   & 5.65 & 18.18 & 25.70 & 25.91 \\
+Random   & 6.07 & 20.16 & 33.05 & 34.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the stable profile, increasing the monitoring interval from 1 to 30\,s resulted in negligible variation in the MAE. In contrast, the random profile exhibited an increase from 6.07 to 34.88\,pp. At the 30\,s interval, the error for the random profile was approximately 32 times that of the stable profile. Consequently, neither the average utilization nor the update interval alone adequately describes the observed error across these workloads.
+
+The pilot also exhibited a nonmonotonic relationship between update interval and MAE for the periodic profile: the error was 34.42\,pp at 5\,s, 31.66\,pp at 15\,s, and 30.25\,pp at 30\,s. This observation is consistent with the interaction between the temporal structure of a signal and its sampling schedule. It does not establish that older observations are generally more accurate; rather, it motivates examining age-dependent error in conjunction with resource dynamics.
+
+These results characterize telemetry error on a single physical device under controlled synthetic workloads. They do not establish improvements in service binding, nor do they demonstrate generalization to heterogeneous nodes or real application workloads. The following section introduces FreshBind as a candidate mechanism for exploiting predictable differences in telemetry uncertainty.
