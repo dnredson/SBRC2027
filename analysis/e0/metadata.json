@@ -1,0 +1,177 @@
+[
+  {
+    "campaign": "pilot-42",
+    "seed": 42,
+    "seconds": 1200,
+    "warmup": 60,
+    "order": [
+      "burst",
+      "periodic",
+      "random",
+      "stable"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796306345.8980565,
+    "periodic_half_period_s": null,
+    "throttled_initial": null,
+    "throttled_after_profile": null
+  },
+  {
+    "campaign": "e02-101",
+    "seed": 101,
+    "seconds": 600,
+    "warmup": 60,
+    "order": [
+      "stable",
+      "random",
+      "burst",
+      "periodic"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796319824.090472,
+    "periodic_half_period_s": 17,
+    "throttled_initial": "throttled=0x0",
+    "throttled_after_profile": {
+      "stable": "throttled=0x0",
+      "random": "throttled=0x0",
+      "burst": "throttled=0x0",
+      "periodic": "throttled=0x0"
+    }
+  },
+  {
+    "campaign": "e02-102",
+    "seed": 102,
+    "seconds": 600,
+    "warmup": 60,
+    "order": [
+      "periodic",
+      "random",
+      "stable",
+      "burst"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796322466.520401,
+    "periodic_half_period_s": 7,
+    "throttled_initial": "throttled=0x0",
+    "throttled_after_profile": {
+      "periodic": "throttled=0x0",
+      "random": "throttled=0x0",
+      "stable": "throttled=0x0",
+      "burst": "throttled=0x0"
+    }
+  },
+  {
+    "campaign": "e02-103",
+    "seed": 103,
+    "seconds": 600,
+    "warmup": 60,
+    "order": [
+      "random",
+      "stable",
+      "burst",
+      "periodic"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796325108.9421334,
+    "periodic_half_period_s": 13,
+    "throttled_initial": "throttled=0x0",
+    "throttled_after_profile": {
+      "random": "throttled=0x0",
+      "stable": "throttled=0x0",
+      "burst": "throttled=0x0",
+      "periodic": "throttled=0x0"
+    }
+  },
+  {
+    "campaign": "e02-104",
+    "seed": 104,
+    "seconds": 600,
+    "warmup": 60,
+    "order": [
+      "random",
+      "stable",
+      "burst",
+      "periodic"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796327751.386745,
+    "periodic_half_period_s": 3,
+    "throttled_initial": "throttled=0x0",
+    "throttled_after_profile": {
+      "random": "throttled=0x0",
+      "stable": "throttled=0x0",
+      "burst": "throttled=0x0",
+      "periodic": "throttled=0x0"
+    }
+  },
+  {
+    "campaign": "e02-105",
+    "seed": 105,
+    "seconds": 600,
+    "warmup": 60,
+    "order": [
+      "periodic",
+      "stable",
+      "random",
+      "burst"
+    ],
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "python": "3.13.5",
+    "sample_period_s": 0.25,
+    "started_unix": 1796330393.809138,
+    "periodic_half_period_s": 17,
+    "throttled_initial": "throttled=0x0",
+    "throttled_after_profile": {
+      "periodic": "throttled=0x0",
+      "stable": "throttled=0x0",
+      "random": "throttled=0x0",
+      "burst": "throttled=0x0"
+    }
+  }
+]
