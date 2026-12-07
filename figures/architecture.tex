@@ -1,29 +1,44 @@
 \begin{tikzpicture}[
  font=\small,
- box/.style={draw=black!75,rounded corners=2pt,align=center,
- minimum height=0.9cm,inner sep=4pt,fill=black!3},
- worker/.style={box,text width=3.0cm},
- arr/.style={-{Stealth[length=2mm]},thick},
- tel/.style={arr,dashed,draw=blue!55!black},
- req/.style={arr,draw=black!85}
+ module/.style={draw=black!75,rounded corners=2pt,align=center,
+ text width=3.65cm,minimum height=1.10cm,inner sep=5pt,fill=black!3},
+ worker/.style={draw=black!75,rounded corners=2pt,align=center,
+ text width=3.05cm,minimum height=1.05cm,inner sep=4pt,fill=black!3},
+ flow/.style={-{Stealth[length=2mm]},thick,draw=black!85},
+ telemetry/.style={-{Stealth[length=2mm]},thick,dashed,draw=blue!55!black}
 ]
-\node[box,text width=3.0cm] (client) at (-5.0,2.0) {Application\\requests};
-\node[box,text width=3.0cm] (state) at (-0.7,3.0) {Telemetry cache\\timestamp, CPU, history};
-\node[box,text width=3.0cm] (risk) at (-0.7,1.65) {Uncertainty estimator\\statistical / ML};
-\node[box,text width=3.0cm] (bind) at (-0.7,0.15) {Binding engine\\capacity, cost, pending tasks};
-\node[worker] (mist) at (4.2,3.0) {\textbf{Mist worker}\\monitor + service};
-\node[worker] (fog) at (4.2,1.65) {\textbf{Fog worker}\\monitor + service};
-\node[worker] (cloud) at (4.2,0.3) {\textbf{Cloud worker}\\monitor + service};
-\node[draw=black!50,densely dotted,rounded corners=3pt,fit=(state)(risk)(bind),inner sep=6pt,label=above:{Controller}] {};
-\draw[arr] (state) -- (risk);
-\draw[arr] (risk) -- (bind);
-\draw[req] (client.south) |- (bind.west);
-\draw[tel] (mist.west) -- (state.east);
-\draw[tel] (fog.west) -- ++(-0.45,0) |- (state.east);
-\draw[tel] (cloud.west) -- ++(-0.45,0) |- (state.east);
-\draw[req] (bind.south) -- ++(0,-0.65) -| (5.95,-0.5) |- (mist.east);
-\draw[req] (5.95,0.3) -- (cloud.east);
-\draw[req] (5.95,1.65) -- (fog.east);
-\draw[tel] (-5.8,-1.05) -- (-5.05,-1.05) node[right,black] {Telemetry};
-\draw[req] (-1.65,-1.05) -- (-0.9,-1.05) node[right,black] {Request dispatch (one selected worker)};
+% Explicit vertical gaps accommodate multiline text.
+\node[module] (cache) at (0,4.0) {\textbf{Telemetry cache}\\[-1pt]\footnotesize Timestamp, CPU, history};
+\node[module] (estimate) at (0,2.1) {\textbf{Uncertainty estimator}\\[-1pt]\footnotesize Statistical / ML};
+\node[module] (binding) at (0,0.2) {\textbf{Binding engine}\\[-1pt]\footnotesize Capacity, cost, pending tasks};
+\node[draw=black!60,rounded corners=3pt,fit=(cache)(estimate)(binding),
+ inner sep=10pt,label=above:{\textbf{Controller}}] (controller) {};
+\node[draw=black!75,rounded corners=2pt,align=center,
+ text width=2.1cm,minimum height=1.0cm,inner sep=4pt]
+ (client) at (-4.4,0.2) {Application\\requests};
+\node[worker] (mist) at (5.25,4.0) {\textbf{Mist worker}\\[-1pt]\footnotesize Monitor + service};
+\node[worker] (fog) at (5.25,2.1) {\textbf{Fog worker}\\[-1pt]\footnotesize Monitor + service};
+\node[worker] (cloud) at (5.25,0.2) {\textbf{Cloud worker}\\[-1pt]\footnotesize Monitor + service};
+\node[draw=black!60,rounded corners=3pt,fit=(mist)(fog)(cloud),
+ inner sep=10pt,label=above:{\textbf{Computing continuum}}] {};
+% Internal processing and incoming application requests.
+\draw[flow] (cache.south) -- (estimate.north);
+\draw[flow] (estimate.south) -- (binding.north);
+\draw[flow] (client.east) -- (binding.west);
+% Shared telemetry bus on the left of the worker group.
+\coordinate (tbus) at (2.8,4.0);
+\draw[dashed,thick,draw=blue!55!black] (mist.west) -- (tbus);
+\draw[dashed,thick,draw=blue!55!black] (fog.west) -- (2.8,2.1) -- (tbus);
+\draw[dashed,thick,draw=blue!55!black] (cloud.west) -- (2.8,0.2) -- (2.8,2.1);
+\draw[telemetry] (tbus) -- (cache.east);
+% Dispatch bus outside both groups; arrows indicate alternative destinations.
+\draw[thick,draw=black!85] (binding.south) -- (0,-1.25) -- (7.65,-1.25) -- (7.65,4.0);
+\draw[flow] (7.65,4.0) -- (mist.east);
+\draw[flow] (7.65,2.1) -- (fog.east);
+\draw[flow] (7.65,0.2) -- (cloud.east);
+% Legend isolated below the routing paths.
+\draw[telemetry] (-4.9,-2.05) -- (-3.95,-2.05)
+ node[right,black,font=\footnotesize] {Telemetry updates};
+\draw[flow] (0.0,-2.05) -- (0.95,-2.05)
+ node[right,black,font=\footnotesize] {Dispatch to one selected worker};
 \end{tikzpicture}
