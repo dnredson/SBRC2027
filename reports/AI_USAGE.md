@@ -1,0 +1,15 @@
+# Registro de uso de ferramentas de IA (para a declaração exigida pelo Manual de Publicações da SBC)
+
+Este arquivo registra, por etapa, o uso de assistentes de IA no desenvolvimento e na análise experimental do FreshBind. A responsabilidade científica pelas decisões, pela verificação dos resultados e pelo texto final é dos autores.
+
+| Período | Ferramenta | Etapas | Natureza da assistência | Verificação humana pendente/realizada |
+|---|---|---|---|---|
+| até 07/12/2026 | OpenAI Codex | E0.1–E0.3: auditoria dos traços, replay causal, treino e avaliação exploratória | geração de código, execução de scripts, redação de relatórios (ver histórico de `freshbind/e03`) | registrada nos commits do Codex |
+| 07/12/2026 | Anthropic Claude Code (modelo Claude Opus 5.5) | E0.4 (ablação, custo, congelamento), testbed distribuído (`freshbind/testbed`), calibração e smoke test locais, proposta E1–E4, relatório de bloqueios | geração e execução de código, análises estatísticas descritivas, figuras, redação de relatórios técnicos e do protocolo proposto | **pendente**: revisão científica da matriz E1–E4 e dos relatórios E0.4 pelo pesquisador |
+
+Diretrizes adotadas:
+
+- Nenhum dado experimental foi gerado por IA. Os traços vêm de coletas físicas (E0.1/E0.2), e as previsões, de modelos treinados por código versionado e reproduzível.
+- Resultados negativos foram mantidos.
+- A IA não teve acesso a credenciais, e nenhuma credencial foi registrada no repositório.
+- Sugestão de texto para o artigo, a ajustar conforme a versão vigente do manual: "Ferramentas de IA generativa (OpenAI Codex e Anthropic Claude Code) foram utilizadas como assistentes no desenvolvimento de software experimental, na automação de análises e na redação de relatórios técnicos internos. Todos os resultados foram verificados pelos autores, que assumem integral responsabilidade pelo conteúdo."

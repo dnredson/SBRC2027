@@ -1,0 +1,7 @@
+{"controller_host": "127.0.0.1", "python": "~/freshbind-recovery/SBRC2027/.venv/bin/python",
+ "ports": {"telemetry": 7200, "oracle": 7201, "request": 7000, "truth": 7300},
+ "nodes": [
+  {"name": "mist-emu",  "ssh": null, "host": "127.0.0.1", "port": 7101, "python": "~/.local/share/uv/python/cpython-3.9-linux-x86_64-gnu/bin/python3.9", "cores": "5",   "ncpu": 1, "speed": 1.0},
+  {"name": "fog-emu",   "ssh": null, "host": "127.0.0.1", "port": 7102, "python": "~/.local/share/uv/python/cpython-3.9-linux-x86_64-gnu/bin/python3.9", "cores": "6",   "ncpu": 1, "speed": 1.0},
+  {"name": "cloud-emu", "ssh": null, "host": "127.0.0.1", "port": 7103, "python": "~/.local/share/uv/python/cpython-3.9-linux-x86_64-gnu/bin/python3.9", "cores": "4,7", "ncpu": 2, "speed": 2.0}
+ ]}

@@ -1,0 +1,32 @@
+{
+ "run": {
+  "warmup_s": 10,
+  "duration_s": 40,
+  "cooldown_s": 5,
+  "interval_s": 5,
+  "profile": "burst",
+  "intensity": 50,
+  "demand": "medium",
+  "rate": 60,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "risk_lambda": 1.0,
+  "inflight_pp": 0.0,
+  "policy": "freshbind_ml",
+  "block": "strategies",
+  "replicate": 0,
+  "run_id": "0fb842d1fd44"
+ },
+ "order_index": 8,
+ "versions": {
+  "git_commit": "dad2f72c0285a00c287d91c7e722b1d7bc65fc39",
+  "controller_python": "3.14.4",
+  "nodes": {
+   "mist-emu": "unavailable: FileNotFoundError(2, 'No such file or directory')",
+   "fog-emu": "unavailable: FileNotFoundError(2, 'No such file or directory')",
+   "cloud-emu": "unavailable: FileNotFoundError(2, 'No such file or directory')"
+  }
+ },
+ "started": 1796675338.1701303
+}

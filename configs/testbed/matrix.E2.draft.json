@@ -1,0 +1,67 @@
+{
+ "name": "E2-load-demand",
+ "status": "DRAFT - not to be run before scientific review",
+ "note": "one-factor-at-a-time around the centre point (intensity 50, medium) which is shared with E1",
+ "order_seed": 2702,
+ "fixed": {
+  "warmup_s": 60,
+  "duration_s": 240,
+  "cooldown_s": 30,
+  "risk_lambda": 1.0,
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "intensity": 50,
+  "demand": "medium",
+  "rate": "RHO_0.6",
+  "profile": "burst",
+  "interval_s": 5
+ },
+ "blocks": [
+  {
+   "name": "E2-intensity",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random"
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "aoi_aware",
+     "freshbind_stat",
+     "freshbind_ml",
+     "oracle"
+    ],
+    "intensity": [
+     20,
+     50,
+     75
+    ]
+   }
+  },
+  {
+   "name": "E2-demand",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random"
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "aoi_aware",
+     "freshbind_stat",
+     "freshbind_ml",
+     "oracle"
+    ],
+    "demand": [
+     "low",
+     "high"
+    ]
+   }
+  }
+ ]
+}

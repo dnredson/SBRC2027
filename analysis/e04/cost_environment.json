@@ -1,0 +1,12 @@
+{
+ "host": "LuffyUB",
+ "machine": "x86_64",
+ "processor_model": "AMD Ryzen 9 9950X 16-Core Processor",
+ "python": "3.14.4",
+ "numpy": "2.5.4",
+ "sklearn": "1.9.1",
+ "pinned_core": 3,
+ "warmup": 300,
+ "reps": 3000,
+ "note": "single-row = pre-processing (imputer) + predict + clip; excludes feature construction, I/O, network"
+}

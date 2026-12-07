@@ -1,0 +1,7 @@
+{"controller_host": "<LuffyUB LAN address>", "python": "~/freshbind-recovery/SBRC2027/.venv/bin/python",
+ "ports": {"telemetry": 7200, "oracle": 7201, "request": 7000, "truth": 7300},
+ "nodes": [
+  {"name": "mist",  "ssh": "ROS",    "host": "<ROS LAN address>",    "port": 7100, "python": "python3", "repo": "~/SBRC2027", "ncpu": 4, "speed": "<from calibration>"},
+  {"name": "fog",   "ssh": "jetson", "host": "<Jetson LAN address>", "port": 7100, "python": "python3", "repo": "~/SBRC2027", "ncpu": 4, "speed": "<from calibration>"},
+  {"name": "cloud", "ssh": null,     "host": "127.0.0.1",            "port": 7103, "python": "python3", "cores": "4-7", "ncpu": 4, "speed": "<from calibration>"}
+ ]}

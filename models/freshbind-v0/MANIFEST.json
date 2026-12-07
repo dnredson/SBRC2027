@@ -1,0 +1,308 @@
+{
+ "created_utc": "2026-12-07T20:13:00.214792+00:00",
+ "training_data": {
+  "campaigns": [
+   "e02-101",
+   "e02-102",
+   "e02-103",
+   "e02-104",
+   "e02-105"
+  ],
+  "rows": 681192,
+  "scenario": "A (orchestrator-visible history)",
+  "replay": "experiments/e03/build_dataset.py",
+  "archive": "freshbind-e02.tar.gz",
+  "archive_sha256": "150a2bdf4a43e8c5ec4c028a8f4e725afd36fce3e148aca13990ee7acb8c60c9",
+  "dataset_files": {
+   "A-10.npz": "341ac4b4c99cd594465145c56d84db0d476f36d41bf97b5701396c4d4f9ea623",
+   "A-msg.npz": "f61ba3489e9b94bdb073f88b75ead22c2a18e293a44dfb677801c61b651251e0"
+  }
+ },
+ "target": "|cpu(decision) - cpu(last delivered observation)| in pp, clipped to [0, 100]",
+ "environment": {
+  "python": "3.14.4",
+  "machine": "x86_64",
+  "packages": {
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1",
+   "joblib": "1.6.0",
+   "threadpoolctl": "3.7.0"
+  }
+ },
+ "artifacts": {
+  "freshbind-ml-gb-a3": {
+   "role": "primary FreshBind-ML candidate",
+   "family": "boosting",
+   "features": [
+    "age_s",
+    "last_cpu"
+   ],
+   "hyperparameters": {
+    "alpha": 0.9,
+    "ccp_alpha": 0.0,
+    "criterion": "deprecated",
+    "init": null,
+    "learning_rate": 0.1,
+    "loss": "squared_error",
+    "max_depth": 3,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 80,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "n_estimators": 60,
+    "n_iter_no_change": null,
+    "random_state": 2027,
+    "subsample": 0.5,
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+   },
+   "imputer": {
+    "strategy": "median",
+    "add_indicator": true,
+    "keep_empty_features": true,
+    "medians": [
+     3.496976786500454,
+     49.494949494949495
+    ],
+    "indicator_features": []
+   },
+   "output_clip": [
+    0,
+    100
+   ],
+   "files": {
+    "freshbind-ml-gb-a3.pkl": "d3b3a5627c617642a72074c8adf5d67621ad26d9d55676a568c7c57bf41635fa",
+    "freshbind-ml-gb-a3.portable.json": "d7d49cafc9c00b559ee29718251d66e0ae398eb8f427a5418d00559105f894ee"
+   },
+   "serialized_bytes": {
+    "pickle": 86829,
+    "portable_json": 38365
+   },
+   "portable_vs_sklearn_max_abs_diff_pp": 3.552713678800501e-14,
+   "portable_check_rows": 50000,
+   "in_sample_mae_pp": 14.455608350578295
+  },
+  "freshbind-ml-gb-a7": {
+   "role": "secondary/sensitivity: message-count history",
+   "family": "boosting",
+   "features": [
+    "age_s",
+    "last_cpu",
+    "msg_delta1",
+    "msg_absdelta_mean",
+    "msg_std"
+   ],
+   "hyperparameters": {
+    "alpha": 0.9,
+    "ccp_alpha": 0.0,
+    "criterion": "deprecated",
+    "init": null,
+    "learning_rate": 0.1,
+    "loss": "squared_error",
+    "max_depth": 3,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 80,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "n_estimators": 60,
+    "n_iter_no_change": null,
+    "random_state": 2027,
+    "subsample": 0.5,
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+   },
+   "imputer": {
+    "strategy": "median",
+    "add_indicator": true,
+    "keep_empty_features": true,
+    "medians": [
+     3.496976786500454,
+     49.494949494949495,
+     0.0,
+     19.81045751633987,
+     21.97494351970398
+    ],
+    "indicator_features": []
+   },
+   "output_clip": [
+    0,
+    100
+   ],
+   "files": {
+    "freshbind-ml-gb-a7.pkl": "393cac73a73e009c7404f516d02a0bee5ac5fa304020a4d0a080b1f2920a3ff4",
+    "freshbind-ml-gb-a7.portable.json": "0f77611ba0414a1acc755f56683e22d09353e4926dcc59a1c2ceb994a7b10c71"
+   },
+   "serialized_bytes": {
+    "pickle": 86709,
+    "portable_json": 38338
+   },
+   "portable_vs_sklearn_max_abs_diff_pp": 4.263256414560601e-14,
+   "portable_check_rows": 50000,
+   "in_sample_mae_pp": 14.302116789602646
+  },
+  "reference-gb-a6": {
+   "role": "E0.3 preliminary candidate (GB, scenario A, 10 s), kept for traceability",
+   "family": "boosting",
+   "features": [
+    "age_s",
+    "last_cpu",
+    "mean_cpu",
+    "std_cpu",
+    "mean_abs_step",
+    "slope",
+    "delta_1s",
+    "delta_5s",
+    "delta_10s"
+   ],
+   "hyperparameters": {
+    "alpha": 0.9,
+    "ccp_alpha": 0.0,
+    "criterion": "deprecated",
+    "init": null,
+    "learning_rate": 0.1,
+    "loss": "squared_error",
+    "max_depth": 3,
+    "max_features": null,
+    "max_leaf_nodes": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 80,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "n_estimators": 60,
+    "n_iter_no_change": null,
+    "random_state": 2027,
+    "subsample": 0.5,
+    "tol": 0.0001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+   },
+   "imputer": {
+    "strategy": "median",
+    "add_indicator": true,
+    "keep_empty_features": true,
+    "medians": [
+     3.496976786500454,
+     49.494949494949495,
+     49.89398819833964,
+     9.643151815181525,
+     4.913896209660757,
+     0.008254167533432643,
+     0.0,
+     0.0,
+     -20.82682495053629
+    ],
+    "indicator_features": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "output_clip": [
+    0,
+    100
+   ],
+   "files": {
+    "reference-gb-a6.pkl": "b7a071e01c52f249d6c6f343baa0538a835477c7cc83a978399cf62a33f3a2f7",
+    "reference-gb-a6.portable.json": "fb4f802d05bdc3c133e98cb3b8913f8aef287e94d3e979f3ed1abb0020d8c4e8"
+   },
+   "serialized_bytes": {
+    "pickle": 86941,
+    "portable_json": 38504
+   },
+   "portable_vs_sklearn_max_abs_diff_pp": 2.842170943040401e-14,
+   "portable_check_rows": 50000,
+   "in_sample_mae_pp": 14.46147586973793
+  },
+  "reference-rf-a3": {
+   "role": "accuracy reference (RF, same inputs as primary)",
+   "family": "forest",
+   "features": [
+    "age_s",
+    "last_cpu"
+   ],
+   "hyperparameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 8,
+    "max_features": 1.0,
+    "max_leaf_nodes": null,
+    "max_samples": 0.35,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 80,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 32,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 2027,
+    "verbose": 0,
+    "warm_start": false
+   },
+   "imputer": {
+    "strategy": "median",
+    "add_indicator": true,
+    "keep_empty_features": true,
+    "medians": [
+     3.496976786500454,
+     49.494949494949495
+    ],
+    "indicator_features": []
+   },
+   "output_clip": [
+    0,
+    100
+   ],
+   "files": {
+    "reference-rf-a3.pkl": "28ecd654c2302c07eeffbef15d03190669eb20e2cfacd67a66c5cfc0c4a4df0a",
+    "reference-rf-a3.portable.json": "215f34796ec981be51a4243e5f4a2df753f25e1edf4dcc7738a9b58afa44fefb"
+   },
+   "serialized_bytes": {
+    "pickle": 937520,
+    "portable_json": 509145
+   },
+   "portable_vs_sklearn_max_abs_diff_pp": 2.842170943040401e-14,
+   "portable_check_rows": 50000,
+   "in_sample_mae_pp": 13.666175608628995
+  },
+  "freshbind-stat": {
+   "role": "FreshBind-Stat: age x last CPU x message volatility lookup",
+   "family": "stat",
+   "features": [
+    "age_s",
+    "last_cpu",
+    "msg_absdelta_mean"
+   ],
+   "files": {
+    "freshbind-stat.json": "927ed36b1471063213d9761626cc35d45d3ae6f90bf2e5ef52a317bb6235b471"
+   },
+   "in_sample_mae_pp": 14.71309475723446
+  },
+  "reference-stat-age": {
+   "role": "age-only lookup (AoI-style reference)",
+   "family": "stat",
+   "features": [
+    "age_s"
+   ],
+   "files": {
+    "reference-stat-age.json": "33169be0b31fb511a07b415c4ed78e9c54e913ceb9ef34ea4dc71a6113fb029f"
+   },
+   "in_sample_mae_pp": 18.714142249298735
+  }
+ }
+}

@@ -1,0 +1,106 @@
+# FreshBind — proposta de protocolo E1–E4 (rascunho para revisão científica)
+
+Status: **proposta**. Nenhuma campanha confirmatória foi iniciada. As matrizes executáveis estão em `configs/testbed/matrix.E{1..4}.draft.json`, e a taxa de requisições permanece com o placeholder `RHO_0.6` até a calibração nos nós reais. Esse placeholder impede a execução acidental.
+
+## 1. O que a E0.4 muda no desenho
+
+- Na E0.2, o histórico em janela temporal não acrescentou ganho material à previsão do erro (A4–A6 vs A3: |ΔMAE| ≤ 0,08 pp). O candidato congelado usa **idade + última CPU** (`freshbind-ml-gb-a3`). O histórico por contagem de mensagens (A7) e o FreshBind-Stat (lookup com volatilidade das mensagens) foram mantidos como hipóteses a testar em dados novos.
+- O ganho sobre Age-only se concentra no perfil estável, em que a última CPU identifica o nível do perfil sintético. **Por isso, a generalização a dinâmicas e níveis novos é a primeira coisa a confirmar (E0.5)**, antes de atribuir ganhos de binding à previsão.
+
+### Relação com `RESEARCH_PROTOCOL.md` v0.1
+
+A numeração E1–E4 abaixo segue a instrução de 07/12/2026 e substitui a do v0.1 (lá: E1 degradação, E2 modelos, E3 comparação, E4 orçamento). Correspondência:
+
+| v0.1 | Esta proposta |
+|---|---|
+| E2 (modelos de risco) | E0.3/E0.4 + E0.5 |
+| E1 + E3 | E1 |
+| E4 (orçamento de monitoramento) | eixo "intervalo" da E1, com bytes de telemetria por segundo como endpoint secundário |
+
+**H2 do v0.1** ("a dinâmica histórica tem valor preditivo incremental") **não foi sustentada** pela E0.4 nos dados E0.2. Ela segue aberta para a E0.5 apenas na forma de A7/FreshBind-Stat, com histórico por mensagens.
+
+## 2. E0.5 — confirmação da previsão em campanhas físicas novas (pré-requisito)
+
+Objetivo: avaliar os modelos **congelados** (`models/freshbind-v0`, sem reajuste) em traços novos.
+
+- Nós: Raspberry Pi 4 (Mist), Jetson Nano (Fog) e LuffyUB (Cloud), com o coletor de ground truth a 4 Hz transmitindo para o desktop.
+- Dinâmicas novas, diferentes das do treino:
+  - periódico com períodos de 20 s e 120 s;
+  - rajadas com taxa e duração diferentes;
+  - níveis estáveis de 30% e 70% (o treino usou 50%);
+  - passeio aleatório com outra variância;
+  - a carga da própria aplicação `agri_ts`.
+- Intensidades de 20%, 50% e 75%. Seeds novas, registradas antes da coleta.
+- Endpoints pré-especificados:
+  - MAE e RMSE por campanha de `freshbind-ml-gb-a3`, `freshbind-stat`, `reference-stat-age` e Age-only;
+  - diferenças pareadas por campanha;
+  - calibração por faixa.
+  Critério: o modelo é considerado útil se reduzir o MAE frente ao `reference-stat-age` em pelo menos 2 pp (média das campanhas) e em ≥ 80% das campanhas. Caso contrário, E1 segue apenas com as políticas estatísticas, e o resultado negativo é reportado.
+
+## 3. Fatores e níveis candidatos
+
+| Fator | Níveis | Uso |
+|---|---|---|
+| Estratégia | Round Robin, Last Value, EWMA (α=0,3), AoI-Aware, FreshBind-Stat, FreshBind-ML, Oracle (privilegiado) | E1 completo; subconjuntos em E2–E4 |
+| Intervalo de monitoramento | 1, 5, 15, 30 s | E1; 15 s em E2; 5 s em E3/E4 |
+| Perfil de carga de fundo | estável, periódico, rajadas, aleatório | E1; aleatório em E2; rajadas em E3/E4 |
+| Intensidade da carga de fundo | 20, 50, 75% | 50% fixo; E2 varia |
+| Demanda da aplicação | baixa, média, alta (*) | média fixa; E2 varia |
+| Perda de telemetria | 0, 10, 30% | E3 |
+| Atraso adicional de comunicação | 0, 50, 200 ms | E3 |
+| Atraso adicional de decisão | 0; 0,1; 1; 5; 15 s | E4 (0 compartilhado com E1) |
+| Compensação do atraso decisório | não/sim | E4 |
+
+(*) As demandas serão definidas após a calibração nos nós reais: tempos de serviço isolados no nó mais lento de cerca de 50, 200 e 800 ms (`agri_ts` com `points`/`window` ajustados). A taxa de chegada (Poisson) será ρ = 0,6 da capacidade agregada residual estimada na calibração, com a mesma taxa para todas as estratégias de um bloco.
+
+Fixos em todas as execuções:
+
+- aquecimento de 60 s, medição de 240 s e resfriamento de 30 s;
+- contabilização das requisições em voo do próprio controlador com peso 1 (`inflight_weight=1`) em todas as estratégias, exceto Round Robin. O smoke test mostrou *herding* forte sem ela;
+- λ=1 nas estratégias com risco;
+- fases de envio da telemetria escalonadas entre os nós;
+- amostragem local a 4 Hz e K=3 mensagens de histórico.
+
+## 4. Matriz principal e experimentos complementares
+
+| Experimento | Desenho | Execuções | Tempo estimado |
+|---|---|---:|---:|
+| **E1** idade da telemetria | 7 estratégias × 4 intervalos × 4 perfis × 3 réplicas | 336 | ~35 h |
+| E2 carga e demanda | 5 estratégias × {20, 50, 75%} + 5 × {baixa, alta} × 3 réplicas, um fator por vez em torno do centro | 75 | ~8 h |
+| E3 perda e atraso | 6 estratégias × {perda 10%, perda 30%, atraso 50 ms, atraso 200 ms, (30%, 200 ms)} × 2 réplicas | 60 | ~6 h |
+| E4 atraso decisório | 4 estratégias × {0,1; 1; 5; 15 s} × compensação {não, sim} × 3 réplicas | 96 | ~10 h |
+
+O cruzamento completo dos fatores daria mais de 10⁵ combinações. A proposta compartilha o ponto central (5 s, rajadas, 50%, média, sem perda nem atraso) entre E1 e E2–E4, e os experimentos complementares variam um fator por vez em torno dele. As réplicas de E3 podem subir para 3 se a variância entre réplicas de E1 exigir.
+
+**Idade efetiva**: o controlador registra, por decisão:
+
+- `age_at_decision_start = t_decision_start − sample_ts`;
+- `age_at_application = t_decision_end − sample_ts`, que inclui o tempo de processamento do decisor e o atraso decisório emulado.
+
+O modelo nunca recebe informação posterior ao instante da decisão. Com compensação, ele recebe a idade **prevista** para o instante de aplicação (idade atual + atraso decisório esperado), o que só usa informação conhecida antes de decidir. Isso exige relógios sincronizados (chrony). A qualidade da sincronização é medida em cada sessão (`calibrate.py net`), com meta de |offset| < 1 ms frente ao menor intervalo de 1 s.
+
+## 5. Unidade experimental, aleatorização e análise
+
+- **Unidade**: a execução. Requisições dentro de uma execução são correlacionadas e não contam como repetições.
+- **Bloco**: (réplica, perfil, intervalo, …). Dentro de um bloco, todas as estratégias usam **os mesmos traços exógenos**: carga de fundo com seed por réplica e nó, e traço de requisições com seed por réplica.
+- **Ordem**: permutação aleatória com semente registrada (`order.json`), sobre todas as execuções do experimento. Uma execução por vez, sem processos concorrentes nos nós.
+- **Endpoint primário**: p95 do tempo de resposta no controlador. Secundários:
+  - tempo médio de resposta;
+  - fração acima do SLO (2× a mediana isolada do nó mais rápido);
+  - excesso de custo frente ao melhor nó segundo o ground truth independente (`analyze_runs.py`);
+  - vazão.
+- **Hipóteses principais** (E1):
+  - H1: FreshBind-ML e FreshBind-Stat reduzem o p95 frente ao Last Value para intervalos ≥ 5 s;
+  - H2: o ganho cresce com o intervalo;
+  - H3: FreshBind-Stat é não inferior ao FreshBind-ML (margem de 5% no p95).
+  O Oracle é referência de limite, não competidor.
+- **Análise**: diferenças pareadas por bloco (log da razão de p95), com IC por bootstrap sobre blocos e teste de Wilcoxon pareado por contraste pré-especificado. Correção de Holm sobre a família {H1-ML, H1-Stat, H3}. Os modelos mistos (bloco como efeito aleatório) são análise de sensibilidade. Todos os resultados serão reportados, inclusive os negativos.
+- **Critérios de descarte** (pré-especificados): execução com falha de componente, ok_rate < 99%, throttling ativo (Pi `get_throttled ≠ 0x0`) ou |offset de relógio| > 5 ms. A execução é repetida com a mesma configuração e seed, e a original fica preservada em `_incomplete/` ou `failures.jsonl`.
+
+## 6. Riscos e decisões pendentes para revisão
+
+1. **Inventário real**: endereço e acesso do Jetson Nano; estado do SD do ROS (ver `reports/OPERATIONAL_BLOCKERS.md`).
+2. **Calibração nos nós**: demandas, ρ e pesos de velocidade (`speed`) por nó.
+3. **Generalização (E0.5)**: se falhar, FreshBind-ML sai da matriz principal.
+4. **Tempo total** de ~59 h de máquina. Reduzir E1 a 2 réplicas (224 execuções, ~23 h) se o calendário exigir.
+5. **Escopo de risco**: a E0.4 avalia apenas o risco de CPU. Memória, rede e fila da aplicação não estão no modelo; a fila é parcialmente coberta pela contabilização em voo.

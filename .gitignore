@@ -5,3 +5,4 @@ results/
 *.aux
 *.log
 *.out
+configs/testbed/inventory.json
