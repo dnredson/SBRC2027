@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+ font=\small,
+ box/.style={draw=black!75,rounded corners=2pt,align=center,
+ minimum height=0.9cm,inner sep=4pt,fill=black!3},
+ worker/.style={box,text width=3.0cm},
+ arr/.style={-{Stealth[length=2mm]},thick},
+ tel/.style={arr,dashed,draw=blue!55!black},
+ req/.style={arr,draw=black!85}
+]
+\node[box,text width=3.0cm] (client) at (-5.0,2.0) {Application\\requests};
+\node[box,text width=3.0cm] (state) at (-0.7,3.0) {Telemetry cache\\timestamp, CPU, history};
+\node[box,text width=3.0cm] (risk) at (-0.7,1.65) {Uncertainty estimator\\statistical / ML};
+\node[box,text width=3.0cm] (bind) at (-0.7,0.15) {Binding engine\\capacity, cost, pending tasks};
+\node[worker] (mist) at (4.2,3.0) {\textbf{Mist worker}\\monitor + service};
+\node[worker] (fog) at (4.2,1.65) {\textbf{Fog worker}\\monitor + service};
+\node[worker] (cloud) at (4.2,0.3) {\textbf{Cloud worker}\\monitor + service};
+\node[draw=black!50,densely dotted,rounded corners=3pt,fit=(state)(risk)(bind),inner sep=6pt,label=above:{Controller}] {};
+\draw[arr] (state) -- (risk);
+\draw[arr] (risk) -- (bind);
+\draw[req] (client.south) |- (bind.west);
+\draw[tel] (mist.west) -- (state.east);
+\draw[tel] (fog.west) -- ++(-0.45,0) |- (state.east);
+\draw[tel] (cloud.west) -- ++(-0.45,0) |- (state.east);
+\draw[req] (bind.south) -- ++(0,-0.65) -| (5.95,-0.5) |- (mist.east);
+\draw[req] (5.95,0.3) -- (cloud.east);
+\draw[req] (5.95,1.65) -- (fog.east);
+\draw[tel] (-5.8,-1.05) -- (-5.05,-1.05) node[right,black] {Telemetry};
+\draw[req] (-1.65,-1.05) -- (-0.9,-1.05) node[right,black] {Request dispatch (one selected worker)};
+\end{tikzpicture}
