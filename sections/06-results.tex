@@ -2,8 +2,69 @@
 \label{sec:results}
 
 \subsection{Telemetry Risk Prediction}
+\label{subsec:prediction-results}
+
+The exploratory prediction experiment (E0.3) used the five physical campaigns described in Section~\ref{subsec:e0-characterization}. Two feature acquisition scenarios were investigated: (A) descriptors derived exclusively from telemetry received by the controller and (B) descriptors derived from higher-frequency local observations preceding the last transmitted sample. Three historical windows (10, 30, and 60\,s) and six estimators were compared. All configurations used the same 681,192 reconstructed decision instances. These instances are correlated because they originate from the same physical traces under alternative monitoring schedules.
+
+The evaluation employed leave-one-seed-out validation, training each estimator on four campaigns and evaluating it on the remaining campaign. Preprocessing parameters were fitted exclusively on the training partition. Workload identifiers, seeds, and future workload schedules were excluded from the model inputs. Reported metrics are averages of the five campaign-level measurements.
+
+\begin{table}[ht]
+\centering
+\caption{Exploratory prediction MAE (pp) for alternative feature sources and historical windows.}
+\label{tab:prediction-mae}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Controller (A)} & \multicolumn{3}{c}{Local agent (B)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Estimator} & 10\,s & 30\,s & 60\,s & 10\,s & 30\,s & 60\,s \\
+\midrule
+Constant & 21.41 & 21.41 & 21.41 & 21.41 & 21.41 & 21.41 \\
+Age-only & 18.76 & 18.76 & 18.76 & 18.76 & 18.76 & 18.76 \\
+Age + volatility & 18.75 & 18.41 & 17.99 & 17.64 & 16.30 & 16.26 \\
+Ridge & 19.25 & 18.84 & 18.37 & 18.85 & 18.05 & 18.02 \\
+Random Forest & 13.90 & 13.91 & 13.95 & 13.35 & 13.67 & 13.54 \\
+Gradient Boosting & 14.61 & 14.66 & 14.59 & 14.21 & 14.22 & 14.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prediction-mae} shows that Random Forest achieved the lowest MAE in all six combinations of feature source and historical window. With controller-side features and a 10\,s window, Random Forest and Gradient Boosting reduced the prediction MAE by approximately 25.9\% and 22.1\%, respectively, relative to the Age-only estimator. The corresponding RMSE values were 20.37 and 20.56\,pp, compared with 23.90\,pp for Age-only. Their mean campaign-level $R^2$ values were 0.365 and 0.353, indicating substantial residual variability.
+
+Additional local descriptors reduced the 10\,s Random Forest MAE by 0.55\,pp, but required an estimated additional payload of 28 bytes per telemetry message. This estimate excludes framing, feature computation, and quantization effects. The multivariate Ridge estimator with a 10\,s window performed worse than Age-only in both scenarios. These findings indicate that neither adding historical descriptors nor increasing model complexity necessarily improves predictions.
+
+Historical feature availability also depends on the relationship between the update interval and the historical window. For controller-side features with a 10\,s window, historical standard deviation was unavailable in all decisions associated with the 15 and 30\,s update intervals. This limitation motivates evaluating compact estimators that do not depend on densely sampled telemetry.
+
+% TODO: Insert the empirical predicted-versus-observed figure from independent
+% E0.5 evaluation. Keep E0.3 visualizations explicitly labeled exploratory.
+% TODO: Report independent generalization metrics without refitting on test traces.
+
 \subsection{Feature Ablation and Model Selection}
+\label{subsec:ablation-results}
+
+The exploratory comparison does not isolate the incremental contribution of historical resource dynamics: the tree-based estimators differ from the Age-only reference in both model class and available features. Therefore, a subsequent ablation (E0.4) compares tree-based models using age alone, the last observed utilization alone, their combination, and additional historical descriptors under the same campaign-level partitions.
+
+The ablation reported by the experimental implementation indicates that the combination of age and last observed utilization accounts for most of the observed improvement. Additional historical descriptors produced only small and inconsistent changes in MAE. The current evidence therefore does not establish that the estimator learns the temporal dynamics of the resources. Because the original workload profiles share a nominal mean utilization of 50\%, the last observation may also provide information about the particular synthetic workload regimes rather than transferable temporal behavior.
+
+The compact Gradient Boosting configuration using age and last observed utilization is consequently a candidate for independent validation. Random Forest provides an accuracy-oriented reference, and a statistical lookup estimator provides a lightweight alternative. The final selection must consider generalization, calibration, and computational cost, rather than prediction MAE alone.
+
+% TODO: Verify E0.4 numerical results and exact feature groups against
+% the published ablation artifacts before adding the quantitative table.
+% TODO: Report independent E0.5 results, including changes in utilization level,
+% temporal patterns and hardware, and distinguish exploratory from confirmatory evidence.
+
 \subsection{Service Binding Performance}
+% TODO: Physical distributed evaluation; report per-run application metrics.
+
 \subsection{Impact of Decision Latency}
+% TODO: Controlled sensitivity experiment and measured controller latency.
+
 \subsection{Monitoring and Computational Overhead}
+% TODO: Matched monitoring budgets, actual transmitted bytes and isolated
+% inference measurements on the target hardware.
+
 \subsection{Limitations and Threats to Validity}
+\label{subsec:validity}
+
+The exploratory traces were obtained from a single physical device under synthetic background workloads. Offline replay assumes instantaneous, lossless, ordered telemetry delivery, and multiple replay schedules do not create independent physical repetitions. The predictive results consequently characterize the observed experimental regimes rather than establishing generalization to arbitrary workloads or heterogeneous devices. Moreover, a reduction in prediction error does not necessarily translate into improved binding decisions.
+% TODO: Extend this discussion after completion of the physical experiments.
