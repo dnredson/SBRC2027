@@ -11,17 +11,19 @@ Resource orchestration in distributed computing infrastructures requires decisio
 \label{subsec:telemetry-freshness}
 Age of Information (AoI) characterizes the elapsed time since the generation of the latest received status update \cite{yates2021aoi}. \cite{ferguson2023stale} investigated the trade-off between information staleness and update costs. In edge computing, \cite{beraldi2022stale} examined the impact of stale information on online load balancing, including changes in system state between decision and actuation.
 
-Information age does not necessarily characterize the magnitude of state estimation error. The Age of Incorrect Information (AoII) explicitly incorporates information incorrectness into the assessment of status updates \cite{maatouk2020aoii}. These concepts motivate investigating how resource dynamics affect the usefulness of telemetry for orchestration decisions.
+Information age does not necessarily characterize the magnitude of state estimation error. The Age of Incorrect Information (AoII) explicitly incorporates information incorrectness into the assessment of status updates \cite{maatouk2020aoii}. Related remote-estimation results provide a more precise qualification: \cite{sun2020remote} show that, for a Wiener source and random channel delay, minimizing estimation error is equivalent to minimizing AoI under signal-independent sampling, but that signal-aware sampling can improve estimation. These results concern a specific stochastic source and sampling model; they motivate examining whether age adequately characterizes error for empirical computational workloads.
 
 \subsection{Machine Learning for Resource Orchestration}
 \label{subsec:ml-orchestration}
 \cite{pittala2024crisp} proposed CRISP (reConstructing Resource Information for Service Placement), combining monitoring data reconstruction with service placement in the Edge-to-Cloud Continuum. CRISP uses convolutional and recurrent neural models to reconstruct missing monitoring information for a heuristic placement algorithm.
 
-Learning-based approaches may mitigate incomplete monitoring, but the computational cost of decision-making must also be considered. Additional inference latency may increase the discrepancy between observed and actual resource states before an allocation decision is applied.
+A particularly close approach is the distributed asynchronous server-selection framework of \cite{hamid2026staleness}, which uses lightweight load predictors, including exponential smoothing, autoregression, and Kalman filtering, to compensate for stale server-state broadcasts. Its numerical evaluation also indicates that stale views can mitigate synchronized migration behavior. In contrast to predicting the current load for decentralized offloading, our study examines estimation of the absolute discrepancy of held telemetry and its utility in centralized per-request binding. Both approaches address decision-making with imperfect load information.
+
+Learning-based approaches may mitigate incomplete monitoring, but the computational cost of decision-making must also be considered. Additional inference latency may increase the discrepancy between observed and actual resource states before an allocation decision is applied. For example, \cite{giedra2026benchmarking} benchmark compact and mid-scale language models and report trade-offs between response quality, inference throughput, and energy efficiency on resource-constrained hardware. These measurements motivate considering inference cost, but do not establish the latency of an LLM-based binding policy. The present study therefore evaluates lightweight estimators and isolates additional decision delay as a controlled factor.
 
 \subsection{Research Gap}
 \label{subsec:research-gap}
-Table~\ref{tab:related-work} summarizes the complementary approaches considered in this preliminary review. The proposed approach investigates whether lightweight learning models can estimate the expected error of the latest available telemetry and exploit that estimate in service binding decisions. Rather than treating information age as a direct measure of accuracy, the proposed approach investigates the incremental predictive value of historical resource dynamics. Its evaluation considers prediction accuracy, decision latency, application performance, and monitoring costs. The distinction from prior approaches is a research hypothesis to be assessed, rather than a claim of exhaustive novelty.
+Table~\ref{tab:related-work} summarizes the complementary approaches considered in this preliminary review. The proposed approach investigates whether lightweight learning models can estimate the expected error of the latest available telemetry and exploit that estimate in service binding decisions. Rather than treating information age as a direct measure of accuracy, the proposed approach investigates the incremental predictive value of historical resource dynamics. Its evaluation considers prediction accuracy, decision latency, application performance, and monitoring costs. Prior work already establishes that freshness and estimation accuracy can diverge, and that lightweight load prediction can improve offloading under stale information. The specific question here is whether estimating telemetry error rather than reconstructing resource state offers measurable benefits for per-request service binding under matched monitoring budgets. The incremental value of historical features and the comparative effectiveness of the proposed policy remain empirical questions.
 
 \begin{table}[ht]
 \centering
@@ -38,6 +40,9 @@ Table~\ref{tab:related-work} summarizes the complementary approaches considered 
 \cite{pittala2024crisp} & Missing monitoring data & Learning-based data reconstruction \\
 \cite{zhang2026offloading} & Incomplete edge information & Energy-aware task offloading \\
 \cite{maatouk2020aoii} & Incorrect status information & Information incorrectness metric \\
+\hline
+\cite{sun2020remote} & Remote estimation error & Signal-aware sampling optimization \\
+\cite{hamid2026staleness} & Stale server broadcasts & Predictive asynchronous offloading \\
 \hline
 Proposed approach & Telemetry uncertainty & Learning-based risk estimation and binding \\
 \hline
