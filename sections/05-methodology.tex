@@ -2,7 +2,61 @@
 \label{sec:methodology}
 
 \subsection{Experimental Testbed}
+\label{subsec:testbed}
+The experimental testbed is designed to represent heterogeneous computational resources across three tiers of the computing continuum: a Raspberry Pi 4 as a mist worker, an NVIDIA Jetson Nano as a fog worker, and a desktop equipped with an AMD Ryzen 9 9950X as a cloud surrogate. The latter represents a more capable computational node in a local experimental environment rather than a commercial cloud deployment. The controller coordinates request dispatch and receives resource telemetry from the workers. Each worker exposes the same service implementation and a monitoring agent. An independent collector records reference resource measurements that are unavailable to the evaluated binding policies, except for the privileged reference strategy.
+
+The service capacity of each worker, network round-trip time, monitoring overhead, and inference latency are calibrated before distributed evaluation. Hardware and software configurations, clock synchronization quality, and controller placement are recorded for reproducibility.
+% TODO: Insert confirmed hardware/software configurations, controller placement,
+% physical network topology and calibration results.
+
 \subsection{Workloads and Application Scenarios}
+\label{subsec:workloads}
+The evaluation separates application requests from exogenous background workloads. The application workload is intended to represent the execution of a sensor-data analysis service, whereas synthetic background loads control the temporal behavior of resource utilization. Four profiles are considered: stable, periodic, bursty, and random. Background load intensity and application arrival rate are treated as distinct experimental variables.
+
+New physical traces are used to evaluate the generalization of the frozen uncertainty estimators across devices, utilization levels, and workload dynamics. These traces are kept separate from the exploratory campaigns used for model development. The same exogenous workload schedules and request arrival sequences are reused across comparable binding policies, with independent experimental repetitions.
+% TODO: Specify final task implementation, input size, workload parameters,
+% request generation process, deadlines and warm-up after calibration.
+
 \subsection{Factors and Levels}
+\label{subsec:factors-levels}
+Table~\ref{tab:factors-levels} summarizes the candidate experimental factors. The evaluation is organized into complementary campaigns rather than a complete factorial combination of all factors. The main distributed campaign investigates binding policy, telemetry update interval, and workload dynamics. Additional campaigns investigate sensitivity to background load intensity, request demand, telemetry delivery conditions, and decision latency. The final levels and execution counts are established after hardware calibration and pilot validation.
+
+\begin{table}[ht]
+\centering
+\caption{Candidate factors and levels for distributed evaluation.}
+\label{tab:factors-levels}
+\small
+\begin{tabular}{@{}p{0.37\linewidth}p{0.58\linewidth}@{}}
+\toprule
+\textbf{Factor} & \textbf{Candidate levels} \\
+\midrule
+Binding policy & RR; Last Value; EWMA; AoI-Aware; Statistical; ML-based; privileged reference \\
+Telemetry update interval & 1, 5, 15, 30\,s \\
+Background workload dynamics & Stable, periodic, bursty, random \\
+Nominal background utilization & 20, 50, 75\% \\
+Application request demand & Low, medium, high (calibrated) \\
+Telemetry loss probability & 0, 10, 30\% \\
+Additional telemetry delay & 0, 50, 200\,ms \\
+Additional decision delay & 0, 0.1, 1, 5, 15\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The injected decision delay is a controlled sensitivity factor, not a measurement of the latency of a particular large language model. It is intended to investigate the effect of information aging during computation without coupling the experiment to a specific inference system. Actual controller latency is measured separately.
+
 \subsection{Baseline Strategies}
+\label{subsec:baselines}
+The comparison includes conventional binding policies, uncertainty-aware variants, and a privileged current-state reference. Round Robin (RR) assigns requests cyclically without relying on resource telemetry. Last Value uses the latest received resource observation. EWMA applies exponential smoothing to available resource observations. AoI-Aware incorporates information age into the selection criterion. The statistical and ML-based variants estimate the expected telemetry error using the approaches introduced in Section~\ref{sec:freshbind}. The privileged reference receives current resource measurements unavailable to operational policies; it is a comparison reference, not a guarantee of counterfactual optimality.
+
+Comparable load-sensitive policies account for outstanding dispatched requests using a common mechanism. This control is intended to avoid concentrating requests on a single worker between successive telemetry updates and to isolate the contribution of uncertainty estimation.
+% TODO: Document exact implemented cost functions, EWMA coefficient,
+% risk penalties and privileged information access after code review.
+
 \subsection{Evaluation Metrics and Experimental Design}
+\label{subsec:evaluation-metrics}
+The predictive evaluation reports MAE, root mean squared error (RMSE), coefficient of determination ($R^2$), and calibration of the predicted absolute error. Model size and single-request inference latency characterize the computational cost of the estimators. Exploratory model comparisons use leave-one-seed-out partitions, keeping all derived observations from the same physical campaign together. Independent campaigns are reserved for evaluation of the frozen models.
+
+For distributed binding, the primary application metrics are the 95th-percentile end-to-end request latency and the fraction of requests that violate an application deadline. Secondary metrics include median and 99th-percentile latency, throughput, completion rate, and controller decision latency. Failed and timed-out requests are reported separately and included in deadline violation accounting. Monitoring overhead is evaluated in bytes per second, accounting for the actual message representation and consistently defining the protocol layers included in the measurement. The CPU and memory overhead of monitoring and decision-making are also measured.
+
+Each physical execution constitutes an experimental unit. The execution order is randomized within experimental blocks, and comparisons between policies use matched workload and arrival seeds. Statistics are first computed at the execution level, avoiding treatment of temporally correlated samples or individual requests as independent physical repetitions. Effect sizes and uncertainty across runs are reported alongside aggregate performance. The final protocol records execution duration, warm-up, repetitions, exclusion criteria, and failure-handling procedures before the confirmatory campaign.
+% TODO: Replace candidate wording with the frozen protocol and actual run counts.
