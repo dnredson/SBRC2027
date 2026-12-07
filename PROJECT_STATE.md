@@ -14,7 +14,7 @@ E0.1, seed 42, permanece piloto. E0.2 tem cinco campanhas físicas com seeds 101
 
 Base original de `main` verificada no GitHub e no backup: `7b1804299ff1069fd76b1345b6790f7d5dbf7216`.
 
-Commit de auditoria e implementação E0.3: `bd87b4a10f0c020c39ace0742ffabd1e5c71bb38`. O HEAD da branch registra a revisão com resultados consolidados. [Histórico de freshbind/e03](https://github.com/dnredson/SBRC2027/commits/freshbind/e03/)
+Commit de auditoria e implementação E0.3: `bd87b4a10f0c020c39ace0742ffabd1e5c71bb38`. Commit com os resultados consolidados: `952181cbe8a16cfc5bdddcfff29eaaf1795a5421`. [Histórico de freshbind/e03](https://github.com/dnredson/SBRC2027/commits/freshbind/e03/)
 
 ## Desempenho exploratório de E0.3
 
