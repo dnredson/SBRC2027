@@ -1,7 +1,46 @@
-\section{FreshBind}
+\section{Uncertainty-Aware Service Binding}
 \label{sec:freshbind}
 
 \subsection{System Architecture}
+\label{subsec:architecture}
+The proposed approach separates resource monitoring, uncertainty estimation, and request dispatching. Monitoring agents periodically report timestamped resource observations to a controller. The controller maintains the latest received observation for each worker and, where available, a bounded history of previous observations. A lightweight estimator quantifies the expected discrepancy between the reported utilization and the utilization at the intended dispatch time. The binding mechanism combines this estimate with information about worker capacity, outstanding requests, and communication costs. Workers expose preinstalled instances of the same application service; binding selects an instance for an individual request rather than migrating a running service.
+
 \subsection{System and Problem Model}
+\label{subsec:system-model}
+Let $\mathcal{N}_s$ denote the set of workers eligible to execute service $s$. At decision time $t_d$, the controller has access to the most recent received utilization observation $u_i(s_i)$ of worker $i$, generated at time $s_i$, and its available observation history $\mathcal{H}_i(t_d)$. CPU utilization is expressed on a scale from 0 to 100. Let $\widehat{t}_a$ denote the estimated application time of the decision. The anticipated effective age is
+\begin{equation}
+ \widehat{a}_i=\max(0,\widehat{t}_a-s_i).
+ \label{eq:anticipated-age}
+\end{equation}
+Unlike the realized effective age in Eq.~\ref{eq:effective-age}, this quantity must be estimated using only information available at decision time.
+
+The resource state is not assumed to be known instantaneously. Moreover, equal utilization percentages on different workers do not imply equal processing capacities. Service-specific capacity estimates obtained during calibration are therefore required to translate resource observations into comparable execution-cost estimates.
+
 \subsection{Telemetry Risk Estimation}
+\label{subsec:risk-estimation}
+The target of the estimator is the conditional expected absolute error of a held resource observation:
+\begin{equation}
+ r_i=\mathbb{E}\left[
+ |u_i(t_a)-u_i(s_i)| \mid \mathcal{I}_i(t_d)
+ \right],
+ \label{eq:expected-risk}
+\end{equation}
+where $\mathcal{I}_i(t_d)$ denotes the information available to the controller at decision time. A supervised estimator approximates this quantity using the anticipated age, the last observed utilization, and optionally causal descriptors of the observation history.
+
+The candidate learning-based estimator uses gradient-boosted regression trees. Its current compact configuration takes age and the last observed CPU utilization as inputs. Historical features are investigated separately through ablation rather than assumed to improve prediction. A statistical lookup estimator provides a lightweight alternative, while an age-only estimator isolates the contribution of additional resource information. The models are trained using exploratory traces and must be evaluated on independent physical campaigns before claims of generalization can be made.
+
+The predicted error is a nonnegative estimate of expected absolute deviation, not a confidence interval, a signed prediction of future utilization, or a guaranteed upper bound. In particular, the estimator does not identify the direction of a future workload change. This distinction is relevant when incorporating uncertainty into resource selection.
+
 \subsection{Risk-Aware Service Binding}
+\label{subsec:risk-aware-binding}
+We formulate a candidate decision rule as
+\begin{equation}
+ i^*=\arg\min_{i\in\mathcal{N}_s}
+ \left[\widehat{C}_{s,i}(t_d)+\lambda_i\widehat{r}_i\right],
+ \label{eq:binding-objective}
+\end{equation}
+where $\widehat{C}_{s,i}$ denotes an estimated service completion cost in time units, $\widehat{r}_i$ denotes the predicted telemetry error in percentage points, and $\lambda_i$ converts the uncertainty penalty into compatible time units. Worker-specific calibration is necessary to determine how the same utilization uncertainty translates into execution cost on heterogeneous hardware.
+
+The controller should additionally account for requests already dispatched but not yet completed, preventing repeated assignments based on an unchanged resource observation. This mechanism must be shared across comparable load-sensitive policies so that its effect is not incorrectly attributed to uncertainty estimation.
+
+Equation~\ref{eq:binding-objective} describes the intended decision principle rather than a validated implementation. The operational cost function, penalty parameters, and treatment of outstanding requests will be specified from the implemented controller and frozen experimental protocol. Evaluation will compare uncertainty-aware policies against conventional and age-aware alternatives under comparable monitoring budgets.
