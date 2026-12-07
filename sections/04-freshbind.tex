@@ -5,6 +5,15 @@
 \label{subsec:architecture}
 The proposed approach separates resource monitoring, uncertainty estimation, and request dispatching. Monitoring agents periodically report timestamped resource observations to a controller. The controller maintains the latest received observation for each worker and, where available, a bounded history of previous observations. A lightweight estimator quantifies the expected discrepancy between the reported utilization and the utilization at the intended dispatch time. The binding mechanism combines this estimate with information about worker capacity, outstanding requests, and communication costs. Workers expose preinstalled instances of the same application service; binding selects an instance for an individual request rather than migrating a running service.
 
+Figure~\ref{fig:architecture} illustrates the separation between the monitoring and request-dispatch paths. The uncertainty estimator operates at the controller and does not require an additional remote inference service.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/architecture}}
+\caption{Architecture of the proposed uncertainty-aware service binding approach. Dashed arrows represent telemetry updates, and solid arrows represent request dispatch or internal processing.}
+\label{fig:architecture}
+\end{figure}
+
 \subsection{System and Problem Model}
 \label{subsec:system-model}
 Let $\mathcal{N}_s$ denote the set of workers eligible to execute service $s$. At decision time $t_d$, the controller has access to the most recent received utilization observation $u_i(s_i)$ of worker $i$, generated at time $s_i$, and its available observation history $\mathcal{H}_i(t_d)$. CPU utilization is expressed on a scale from 0 to 100. Let $\widehat{t}_a$ denote the estimated application time of the decision. The anticipated effective age is
