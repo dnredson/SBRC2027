@@ -1,0 +1,45 @@
+\section{Background and Related Work}
+\label{sec:related-work}
+
+\subsection{Service Binding in the Computing Continuum}
+\label{subsec:service-binding}
+Resource orchestration in distributed computing infrastructures requires decisions regarding where application services should be executed. In heterogeneous environments, these decisions depend on computational capacity, communication conditions, and current workload. Maintaining an accurate representation of distributed resources, however, introduces monitoring and communication overhead.
+
+\cite{vargaftik2020lsq} introduced Local Shortest Queue (LSQ) algorithms for heterogeneous systems with multiple dispatchers. Each dispatcher maintains potentially outdated local queue estimates. The authors establish stability guarantees under conditions on estimation errors. More recently, \cite{zhang2026offloading} investigated energy-aware task offloading in Mobile Edge Computing (MEC) under incomplete edge information. Both studies address allocation under imperfect resource knowledge.
+
+\subsection{Telemetry Freshness and Resource Dynamics}
+\label{subsec:telemetry-freshness}
+Age of Information (AoI) characterizes the elapsed time since the generation of the latest received status update \cite{yates2021aoi}. \cite{ferguson2023stale} investigated the trade-off between information staleness and update costs. In edge computing, \cite{beraldi2022stale} examined the impact of stale information on online load balancing, including changes in system state between decision and actuation.
+
+Information age does not necessarily characterize the magnitude of state estimation error. The Age of Incorrect Information (AoII) explicitly incorporates information incorrectness into the assessment of status updates \cite{maatouk2020aoii}. These concepts motivate investigating how resource dynamics affect the usefulness of telemetry for orchestration decisions.
+
+\subsection{Machine Learning for Resource Orchestration}
+\label{subsec:ml-orchestration}
+\cite{pittala2024crisp} proposed CRISP (reConstructing Resource Information for Service Placement), combining monitoring data reconstruction with service placement in the Edge-to-Cloud Continuum. CRISP uses convolutional and recurrent neural models to reconstruct missing monitoring information for a heuristic placement algorithm.
+
+Learning-based approaches may mitigate incomplete monitoring, but the computational cost of decision-making must also be considered. Additional inference latency may increase the discrepancy between observed and actual resource states before an allocation decision is applied.
+
+\subsection{Research Gap}
+\label{subsec:research-gap}
+Table~\ref{tab:related-work} summarizes the complementary approaches considered in this preliminary review. FreshBind investigates whether lightweight learning models can estimate the expected error of the latest available telemetry and exploit that estimate in service binding decisions. Rather than treating information age as a direct measure of accuracy, the proposed approach investigates the incremental predictive value of historical resource dynamics. Its evaluation considers prediction accuracy, decision latency, application performance, and monitoring costs. The distinction from prior approaches is a research hypothesis to be assessed, rather than a claim of exhaustive novelty.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of related approaches.}
+\label{tab:related-work}
+\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.30\linewidth}p{0.39\linewidth}@{}}
+\hline
+\textbf{Work} & \textbf{Main problem} & \textbf{Approach} \\
+\hline
+\cite{vargaftik2020lsq} & Outdated queue estimates & Distributed load balancing \\
+\cite{beraldi2022stale} & Stale resource information & Theoretical modeling and simulation \\
+\cite{ferguson2023stale} & Staleness versus update costs & Optimization of update times \\
+\cite{pittala2024crisp} & Missing monitoring data & Learning-based data reconstruction \\
+\cite{zhang2026offloading} & Incomplete edge information & Energy-aware task offloading \\
+\cite{maatouk2020aoii} & Incorrect status information & Information incorrectness metric \\
+\hline
+FreshBind (proposed) & Telemetry uncertainty & Learning-based risk estimation and binding \\
+\hline
+\end{tabular}
+\end{table}
