@@ -109,6 +109,8 @@ def main():
     p.add_argument("--warmup", type=int, default=60)
     p.add_argument("--order-seed", type=int, default=2705)
     p.add_argument("--smoke", action="store_true", help="1 seed (201), all profiles x means")
+    p.add_argument("--only", nargs="*", default=None,
+                   help="protocol re-runs: run ids to repeat (write to a separate --out)")
     a = p.parse_args()
     seeds = (201,) if a.smoke else SEEDS
     os.makedirs(a.out, exist_ok=True)
@@ -116,6 +118,8 @@ def main():
     for dev in a.devices:
         runs = list(itertools.product(PROFILES, MEANS, seeds))
         random.Random("%d-%s" % (a.order_seed, dev)).shuffle(runs)
+        if a.only is not None:
+            runs = [r for r in runs if run_id(dev, *r, a.seconds) in a.only]
         plan[dev] = runs
     order_path = os.path.join(a.out, "order.json")
     record = {d: [run_id(d, *r, a.seconds) for r in runs] for d, runs in plan.items()}

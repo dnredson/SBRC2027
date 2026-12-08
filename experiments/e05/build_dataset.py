@@ -66,16 +66,20 @@ def run_rows(t, u, run_index):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("raw", type=Path, help="results/e05/campaign/raw")
+    ap.add_argument("--rerun", type=Path, action="append", default=[],
+                    help="raw dir of protocol re-runs; a valid re-run replaces an invalid original in the primary analysis")
     ap.add_argument("output", type=Path)
     ap.add_argument("--seconds", type=int, default=300)
     args = ap.parse_args()
     runs, cols = [], []
-    files = sorted(args.raw.glob("*/*.csv"))
-    for i, path in enumerate(files):
+    files = [(p, False) for p in sorted(args.raw.glob("*/*.csv"))]
+    for extra in args.rerun:
+        files += [(p, True) for p in sorted(extra.glob("*/*.csv"))]
+    for i, (path, is_rerun) in enumerate(files):
         meta, end, data = read_trace(path)
         t, u, target = data[:, 0], data[:, 1], data[:, 2]
         ok_len = len(t) == args.seconds * 4 and end is not None
-        info = dict(run=path.stem, device=path.parent.name, profile=meta["profile"], mean_nominal=meta["mean"],
+        info = dict(run=path.stem + ("-rerun" if is_rerun else ""), rerun=is_rerun, device=path.parent.name, profile=meta["profile"], mean_nominal=meta["mean"],
                     seed=meta["seed"], samples=len(t), complete=ok_len, cpu_mean_obs=float(np.nanmean(u)),
                     target_mean=float(np.mean(target)), cpu_minus_nominal_pp=float(np.nanmean(u) - 100 * meta["mean"]),
                     cpu_std_obs=float(np.nanstd(u)), nan_samples=int(np.isnan(u).sum()),
@@ -91,7 +95,7 @@ def main():
         n = len(rows["target"])
         rows.update(run_index=np.full(n, i), device=np.full(n, info["device"]), profile=np.full(n, info["profile"]),
                     mean_nominal=np.full(n, info["mean_nominal"]), seed=np.full(n, info["seed"]),
-                    valid=np.full(n, info["valid"]))
+                    valid=np.full(n, info["valid"]), rerun=np.full(n, is_rerun))
         cols.append(rows)
         print(path.stem, n, "valid" if info["valid"] else "INVALID", flush=True)
     data = {k: np.concatenate([c[k] for c in cols]) for k in cols[0]}

@@ -1,6 +1,62 @@
-# FreshBind — proposta de protocolo E1–E4 (rascunho para revisão científica)
+# FreshBind — protocolo E1–E4
 
-Status: **proposta**. Nenhuma campanha confirmatória foi iniciada. As matrizes executáveis estão em `configs/testbed/matrix.E{1..4}.draft.json`, e a taxa de requisições permanece com o placeholder `RHO_0.6` até a calibração nos nós reais. Esse placeholder impede a execução acidental.
+## Revisão v3 (07/12/2026, após a calibração física e a E0.5): matriz proposta para aprovação
+
+Status: **proposta**. Nenhuma execução da E1–E4 foi iniciada. Matrizes: `configs/testbed/matrix.E{1P,1,2,3,4}.v3.draft.json`. As v1/v2 ficam preservadas como histórico.
+
+### O que mudou e por quê
+
+1. **E0.5 negativa.** FreshBind-ML v0 e FreshBind-Stat v0 falharam no critério pré-registrado (ΔMAE +2,35 e +2,26 pp frente ao Age-only, 0/9 blocos; ver `reports/E05_RESULTS.md`). Pela regra fixada na seção 2, a E1 segue com as políticas estatísticas que se sustentam: **Round Robin, Last Value, EWMA, AoI-Aware (risco só pela idade) e Oracle**. Os dois FreshBind v0 ficam só num **bloco secundário pareado** (mesmos traços exógenos das réplicas 0–1, intervalos de 5 e 30 s, 3 perfis), que mede o efeito de um modelo de risco mal especificado sobre o binding. Esse resultado negativo também é publicável.
+2. **Heterogeneidade real.** Pela calibração física, um núcleo do LuffyUB é ~16× o Pi e ~50× o Jetson. Com o custo adimensional, todas as estratégias sensíveis à carga mandaram 100% das requisições à nuvem no smoke físico, e o binding ficou trivial. Mudanças na topologia e no custo:
+   - **Cloud = 1 núcleo do LuffyUB com RTT de WAN emulado de 80 ms** no caminho da aplicação e +40 ms na telemetria (`configs/testbed/inventory.e1.example.json`);
+   - **custo = tempo de conclusão esperado**: `rtt_ms + pontos × µs/ponto ÷ (1 − û)`, com µs/ponto da calibração (ROS 12,55; Jetson 39,1; LuffyUB 0,79) e RTT medido (2,7; 6,1; 80,2 ms);
+   - **demanda central "baixa"** (1.300 pontos: 16 ms no ROS, 51 ms no Jetson, 1 ms + 80 ms na nuvem). É nessa região que a escolha entre borda e nuvem depende de conhecer bem a carga da borda.
+3. **Taxas** (substituem o placeholder `RHO_0.6`): λ = 0,6 × capacidade residual da borda (ROS + Jetson) = 0,6 × Σ núcleos·(1 − I)/tempo de serviço.
+
+   | Carga de fundo I | baixa | média | alta |
+   |---|---:|---:|---:|
+   | 20% | 136,6 req/s | 34,8 | 8,9 |
+   | **50% (centro)** | **85,3** | 21,8 | 5,5 |
+   | 75% | 42,7 | 10,9 | 2,8 |
+
+4. **Carga de fundo** com os geradores validados da E0.5 (`load_generator: e05`; média dentro de ±5 pp em 143/144 execuções físicas). O Jetson tem viés de +4 pp a 20%, que será registrado por execução pelo ground truth.
+5. **Duração**: aquecimento de 60 s, **medição de 300 s** (pelo menos 10 atualizações de telemetria a 30 s; ~25 mil requisições no centro) e resfriamento de 30 s. São ~7,5 min por execução com a preparação.
+6. **Orçamento de monitoramento** (payload medido de 205–280 B + ~28 B de cabeçalhos): ~250, 50, 17 e 8 B/s por nó nos intervalos de 1, 5, 15 e 30 s. Os contrastes de mesmo orçamento são derivados da E1, por exemplo AoI-Aware a 15 s (17 B/s) contra Last Value a 5 s (50 B/s). O agente custa 0,3% (ROS), 0,7–3% (Jetson) e 0,1% (LuffyUB) de um núcleo.
+
+### Matriz v3
+
+| Experimento | Desenho | Execuções | Tempo |
+|---|---|---:|---:|
+| E1-P piloto | 5 estratégias × {5, 30 s}, 1 réplica. Só verificações operacionais: o controlador sustenta 85 req/s, 0 falhas, offset de relógio | 10 | 1,2 h |
+| **E1** | 5 estratégias × {1, 5, 15, 30 s} × {periódico, rajadas, aleatório} × 3 réplicas | 180 | |
+| E1 sanidade | 5 × 4 intervalos, perfil estável, 1 réplica | 20 | |
+| E1 FreshBind v0 | {Stat v0, ML v0} × {5, 30 s} × 3 perfis × 2 réplicas, pareado | 24 | 28 h (E1) |
+| E2 | {LV, EWMA, AoI, Oracle} × {I 20%, I 75%, demanda média, demanda alta} × 3, a 15 s e perfil aleatório | 48 | 6 h |
+| E3 | {LV, EWMA, AoI, Oracle} × {perda 10%, 30%; atraso 50, 200 ms; (30%, 200 ms)} × 2 | 40 | 5 h |
+| E4 | LV e EWMA × {0,1; 1; 5; 15 s} × 3, mais AoI × 4 atrasos × compensação {não, sim} × 3 | 48 | 6 h |
+| **Total E1–E4** | | **360** | **~45 h** |
+
+Se o calendário exigir, a E1 pode cair para 2 réplicas (120 + 20 + 24 = 164 execuções, ~20 h). Isso reduz os blocos pareados de 36 para 24 por contraste.
+
+### Hipóteses revistas (E1)
+
+- **H1**: AoI-Aware reduz o p95 do tempo de resposta frente ao Last Value nos intervalos ≥ 5 s.
+- **H2**: a diferença cresce com o intervalo.
+- **H3**: AoI-Aware a 15 s é não inferior (margem de 5% no p95) ao Last Value a 5 s, com 1/3 do orçamento de monitoramento.
+- **Secundário**: efeito dos FreshBind v0 (modelos mal especificados) frente ao AoI-Aware nos blocos pareados.
+
+Análise, unidade experimental, blocos, aleatorização, endpoints e critérios de descarte seguem a seção 5. Holm vale sobre {H1, H3}.
+
+### Pré-condições antes do piloto (a cargo do pesquisador)
+
+1. **Relógios**: apontar o timesyncd/chrony do ROS e do Jetson para o LuffyUB. Os offsets medidos (+5,1 e +2,0 ms) estão acima da meta de 1 ms, e o ROS está acima do limite de descarte de 5 ms.
+2. **Publicação**: cadastrar no GitHub uma chave SSH do LuffyUB, ou indicar outra forma de autenticação.
+3. **Decisão científica** sobre um FreshBind-ML v1 (treino em E0.2 + E0.5 com features invariantes ao nível). Exigiria uma nova campanha confirmatória (E0.6) **antes** de entrar na E1, e não está incluído nesta matriz.
+4. Aprovar a matriz v3 (ou a variante com 2 réplicas).
+
+---
+
+# Histórico: proposta v1 (antes da calibração e da E0.5)
 
 ## 1. O que a E0.4 muda no desenho
 

@@ -1,0 +1,97 @@
+{
+ "name": "E2-load-demand",
+ "status": "DRAFT v3 (post-E0.5) - requires scientific approval before running",
+ "note": "one factor at a time around the centre",
+ "order_seed": 2702,
+ "fixed": {
+  "warmup_s": 60,
+  "duration_s": 300,
+  "cooldown_s": 30,
+  "risk_lambda": 1.0,
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "load_generator": "e05",
+  "intensity": 50,
+  "demand": "low",
+  "rate": 85.3,
+  "profile": "burst",
+  "interval_s": 5
+ },
+ "blocks": [
+  {
+   "name": "E2-I20",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random",
+    "intensity": 20,
+    "rate": 136.6
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "ewma",
+     "aoi_aware",
+     "oracle"
+    ]
+   }
+  },
+  {
+   "name": "E2-I75",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random",
+    "intensity": 75,
+    "rate": 42.7
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "ewma",
+     "aoi_aware",
+     "oracle"
+    ]
+   }
+  },
+  {
+   "name": "E2-medium",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random",
+    "demand": "medium",
+    "rate": 21.8
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "ewma",
+     "aoi_aware",
+     "oracle"
+    ]
+   }
+  },
+  {
+   "name": "E2-high",
+   "replicates": 3,
+   "fixed": {
+    "interval_s": 15,
+    "profile": "random",
+    "demand": "high",
+    "rate": 5.5
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "ewma",
+     "aoi_aware",
+     "oracle"
+    ]
+   }
+  }
+ ]
+}

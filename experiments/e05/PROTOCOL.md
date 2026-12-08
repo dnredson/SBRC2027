@@ -83,3 +83,22 @@ Replay causal idêntico ao da E0.3/E0.4 (`experiments/e03/build_dataset.replay` 
   Os dados do smoke ficam em `results/e05-prep/generator-smoke` e não entram na avaliação.
 - **Temperatura**: a leitura passou a priorizar o sensor do CPU (`cpu-thermal`, `CPU-therm`, `k10temp`). Antes, o Jetson reportava o PMIC fixo em 50 °C.
 - **Infraestrutura**: o smoke distribuído revelou falta de isolamento entre execuções (workers de execuções anteriores ocupando portas). O defeito foi corrigido com limpeza pré-execução e verificação da etiqueta do worker. A E0.5 não usa o controlador nem os workers.
+
+## Registro pós-campanha (07/12/2026, 22:45)
+
+- 108/108 execuções completas. Uma violou o critério de ±5 pp (`jetson-burst-20-202`, +5,14 pp). A repetição prevista no protocolo deu +5,24 pp e a execução foi mantida como inválida.
+- **Desvios de implementação** (não alteram o desenho nem a análise):
+  1. a opção `--only` do orquestrador e a opção `--rerun` do construtor de dataset foram adicionadas **depois** da coleta, só para executar a regra de repetição;
+  2. a análise de sensibilidade foi operacionalizada como "todas as execuções originais, sem repetições".
+- Os modelos não foram alterados. As previsões vêm dos artefatos com os hashes registrados.
+
+## Reprodução
+
+```bash
+tar -C results/e05 -xzf data/e05/freshbind-e05-raw.tar.gz      # ou coleta: experiments/e05/campaign.py --out results/e05/campaign
+(cd results/e05 && sha256sum -c ../../data/e05/RAW_SHA256SUMS)
+.venv/bin/python experiments/e05/build_dataset.py results/e05/campaign/raw --rerun results/e05/rerun/raw results/e05/dataset
+.venv/bin/python experiments/e05/evaluate.py results/e05/dataset analysis/e05
+.venv/bin/python experiments/e05/evaluate.py results/e05/dataset analysis/e05/sensitivity-all-original --include-invalid
+.venv/bin/python -m unittest discover -s experiments/e05 -p 'test_*.py'
+```

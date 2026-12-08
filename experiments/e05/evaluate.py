@@ -61,7 +61,10 @@ def main():
     with np.load(a.rows / "e05_rows.npz") as z:
         d = dict(z)
     runs = list(csv.DictReader(open(a.rows / "runs.csv")))
-    keep = np.ones(len(d["target"]), bool) if a.include_invalid else d["valid"].astype(bool)
+    # primary: valid runs (a valid protocol re-run replaces its invalid original);
+    # sensitivity: every original run as collected, re-runs excluded.
+    rerun = d["rerun"].astype(bool) if "rerun" in d else np.zeros(len(d["target"]), bool)
+    keep = ~rerun if a.include_invalid else d["valid"].astype(bool)
     d = {k: v[keep] for k, v in d.items()}
     y = d["target"]
     P = {m: d["pred_" + m] for m in MODELS}
