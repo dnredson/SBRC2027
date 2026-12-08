@@ -53,6 +53,42 @@ The compact Gradient Boosting configuration using age and last observed utilizat
 % TODO: Report independent E0.5 results, including changes in utilization level,
 % temporal patterns and hardware, and distinguish exploratory from confirmatory evidence.
 
+\subsection{Independent Validation under Distribution Shift}
+\label{subsec:independent-validation}
+
+% PRELIMINARY: numbers transcribed from the researcher-supplied E0.5 report.
+% Verify against the locally recorded commits and raw analysis artifacts
+% before submission. The experimental branch has not yet been published.
+
+The independent E0.5 campaign evaluated frozen estimators across three physical devices, four workload profiles, and three nominal utilization levels (20, 50, and 75\%). Of the 108 original physical executions, 107 satisfied the predefined workload acceptance criterion. The reported sensitivity analysis including all original executions preserved the direction of the results.
+
+\begin{table}[ht]
+\centering
+\caption{Reported prediction MAE (pp) before and after independent validation.}
+\label{tab:independent-validation}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Estimator} & \textbf{E0.4} & \textbf{E0.5} \\
+\midrule
+Age-only & 18.76 & 14.32 \\
+Constant & 21.41 & 16.16 \\
+Statistical v0 & 14.96 & 16.58 \\
+Gradient Boosting A3 & 14.62 & 16.67 \\
+Gradient Boosting A6 & 14.61 & 17.63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:independent-validation}, the frozen compact Gradient Boosting estimator did not retain its exploratory advantage over Age-only. Its reported MAE was 2.35\,pp higher in the independent evaluation. The statistical estimator similarly underperformed Age-only by 2.26\,pp. The two candidates failed the predefined utility criterion.
+
+The reported stratified results suggest that the utilization level learned during development may explain part of the deterioration: Gradient Boosting A3 performed better than Age-only at the original nominal utilization of 50\%, but worse at 20 and 75\%. This association motivates investigating feature representations that are less dependent on absolute utilization. It does not, by itself, establish a causal explanation.
+
+Any subsequent estimator developed using E0.5 must be evaluated on a new independent campaign. The current results do not establish an operational benefit for uncertainty-aware binding, and the distributed confirmatory evaluation has not yet been conducted.
+
+% TODO: Verify block-level aggregation, statistical tests, model artifacts,
+% calibration curves and exclusions against the published E0.5 evidence.
+% TODO: Add E0.6 development and independent validation only when completed.
+
 \subsection{Service Binding Performance}
 % TODO: Physical distributed evaluation; report per-run application metrics.
 
