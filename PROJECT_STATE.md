@@ -1,4 +1,4 @@
-# Estado do projeto em 21/12/2026 (após a E0.6a)
+# Estado do projeto em 21/12/2026 (após a E0.6b)
 
 **Artigo:** *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum* (título revisado em 21/12). FreshBind é só o identificador interno do projeto.
 
@@ -23,8 +23,8 @@
 | E0.3/E0.4 (exploratórias) | GB A3 escolhido; o histórico não contribuía |
 | **E0.5** (confirmatória, pré-registrada) | **negativa**: os modelos v0 não generalizam para outros níveis de CPU (GB A3 +2,35 pp contra Age-only, 0/9 blocos) |
 | **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
-| **E0.6b** | **protocolo final pré-registrado** (`experiments/e06b/PROTOCOL.md`, análise em `analyze.py`), com a direção científica aprovada. Inclui bootstrap por clusters, Holm, margens pela estimativa pontual e a regra de decisão v2 (monótona). **Coleta aguarda a aprovação operacional do pesquisador.** |
-| E1–E4 | **matriz v4 proposta** (`reports/E1_E4_PROTOCOL.md`), condicionada à E0.6b. **Não autorizada.** |
+| **E0.6b** (confirmatória, pré-registrada) | **P1 reprovado, P2 aprovado** (`reports/E06B_RESULTS.md`). 120/120 execuções válidas. TE-B −3,80 pp contra Age-only em 12/12 blocos (ECE 0,24 pp), mas sem redução detectável de regret (IC contêm 0). Pela tabela pré-registrada, a incerteza vira **braço secundário** na E1. |
+| E1–E4 | matriz v5 proposta (`reports/E1_E4_PROTOCOL.md`), **precisa de revisão final à luz da E0.6b**. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado
 
@@ -71,9 +71,10 @@ O smoke integrado a 10 req/s saturou o decisor de 35B, então a E4-LLM foi fixad
 
 ## Pendências do pesquisador
 
-1. Revisar `reports/E06A_RESULTS.md` e **aprovar (ou ajustar) a proposta da E0.6b** antes da coleta.
-2. Apontar o NTP do ROS e do Jetson para o LuffyUB. Investigar os desligamentos do ROS (fonte, travamento) e fazer imagem preventiva do SD.
-3. Antes das campanhas: descarregar os modelos do Ollama no LuffyUB.
-4. Depois da E0.6b, aprovar a matriz E1–E4 v4 ou a variante reduzida (~30 h).
+1. Revisar `reports/E06B_RESULTS.md`.
+2. Aplicar os comandos de `reports/CLOCK_SYNC_COMMANDS.md` (NTP dos nós no LuffyUB); depois verifico offsets ≤ 1 ms.
+3. Investigar os desligamentos do ROS e fazer imagem preventiva do SD (cartão de 11/2018).
+4. Revisão final da matriz E1–E4 v5, com a incerteza como braço secundário, e decisão sobre a proposta adaptativa (`reports/ADAPTIVE_BINDING_PROPOSAL.md`). Nenhuma das duas foi iniciada.
+5. O repositório é **público** e ainda contém endereços de LAN privada em alguns arquivos versionados (documentação e default do `llm_decider.py`). Decidir se devem ser removidos.
 
 Uso de IA registrado em `reports/AI_USAGE.md`.
