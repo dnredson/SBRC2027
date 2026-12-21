@@ -48,6 +48,8 @@ def expand(matrix):
             cfg = dict(matrix.get("fixed", {}))
             cfg.update(block.get("fixed", {}))
             cfg.update(zip(keys, values))
+            if "arm" in cfg and "arms" in matrix:          # named arm -> its settings (e.g. policy, fixed_node)
+                cfg.update(matrix["arms"][cfg["arm"]])
             for rep in range(block.get("replicates", matrix.get("replicates", 1))):
                 run = dict(cfg, block=block["name"], replicate=rep)
                 run["run_id"] = hashlib.sha256(canonical(run).encode()).hexdigest()[:12]
@@ -221,6 +223,7 @@ def execute(run, inv, run_dir, dry=False):
                                 "--risk-lambda", run.get("risk_lambda", 1.0),
                                 "--inflight-weight", run.get("inflight_weight", run.get("inflight_pp", 0.0)),
                                 "--seed", exo, "--duration", total]
+                 + (["--fixed-node", run["fixed_node"]] if run.get("fixed_node") else [])
                  + (["--compensate-delay"] if run.get("compensate_delay") else [])
                  + (["--refresh", run["refresh"], "--interval", run["interval_s"],
                      "--refresh-every", run.get("refresh_every", 4),
@@ -331,7 +334,12 @@ def main():
     runs = expand(matrix)
     order = list(runs)
     rnd = random.Random(matrix.get("order_seed", 0))
-    if matrix.get("order_within_blocks"):
+    if matrix.get("explicit_order"):
+        # registered sequence of [block, arm] pairs (e.g. a Williams design); every run exactly once
+        key = {(r["block"], r["arm"]): r for r in runs}
+        order = [key[(b, a)] for b, a in matrix["explicit_order"]]
+        assert len(order) == len(runs) == len(set(r["run_id"] for r in order)), "explicit_order must cover every run once"
+    elif matrix.get("order_within_blocks"):
         # blocks in random order, runs randomised within each block (paired comparisons stay adjacent)
         names = [b["name"] for b in matrix["blocks"]]
         rnd.shuffle(names)

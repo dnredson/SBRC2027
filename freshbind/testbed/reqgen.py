@@ -16,7 +16,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.apps import DEMANDS  # noqa: E402
-from freshbind.testbed.common import JsonlLog, parse_hostport, send_request, wall  # noqa: E402
+from freshbind.testbed.common import JsonlLog, mono, parse_hostport, send_request, wall  # noqa: E402
 
 
 def make_trace(rate, duration, demand, seed, demands=None, deadlines=None, arrivals="poisson"):
@@ -69,11 +69,13 @@ def main():
 
     def fire(item):
         rec = dict(item, t_gen=wall())
+        m0 = mono()
         try:
             reply = send_request(host, port, dict(item, t_gen=rec["t_gen"]), timeout=600)
             rec.update(t_reply=wall(), ok=bool(reply and reply.get("ok")), node=reply and reply.get("node"))
         except Exception as exc:
             rec.update(t_reply=wall(), ok=False, error=repr(exc))
+        rec["e2e_mono_ms"] = (mono() - m0) * 1000.0
         if log:
             log.write(rec)
 

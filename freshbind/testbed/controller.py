@@ -22,7 +22,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from freshbind.testbed.common import JsonlLog, encode, read_request, send_request, wall  # noqa: E402
+from freshbind.testbed.common import JsonlLog, encode, mono, read_request, send_request, wall  # noqa: E402
 from freshbind.testbed.policies import POLICIES, NodeView  # noqa: E402
 from freshbind.testbed.refresh import MODES as REFRESH_MODES, Refresh  # noqa: E402
 
@@ -99,6 +99,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
     def handle(self):
         srv = self.server
         t_arrival = wall()
+        m_arrival = mono()
         req = read_request(self.request)
         if req is None:
             return
@@ -127,6 +128,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
             t_probe_done = wall()
             with st.lock:
                 t_dec_start = wall()
+                m_dec_start = mono()
                 own = {}
                 for name, r in probes.items():
                     n = st.by_name[name]
@@ -170,9 +172,11 @@ class RequestHandler(socketserver.BaseRequestHandler):
                 snapshot_sample_ts = chosen.sample_ts
                 node.inflight += 1
                 t_dec_compute = wall()
+                m_dec_compute = mono()
             refresh_rec = dict(mode=ref.mode, asked=bool(ask), probe_wait_ms=(t_probe_done - t_trigger) * 1000.0,
                                probes=probes, used=used, **trig)
         decider = detail.pop("_decider", None) if isinstance(detail, dict) else None
+        shadow = detail.pop("_shadow", None) if isinstance(detail, dict) else None
         if srv.decision_delay > 0:
             time.sleep(srv.decision_delay)
         t_dec_end = wall()
@@ -183,11 +187,15 @@ class RequestHandler(socketserver.BaseRequestHandler):
                    extra_decision_delay_s=srv.decision_delay, delay_compensated=srv.compensate_delay,
                    age_at_decision_start_s=None if snapshot_sample_ts is None else t_dec_start - snapshot_sample_ts,
                    age_at_application_s=None if snapshot_sample_ts is None else t_dec_end - snapshot_sample_ts,
-                   snapshot=detail, decider=decider)
+                   snapshot=detail, decider=decider,
+                   shadow_node=shadow if shadow is not None else node.name)
+        if not getattr(policy, "slow", False):
+            rec["decision_compute_mono_ms"] = (m_dec_compute - m_dec_start) * 1000.0
         if not getattr(policy, "slow", False):
             rec["refresh"] = refresh_rec
         try:
             rec["t_dispatch"] = wall()
+            m_dispatch = mono()
             wan = st.wan_rtt_s.get(node.name, 0.0)
             if wan > 0:
                 time.sleep(wan / 2)
@@ -197,8 +205,12 @@ class RequestHandler(socketserver.BaseRequestHandler):
             if wan > 0:
                 time.sleep(wan / 2)
             rec["t_complete"] = wall()
+            m_complete = mono()
+            rec["dispatch_mono_ms"] = (m_complete - m_dispatch) * 1000.0
+            rec["handler_mono_ms"] = (m_complete - m_arrival) * 1000.0
             rec["ok"] = bool(reply and reply.get("ok"))
-            for k in ("t_worker_recv", "t_exec_start", "t_exec_end", "t_worker_send", "inflight_at_arrival", "error"):
+            for k in ("t_worker_recv", "t_exec_start", "t_exec_end", "t_worker_send", "inflight_at_arrival", "error",
+                      "exec_mono_ms", "worker_mono_ms"):
                 if reply and k in reply:
                     rec[k] = reply[k]
         except Exception as exc:
@@ -239,6 +251,7 @@ def main():
     parser.add_argument("--llm-timeout", type=float, default=None)
     parser.add_argument("--llm-info", choices=("uncertainty", "last"), default=None)
     parser.add_argument("--llm-fallback", default=None)
+    parser.add_argument("--fixed-node", default=None, help="destination of policy 'fixed' (diagnostic)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--task-timeout", type=float, default=300.0)
     parser.add_argument("--duration", type=float, default=0.0)
@@ -256,7 +269,7 @@ def main():
                       interval_s=args.interval, timeout_ms=args.probe_timeout_ms, obs_log=obs_log)
     state = State(nodes, args.ewma_alpha, refresh)
     extra = dict(v1_dir=args.v1_dir, llm_url=args.llm_url, llm_model=args.llm_model, llm_timeout=args.llm_timeout,
-                 llm_info=args.llm_info, llm_fallback=args.llm_fallback)
+                 llm_info=args.llm_info, llm_fallback=args.llm_fallback, fixed_node=args.fixed_node)
     extra = {k: v for k, v in extra.items() if v is not None}
     if args.refresh != "none" and getattr(POLICIES[args.policy], "slow", False):
         raise SystemExit("selective refresh is not implemented for slow (LLM) deciders")

@@ -16,19 +16,20 @@ import threading
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from freshbind.testbed.common import encode, read_request, wall, host_info  # noqa: E402
+from freshbind.testbed.common import encode, read_request, wall, mono, host_info  # noqa: E402
 from freshbind.testbed.apps import run_task  # noqa: E402
 
 
 def _execute(task, params):
-    start = wall()
+    start, m0 = wall(), mono()
     result = run_task(task, params)
-    return start, wall(), result
+    return start, wall(), result, (mono() - m0) * 1000.0
 
 
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
         t_recv = wall()
+        m_recv = mono()
         req = read_request(self.request)
         if req is None:
             return
@@ -45,8 +46,8 @@ class Handler(socketserver.BaseRequestHandler):
                 queued = self.server.inflight
             try:
                 fut = self.server.pool.submit(_execute, task, req.get("params"))
-                t_start, t_end, result = fut.result()
-                reply = dict(ok=True, result=result)
+                t_start, t_end, result, exec_ms = fut.result()
+                reply = dict(ok=True, result=result, exec_mono_ms=exec_ms)
             except Exception as exc:  # report, never crash the server
                 t_start = t_end = wall()
                 reply = dict(ok=False, error=repr(exc))
@@ -55,6 +56,8 @@ class Handler(socketserver.BaseRequestHandler):
                     self.server.inflight -= 1
             reply.update(t_worker_recv=t_recv, t_exec_start=t_start, t_exec_end=t_end, inflight_at_arrival=queued)
         reply.update(node=self.server.node, req_id=req.get("req_id"), t_worker_send=wall())
+        if "t_exec_start" in reply:
+            reply["worker_mono_ms"] = (mono() - m_recv) * 1000.0
         self.request.sendall(encode(reply))
 
 

@@ -130,6 +130,27 @@ class LastValueV2(LastValue):
     cost_v2 = True
 
 
+class FixedRoute(LastValueV2):
+    """Fixed-route diagnostic: computes exactly what last_value_v2 computes (same costs, same tie-break draws, so
+    the in-lock decision work is identical across arms), records that choice as the shadow decision, and then
+    dispatches to --fixed-node.  Only the destination differs from last_value_v2."""
+    name = "fixed"
+
+    def __init__(self, fixed_node=None, **kw):
+        LastValueV2.__init__(self, **kw)
+        if not fixed_node:
+            raise ValueError("policy 'fixed' requires fixed_node")
+        self.fixed_node = fixed_node
+
+    def select(self, nodes, now, horizon=0.0, request=None):
+        shadow, detail = LastValueV2.select(self, nodes, now, horizon, request)
+        target = [n for n in nodes if n.name == self.fixed_node]
+        if len(target) != 1:
+            raise ValueError("fixed node %r not in node list" % self.fixed_node)
+        detail["_shadow"] = shadow.name
+        return target[0], detail
+
+
 class Ewma(Policy):
     name = "ewma"
 
@@ -264,7 +285,7 @@ class CpuUncTEB(UncertaintyAware):
     name, risk_name, center_name = "cpu_unc_te_b", "te_b", "cpu_gb_rel_b"
 
 
-POLICIES = {c.name: c for c in (RoundRobin, LastValue, LastValueV2, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle,
+POLICIES = {c.name: c for c in (RoundRobin, LastValue, LastValueV2, FixedRoute, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle,
                                 UncAge, UncTEA, UncTEB, UncGBRel, CpuGB, CpuUncTEB)}
 try:  # optional LLM decider (needs network access to an Ollama server)
     from freshbind.testbed.llm_decider import LLMDecider
