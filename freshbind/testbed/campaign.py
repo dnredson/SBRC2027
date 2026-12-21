@@ -239,7 +239,8 @@ def execute(run, inv, run_dir, dry=False):
                 + (["--cpus", n["cores"]] if n.get("cores") and not n.get("ssh") else []), total), n, "start"))
     reqgen = [os.path.expanduser(inv.get("python", sys.executable)), os.path.join(TB, "reqgen.py"), "--controller",
               "127.0.0.1:%d" % rport, "--rate", run["rate"], "--duration", dur, "--demand", run["demand"],
-              "--seed", exo, "--log", os.path.join(run_dir, "requests.jsonl")]
+              "--seed", exo, "--log", os.path.join(run_dir, "requests.jsonl")] + \
+        (["--deadlines-json", os.path.join(ROOT, run["deadlines"])] if run.get("deadlines") else [])
     with open(os.path.join(run_dir, "plan.json"), "w") as f:
         json.dump(dict(run=run, plan=[(n, [str(c) for c in cmd]) for n, cmd, _, _ in plan],
                        reqgen=[str(c) for c in reqgen]), f, indent=1)

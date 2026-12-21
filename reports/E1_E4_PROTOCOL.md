@@ -2,6 +2,39 @@
 
 Artigo: *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é o identificador interno.
 
+## Revisão v5 (21/12/2026, após a revisão da Aira): rascunho, condicionado à análise da E0.6b
+
+Status: **rascunho**. Não será executado antes da análise da E0.6b e da revisão final. Matrizes: `configs/testbed/matrix.E{1P,1,2,3,4}.v5.draft.json`. Título: *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum*.
+
+Mudanças em relação à v4:
+
+1. **EWMA reintroduzido** como baseline da E1 (9 estratégias), com **3 réplicas independentes** na matriz principal. Cada réplica tem traços exógenos distintos (carga de fundo e requisições).
+2. **Orçamento real de telemetria.** O controlador registra, por mensagem, o payload e os bytes na rede (+28 B de UDP/IPv4; o `analyze_runs.py` também reporta +38 B de framing Ethernet). Os bytes/s por execução incluem o descritor local.
+   - Medição dos smokes, 3 nós a 5 s: **~142 B/s de payload sem descritor (~159 B/s em UDP/IP)** e **~305 B/s com o descritor em JSON (~322 B/s)**.
+   - O formato compacto do TE-B (7 B) reduziria o acréscimo a ~4 B/s; essa implementação é recomendada antes da E1.
+3. **Falhas de infraestrutura × resultados da estratégia.**
+   - Contadas como infraestrutura e repetidas: conexão recusada ou reiniciada, pipe quebrado, nó inalcançável.
+   - **Mantidos como resultado**: timeouts do worker, requisições sem resposta, fallbacks do decisor e **violações de deadline**.
+   - Os deadlines por classe de demanda ficam em `configs/testbed/deadlines.e1.json` (baixa 130 ms, média 500 ms, alta 2.000 ms; ~2,5× o tempo isolado do nó mais lento).
+4. **LLM com três conjuntos de informação** (`llm_info`):
+   - `conventional`: último valor e requisições em voo;
+   - `temporal`: + idade, intervalo e os últimos 3 valores;
+   - `uncertainty`: + CPU reconstruída, incerteza TE-B e tempo esperado de conclusão.
+5. **Saturação e taxa.** O ensaio de saturação a 10 req/s de 21/12 fica **preservado como resultado exploratório** (56% de fallbacks por timeout; fila de até 28 s). Um bloco pequeno de sensibilidade avalia 1 e 4 req/s em torno da capacidade medida do decisor (~4 decisões/s).
+6. **Proveniência do LLM** registrada no `controller.json` de cada execução: digest do modelo e versão do Ollama, detalhes do modelo, opções de inferência (temperatura 0, `num_predict` 32, `think=false`, formato JSON, `keep_alive`), template do prompt e seu SHA-256, timeout e política de fallback. Por decisão, o tempo é decomposto em inferência (`prompt_eval + eval`) e fila/overhead.
+7. A **regra de decisão v2** (`freshbind/decision_rule.py`, monótona) substitui a v1 nas políticas do testbed antes da E1. A troca fica pendente de aplicação no código de `policies.py`.
+
+| Experimento | Execuções | Tempo |
+|---|---:|---:|
+| E1-P | 18 | 2,2 h |
+| E1 (9 × 4 × 3 × 3 + controle v0) | 336 | 42 h |
+| E2 | 72 | 9 h |
+| E3 | 48 | 6 h |
+| E4 (emulado, LLM × 3 informações × 2 modelos, referências, sensibilidade à taxa) | 107 | 13,4 h |
+| **Total** | **563** | **~70 h** |
+
+O binding adaptativo (atualização seletiva e escolha entre política leve e LLM) é proposto à parte, em `reports/ADAPTIVE_BINDING_PROPOSAL.md`.
+
 ## Revisão v4 (21/12/2026, após a E0.6a): proposta, condicionada à E0.6b
 
 Status: **proposta**. Nada da E1–E4 foi executado, e a v4 **depende do resultado da E0.6b** (`experiments/e06b/PROPOSAL.md`). Matrizes: `configs/testbed/matrix.E{1P,1,2,3,4}.v4.draft.json`; as v1–v3 ficam como histórico.

@@ -1,0 +1,106 @@
+{
+ "name": "E4-decision-delay",
+ "status": "DRAFT v5 (21/12/2026) - requires E0.6b analysis and final scientific review before running",
+ "title": "Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum",
+ "note": "emulated delays; real LLM decider with three information sets at 2 req/s (below decider throughput); small arrival-rate sensitivity around the measured decider capacity (~4/s); the 10 req/s saturation smoke of 21/12/2026 is kept as an exploratory result, not re-run",
+ "order_seed": 2704,
+ "fixed": {
+  "warmup_s": 60,
+  "duration_s": 300,
+  "cooldown_s": 30,
+  "risk_lambda": 1.0,
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "load_generator": "e05",
+  "local_descriptor": true,
+  "deadlines": "configs/testbed/deadlines.e1.json",
+  "intensity": 50,
+  "demand": "low",
+  "rate": 85.3,
+  "profile": "burst",
+  "interval_s": 5
+ },
+ "blocks": [
+  {
+   "name": "E4-emulated",
+   "replicates": 3,
+   "factors": {
+    "policy": [
+     "last_value",
+     "unc_te_b",
+     "cpu_unc_te_b"
+    ],
+    "decision_delay_s": [
+     0.1,
+     1,
+     5,
+     15
+    ],
+    "compensate_delay": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "name": "E4-llm",
+   "replicates": 3,
+   "fixed": {
+    "llm_url": "http://192.168.10.101:11434",
+    "rate": 2.0,
+    "llm_timeout": 30
+   },
+   "factors": {
+    "policy": [
+     "llm"
+    ],
+    "llm_model": [
+     "qwen2.5:1.5b-instruct-q4_1",
+     "qwen3.6:35b"
+    ],
+    "llm_info": [
+     "conventional",
+     "temporal",
+     "uncertainty"
+    ]
+   }
+  },
+  {
+   "name": "E4-llm-reference",
+   "replicates": 3,
+   "fixed": {
+    "rate": 2.0
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "ewma",
+     "cpu_unc_te_b"
+    ]
+   }
+  },
+  {
+   "name": "E4-rate-sensitivity",
+   "replicates": 2,
+   "fixed": {
+    "llm_url": "http://192.168.10.101:11434",
+    "llm_model": "qwen3.6:35b",
+    "llm_info": "uncertainty",
+    "llm_timeout": 30
+   },
+   "factors": {
+    "policy": [
+     "llm",
+     "cpu_unc_te_b"
+    ],
+    "rate": [
+     1.0,
+     4.0
+    ]
+   }
+  }
+ ]
+}

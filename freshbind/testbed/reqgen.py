@@ -19,7 +19,7 @@ from freshbind.testbed.apps import DEMANDS  # noqa: E402
 from freshbind.testbed.common import JsonlLog, parse_hostport, send_request, wall  # noqa: E402
 
 
-def make_trace(rate, duration, demand, seed, demands=None):
+def make_trace(rate, duration, demand, seed, demands=None, deadlines=None):
     demands = demands or DEMANDS
     rnd = random.Random("reqgen-%s-%s-%s-%s" % (rate, duration, demand, seed))
     t, out, i = 0.0, [], 0
@@ -32,7 +32,10 @@ def make_trace(rate, duration, demand, seed, demands=None):
         task, params = demands[d]
         p = dict(params)
         p["seed"] = rnd.randrange(1 << 30)
-        out.append(dict(req_id="r%06d" % i, offset_s=round(t, 6), demand=d, task=task, params=p))
+        item = dict(req_id="r%06d" % i, offset_s=round(t, 6), demand=d, task=task, params=p)
+        if deadlines and d in deadlines:
+            item["deadline_ms"] = float(deadlines[d])
+        out.append(item)
         i += 1
 
 
@@ -47,9 +50,11 @@ def main():
     parser.add_argument("--log", default="")
     parser.add_argument("--emit-trace", action="store_true")
     parser.add_argument("--demands-json", default="", help="override DEMANDS after calibration")
+    parser.add_argument("--deadlines-json", default="", help='per demand class deadline in ms, e.g. {"low": 250}')
     args = parser.parse_args()
     demands = json.load(open(args.demands_json)) if args.demands_json else None
-    trace = make_trace(args.rate, args.duration, args.demand, args.seed, demands)
+    deadlines = json.load(open(args.deadlines_json)) if args.deadlines_json else None
+    trace = make_trace(args.rate, args.duration, args.demand, args.seed, demands, deadlines)
     if args.emit_trace:
         print(json.dumps(trace))
         return

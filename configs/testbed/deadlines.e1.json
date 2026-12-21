@@ -1,0 +1,2 @@
+{"_comment": "Per-demand deadlines (ms) for E1-E4 v5, from the physical calibration of 2026-12-07: isolated service low/medium/high = 16/64/251 ms (ROS), 51/200/783 ms (Jetson), ~1/4/16 ms + 80 ms emulated RTT (Cloud). Deadline ~ 2.5x the slowest node isolated time, so a well-informed choice meets it and an overloaded/stale choice can miss it.",
+ "low": 130, "medium": 500, "high": 2000}

@@ -69,7 +69,11 @@ def udp_loop(port, handler, stop):
             data, _ = s.recvfrom(65536)
         except socket.timeout:
             continue
-        handler(json.loads(data.decode()), wall())
+        msg = json.loads(data.decode())
+        if isinstance(msg, dict):
+            msg["_payload_bytes"] = len(data)
+            msg["_wire_bytes_ipv4_udp"] = len(data) + 28
+        handler(msg, wall())
 
 
 class RequestHandler(socketserver.BaseRequestHandler):
@@ -104,7 +108,8 @@ class RequestHandler(socketserver.BaseRequestHandler):
         if srv.decision_delay > 0:
             time.sleep(srv.decision_delay)
         t_dec_end = wall()
-        rec = dict(req_id=req.get("req_id"), demand=req.get("demand"), policy=policy.name, node=node.name,
+        rec = dict(req_id=req.get("req_id"), demand=req.get("demand"), deadline_ms=req.get("deadline_ms"),
+                   policy=policy.name, node=node.name,
                    t_gen=req.get("t_gen"), t_arrival=t_arrival, t_decision_start=t_dec_start,
                    t_decision_computed=t_dec_compute, t_decision_end=t_dec_end,
                    extra_decision_delay_s=srv.decision_delay, delay_compensated=srv.compensate_delay,
@@ -194,8 +199,9 @@ def main():
     srv.compensate_delay = args.compensate_delay
     srv.decisions = JsonlLog(os.path.join(args.outdir, "decisions.jsonl"), flush_every=20)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    provenance = policy.provenance() if hasattr(policy, "provenance") else None
     with open(os.path.join(args.outdir, "controller.json"), "w") as f:
-        json.dump(dict(vars(args), nodes=nodes, started=wall()), f, indent=1)
+        json.dump(dict(vars(args), nodes=nodes, started=wall(), decider_provenance=provenance), f, indent=1)
     print("controller policy=%s requests:%d telemetry:%d" % (args.policy, args.request_port, args.telemetry_port),
           flush=True)
     start = wall()

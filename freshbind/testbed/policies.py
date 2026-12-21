@@ -178,7 +178,7 @@ def node_features(node, now):
 
 
 class UncertaintyAware(Policy):
-    """argmin over nodes of E[cost(U)], U ~ Laplace(center, r) (freshbind.uncertainty).
+    """argmin over nodes of E[cost(center + r Z)], Z ~ Laplace(0,1) (decision rule v2, freshbind/decision_rule.py).
 
     center = last value (or a reconstructed state for cpu_* variants) + in-flight correction;
     r      = predicted absolute error of the last value from a frozen v1 estimator.
@@ -199,7 +199,8 @@ class UncertaintyAware(Policy):
         return center, r
 
     def select(self, nodes, now, horizon=0.0, request=None):
-        from freshbind.uncertainty import expected_cost
+        # decision rule v2 (freshbind/decision_rule.py): monotone in center and r; see E0.6b PROTOCOL section 3
+        from freshbind.decision_rule import cost as c_v2, score as expected_cost
         points = None
         if request and isinstance(request.get("params"), dict):
             points = request["params"].get("points")
@@ -212,10 +213,10 @@ class UncertaintyAware(Policy):
                 center, r = self.scale_center(n, now + horizon)
             center = min(100.0, max(0.0, center + self.inflight_weight * n.inflight * 100.0 / n.slots))
             if timed:
-                fn = lambda u, n=n: n.rtt_ms + points * n.us_per_point / 1000.0 / max(EPS, 1.0 - u / 100.0)
+                fn = lambda u, n=n: n.rtt_ms + points * n.us_per_point / 1000.0 * c_v2(u)
             else:
-                fn = lambda u, n=n: 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
-            cost = expected_cost(fn, center, r)
+                fn = lambda u, n=n: c_v2(u) / n.speed
+            cost = expected_cost(center, r, cost_fn=fn)
             detail[n.name] = dict(center=round(center, 3), r=round(r, 3), cost=round(cost, 5),
                                   age_s=None if n.sample_ts is None else round(now - n.sample_ts, 4),
                                   last_cpu=n.last_cpu, inflight=n.inflight)

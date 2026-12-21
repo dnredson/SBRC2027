@@ -1,0 +1,52 @@
+{
+ "settings": {
+  "dev": "results/e06a/dev.npz",
+  "oof": "results/e06a/eval/loso.npz",
+  "out": "analysis/adaptive/feasibility_voi_probe20ms.json",
+  "k": 3,
+  "n": 20000,
+  "work_ms": 16.0,
+  "probe_ms": 20.0
+ },
+ "mean_completion_ms": {
+  "5": {
+   "oracle": 23.282628695456832,
+   "immediate_unc_te_b": 28.14505284933738,
+   "cpu_unc_te_b": 27.748605331375646,
+   "last_value": 30.75986714269321,
+   "always_refresh": 43.282628695456836,
+   "selective_g0.5": 27.8776518652884,
+   "selective_g0.5_probe_rate": 0.06345,
+   "selective_g1.0": 27.734816148103878,
+   "selective_g1.0_probe_rate": 0.0353,
+   "selective_g2.0": 27.885505315012846,
+   "selective_g2.0_probe_rate": 0.01575
+  },
+  "15": {
+   "oracle": 23.322609307902322,
+   "immediate_unc_te_b": 32.56017411134433,
+   "cpu_unc_te_b": 31.425353406025177,
+   "last_value": 37.94477594849931,
+   "always_refresh": 43.322609307902326,
+   "selective_g0.5": 31.4368831497791,
+   "selective_g0.5_probe_rate": 0.1884,
+   "selective_g1.0": 30.832281811715518,
+   "selective_g1.0_probe_rate": 0.1245,
+   "selective_g2.0": 30.910151471483985,
+   "selective_g2.0_probe_rate": 0.07145
+  },
+  "30": {
+   "oracle": 23.54133450991787,
+   "immediate_unc_te_b": 35.55011819504082,
+   "cpu_unc_te_b": 33.78501934318341,
+   "last_value": 41.218641385664434,
+   "always_refresh": 43.541334509917874,
+   "selective_g0.5": 33.89819038808848,
+   "selective_g0.5_probe_rate": 0.26965,
+   "selective_g1.0": 33.0610083523727,
+   "selective_g1.0_probe_rate": 0.1862,
+   "selective_g2.0": 33.00530753233991,
+   "selective_g2.0_probe_rate": 0.1141
+  }
+ }
+}
