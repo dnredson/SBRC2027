@@ -1,0 +1,20 @@
+date=2026-12-21T10:09:42-03:00
+uptime=up 11 hours, 52 minutes
+temp_c=38.946
+throttled=0x0
+volts_core=0.8500V
+freq_arm=800244160
+root_mount=/dev/mmcblk0p2 ext4 rw,noatime
+boot_mount=/dev/mmcblk0p1 rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro
+ext4_errors=0
+ext4_first_error_time=0
+kernel_io_errors_this_boot=0
+undervoltage_msgs_this_boot=0
+disk_use=/dev/mmcblk0p2 28G 9.3G 18G 35% /
+mmc_ro=0
+sd_name=SD32G date=11/2018
+last_boots:
+ -3 d48320f9d2d8469cb74425737a295bfe Fri 2026-12-04 08:14:28 -03 Fri 2026-12-11 12:17:01 -03
+ -2 7da4ac4a223549cc91ed81018fc25bb4 Fri 2026-12-11 12:43:03 -03 Mon 2026-12-14 14:17:01 -03
+ -1 ad2bb632f36e48ecab3317b6befb5353 Mon 2026-12-14 14:25:46 -03 Sun 2026-12-20 22:12:49 -03
+  0 7912dfae11c64dc49b7d75582273fe5b Sun 2026-12-20 22:13:07 -03 Mon 2026-12-21 10:09:42 -03

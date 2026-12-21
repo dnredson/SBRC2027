@@ -1,6 +1,6 @@
 # Estado do projeto em 21/12/2026 (após a E0.6a)
 
-**Artigo:** *Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é só o identificador interno do projeto.
+**Artigo:** *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum* (título revisado em 21/12). FreshBind é só o identificador interno do projeto.
 
 **Branch experimental:** `freshbind/e04-e1`, publicada no GitHub. A chave SSH `luffyub-sbrc2027` foi instalada pelo pesquisador. A `main` é do manuscrito e não é alterada por este trabalho.
 
@@ -23,7 +23,7 @@
 | E0.3/E0.4 (exploratórias) | GB A3 escolhido; o histórico não contribuía |
 | **E0.5** (confirmatória, pré-registrada) | **negativa**: os modelos v0 não generalizam para outros níveis de CPU (GB A3 +2,35 pp contra Age-only, 0/9 blocos) |
 | **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
-| **E0.6b** | **proposta** (`experiments/e06b/PROPOSAL.md`): 120 execuções, ~4,2 h. **Aguarda aprovação.** O smoke dos geradores passou (15/15). |
+| **E0.6b** | **protocolo final pré-registrado** (`experiments/e06b/PROTOCOL.md`, análise em `analyze.py`), com a direção científica aprovada. Inclui bootstrap por clusters, Holm, margens pela estimativa pontual e a regra de decisão v2 (monótona). **Coleta aguarda a aprovação operacional do pesquisador.** |
 | E1–E4 | **matriz v4 proposta** (`reports/E1_E4_PROTOCOL.md`), condicionada à E0.6b. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado

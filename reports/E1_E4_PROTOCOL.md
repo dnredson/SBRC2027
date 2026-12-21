@@ -1,6 +1,6 @@
 # FreshBind — protocolo E1–E4
 
-Artigo: *Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é o identificador interno.
+Artigo: *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é o identificador interno.
 
 ## Revisão v4 (21/12/2026, após a E0.6a): proposta, condicionada à E0.6b
 

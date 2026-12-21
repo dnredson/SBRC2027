@@ -48,6 +48,8 @@ def main():
     ap.add_argument("--k", type=int, nargs="*", default=[2, 3])
     ap.add_argument("--instances", type=int, default=30000)
     ap.add_argument("--include-v0", action="store_true")
+    ap.add_argument("--rule", choices=("v1", "v2"), default="v1",
+                    help="v1: E0.6a rule (cap 95 %%, clipped Laplace); v2: freshbind/decision_rule.py (monotone)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     with np.load(a.dev) as z:
@@ -58,6 +60,13 @@ def main():
     idx_all = np.flatnonzero(e05)
     sched = np.array(["%s|%s|%s" % (p, l, s) for p, l, s in zip(d["profile"], d["level"], d["seed"])])
     rng = np.random.default_rng(2112)
+    global cost, expected_cost
+    if a.rule == "v2":
+        import sys as _s
+        _s.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from freshbind.decision_rule import cost_np, score_np
+        cost = lambda u: cost_np(np.clip(u, 0, 100))                       # noqa: E731  true / point cost
+        expected_cost = lambda c, r: score_np(c, r)                         # noqa: E731
     rows = []
     scheme = a.oof.stem
     for k in a.k:
@@ -102,7 +111,7 @@ def main():
                 res["cpuunc_%s+%s" % (cm, rm)] = score(ec.argmin(1))
             for pol, v in res.items():
                 rows.append(dict(scheme=scheme, k=k, period_s=q, policy=pol, **v))
-    with open(a.out / ("%s.csv" % scheme), "w", newline="") as f:
+    with open(a.out / ("%s%s.csv" % (scheme, "" if a.rule == "v1" else "-rule_v2")), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
