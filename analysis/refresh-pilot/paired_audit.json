@@ -1,0 +1,306 @@
+{
+  "chosen_nodes_only": [
+    {
+      "cpu_bin_lower": 20,
+      "cpu_pct": 26.100052208668714,
+      "n": 824,
+      "node": "cloud-luffyub",
+      "reference_cpu_service_ms": 1.3911289920170948,
+      "snapshot_service_ms": 1.4007012985436855,
+      "worker_ms": 1.397077319691482
+    },
+    {
+      "cpu_bin_lower": 30,
+      "cpu_pct": 34.05092884764717,
+      "n": 1097,
+      "node": "cloud-luffyub",
+      "reference_cpu_service_ms": 1.5590663838096765,
+      "snapshot_service_ms": 1.4752607474931587,
+      "worker_ms": 1.2645147666131353
+    },
+    {
+      "cpu_bin_lower": 40,
+      "cpu_pct": 40.16559829059829,
+      "n": 24,
+      "node": "cloud-luffyub",
+      "reference_cpu_service_ms": 1.7165571428571489,
+      "snapshot_service_ms": 1.5210712499999957,
+      "worker_ms": 1.2707213560740154
+    },
+    {
+      "cpu_bin_lower": 20,
+      "cpu_pct": 27.22836828260541,
+      "n": 547,
+      "node": "fog-jetson",
+      "reference_cpu_service_ms": 69.87619938621526,
+      "snapshot_service_ms": 70.57690093235833,
+      "worker_ms": 62.4293086733635
+    },
+    {
+      "cpu_bin_lower": 30,
+      "cpu_pct": 30.556646772488296,
+      "n": 132,
+      "node": "fog-jetson",
+      "reference_cpu_service_ms": 73.20736644584372,
+      "snapshot_service_ms": 70.8282746969697,
+      "worker_ms": 62.417942466157854
+    },
+    {
+      "cpu_bin_lower": 50,
+      "cpu_pct": 59.17443900637178,
+      "n": 39,
+      "node": "fog-jetson",
+      "reference_cpu_service_ms": 124.5055714285714,
+      "snapshot_service_ms": 70.9117217948718,
+      "worker_ms": 71.59507580292531
+    },
+    {
+      "cpu_bin_lower": 60,
+      "cpu_pct": 60.5787076309355,
+      "n": 129,
+      "node": "fog-jetson",
+      "reference_cpu_service_ms": 128.98144183779863,
+      "snapshot_service_ms": 71.34129914728683,
+      "worker_ms": 72.37290596777154
+    },
+    {
+      "cpu_bin_lower": 40,
+      "cpu_pct": 44.78657587961227,
+      "n": 1588,
+      "node": "mist-ros",
+      "reference_cpu_service_ms": 29.55215990483127,
+      "snapshot_service_ms": 29.60399369017632,
+      "worker_ms": 19.670657456972137
+    },
+    {
+      "cpu_bin_lower": 70,
+      "cpu_pct": 79.78080120937263,
+      "n": 12,
+      "node": "mist-ros",
+      "reference_cpu_service_ms": 80.6912708333333,
+      "snapshot_service_ms": 29.59507,
+      "worker_ms": 21.025816599527996
+    },
+    {
+      "cpu_bin_lower": 80,
+      "cpu_pct": 80.72563727216479,
+      "n": 392,
+      "node": "mist-ros",
+      "reference_cpu_service_ms": 84.67754434076262,
+      "snapshot_service_ms": 29.582788035714284,
+      "worker_ms": 21.622713123049056
+    }
+  ],
+  "pi_reference_80_to_90_by_destination": {
+    "cloud-luffyub": {
+      "actual_chosen_e2e_ms": 86.32426715755405,
+      "n": 1639,
+      "pi_last_cpu_pct": 80.75436608000172,
+      "pi_last_max_pct": 81.63265306122449,
+      "pi_last_min_pct": 79.59183673469387,
+      "pi_reference_total_ms": 87.57173381465664,
+      "pi_snapshot_total_ms": 87.51279213544845
+    },
+    "fog-jetson": {
+      "actual_chosen_e2e_ms": 75.51686193353386,
+      "n": 744,
+      "pi_last_cpu_pct": 80.76033217606852,
+      "pi_last_max_pct": 81.63265306122449,
+      "pi_last_min_pct": 79.59183673469387,
+      "pi_reference_total_ms": 87.57833738327675,
+      "pi_snapshot_total_ms": 87.54191197580646
+    },
+    "mist-ros": {
+      "actual_chosen_e2e_ms": 34.58470288588076,
+      "n": 392,
+      "pi_last_cpu_pct": 44.84050515171075,
+      "pi_last_max_pct": 46.53465346534654,
+      "pi_last_min_pct": 43.87755102040816,
+      "pi_reference_total_ms": 87.37754434076263,
+      "pi_snapshot_total_ms": 32.28278803571428
+    }
+  },
+  "requests": 4784,
+  "reuse_minus_discard": {
+    "T30-d0": {
+      "by_route": {
+        "cloud-luffyub -> cloud-luffyub": {
+          "contribution_ms": 0.05352218015536815,
+          "n": 77
+        },
+        "cloud-luffyub -> fog-jetson": {
+          "contribution_ms": -0.3721155849188865,
+          "n": 8
+        },
+        "cloud-luffyub -> mist-ros": {
+          "contribution_ms": -4.592087755235142,
+          "n": 27
+        },
+        "fog-jetson -> cloud-luffyub": {
+          "contribution_ms": 0.36921708480171533,
+          "n": 18
+        },
+        "fog-jetson -> fog-jetson": {
+          "contribution_ms": 0.27903027359059823,
+          "n": 18
+        },
+        "fog-jetson -> mist-ros": {
+          "contribution_ms": -1.2094240922194262,
+          "n": 9
+        },
+        "mist-ros -> cloud-luffyub": {
+          "contribution_ms": 3.079963767010233,
+          "n": 19
+        },
+        "mist-ros -> fog-jetson": {
+          "contribution_ms": 4.345739964258711,
+          "n": 34
+        },
+        "mist-ros -> mist-ros": {
+          "contribution_ms": -0.5437929096030552,
+          "n": 89
+        }
+      },
+      "delta_e2e_ms": 1.4100529278401197,
+      "delta_model_regret_ms": -8.095129567153474,
+      "n": 299,
+      "probes": 74
+    },
+    "T30-d20": {
+      "by_route": {
+        "cloud-luffyub -> cloud-luffyub": {
+          "contribution_ms": -0.018390923439459656,
+          "n": 78
+        },
+        "cloud-luffyub -> fog-jetson": {
+          "contribution_ms": -0.3945444738585813,
+          "n": 8
+        },
+        "cloud-luffyub -> mist-ros": {
+          "contribution_ms": -4.528103066128632,
+          "n": 27
+        },
+        "fog-jetson -> cloud-luffyub": {
+          "contribution_ms": 0.2654667283380311,
+          "n": 17
+        },
+        "fog-jetson -> fog-jetson": {
+          "contribution_ms": 0.03242652153091686,
+          "n": 18
+        },
+        "fog-jetson -> mist-ros": {
+          "contribution_ms": -1.1661108520916075,
+          "n": 9
+        },
+        "mist-ros -> cloud-luffyub": {
+          "contribution_ms": 3.1566340787753613,
+          "n": 19
+        },
+        "mist-ros -> fog-jetson": {
+          "contribution_ms": 4.46106996823314,
+          "n": 34
+        },
+        "mist-ros -> mist-ros": {
+          "contribution_ms": -0.636457998218345,
+          "n": 89
+        }
+      },
+      "delta_e2e_ms": 1.1719899831408185,
+      "delta_model_regret_ms": -8.186030097261815,
+      "n": 299,
+      "probes": 74
+    },
+    "T5-d0": {
+      "by_route": {
+        "cloud-luffyub -> cloud-luffyub": {
+          "contribution_ms": -0.054585893815975124,
+          "n": 116
+        },
+        "cloud-luffyub -> fog-jetson": {
+          "contribution_ms": -1.169393692526929,
+          "n": 27
+        },
+        "cloud-luffyub -> mist-ros": {
+          "contribution_ms": -0.9985161465545961,
+          "n": 6
+        },
+        "fog-jetson -> cloud-luffyub": {
+          "contribution_ms": 0.0430891745066563,
+          "n": 2
+        },
+        "fog-jetson -> fog-jetson": {
+          "contribution_ms": -0.14760980637974563,
+          "n": 34
+        },
+        "fog-jetson -> mist-ros": {
+          "contribution_ms": -0.765445639058499,
+          "n": 5
+        },
+        "mist-ros -> cloud-luffyub": {
+          "contribution_ms": 0.17665620631597512,
+          "n": 1
+        },
+        "mist-ros -> mist-ros": {
+          "contribution_ms": 0.5217690930318672,
+          "n": 108
+        }
+      },
+      "delta_e2e_ms": -2.3940367044812447,
+      "delta_model_regret_ms": -1.36802788818803,
+      "n": 299,
+      "probes": 74
+    },
+    "T5-d20": {
+      "by_route": {
+        "cloud-luffyub -> cloud-luffyub": {
+          "contribution_ms": 0.08738399748020746,
+          "n": 112
+        },
+        "cloud-luffyub -> fog-jetson": {
+          "contribution_ms": -0.11546237014209147,
+          "n": 4
+        },
+        "cloud-luffyub -> mist-ros": {
+          "contribution_ms": -1.080711549739774,
+          "n": 6
+        },
+        "fog-jetson -> cloud-luffyub": {
+          "contribution_ms": 0.8324859134329601,
+          "n": 21
+        },
+        "fog-jetson -> fog-jetson": {
+          "contribution_ms": 0.2136724848412351,
+          "n": 42
+        },
+        "fog-jetson -> mist-ros": {
+          "contribution_ms": -0.7221013008551455,
+          "n": 5
+        },
+        "mist-ros -> cloud-luffyub": {
+          "contribution_ms": 0.17574638825993874,
+          "n": 1
+        },
+        "mist-ros -> mist-ros": {
+          "contribution_ms": -0.03989564136517885,
+          "n": 108
+        }
+      },
+      "delta_e2e_ms": -0.648882078087837,
+      "delta_model_regret_ms": -1.6800817733933455,
+      "n": 299,
+      "probes": 74
+    }
+  },
+  "routes_changed_d0_vs_d20": {
+    "T30 age": 15,
+    "T30 none": 0,
+    "T30 periodic_discard": 1,
+    "T30 periodic_reuse": 0,
+    "T5 age": 7,
+    "T5 none": 0,
+    "T5 periodic_discard": 27,
+    "T5 periodic_reuse": 15
+  },
+  "runs": 16,
+  "sha256": "febf706f71947327dfe2d70ab9b64517f8d6c3cb758384757a87cefa18de0ef9"
+}
