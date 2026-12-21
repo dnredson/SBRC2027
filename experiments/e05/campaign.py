@@ -26,10 +26,27 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, ROOT)
 from freshbind.testbed.e05_profiles import MEANS, PROFILES  # noqa: E402
 
+
+
+def _ssh_target(device, env, inv_prefix):
+    """SSH target from the environment or from the local, git-ignored configs/testbed/inventory.json.
+    Unresolved targets become a non-resolvable marker so that ssh fails loudly (never falls back to local)."""
+    if os.environ.get(env):
+        return os.environ[env]
+    try:
+        with open(os.path.join(ROOT, "configs", "testbed", "inventory.json")) as f:
+            for n in json.load(f)["nodes"]:
+                if n["name"].startswith(inv_prefix) and n.get("ssh"):
+                    return n["ssh"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return "UNCONFIGURED-%s-set-%s" % (device, env)
+
+
 DEVICES = {
     # name: (ssh target or None, remote repo, python, cpus, local taskset)
-    "ros": ("dener@ROS", "~/freshbind-tb", "python3", "", None),
-    "jetson": ("dener@192.168.10.109", "~/freshbind-tb", "python3", "", None),
+    "ros": (_ssh_target("ros", "FRESHBIND_SSH_ROS", "mist"), "~/freshbind-tb", "python3", "", None),
+    "jetson": (_ssh_target("jetson", "FRESHBIND_SSH_JETSON", "fog"), "~/freshbind-tb", "python3", "", None),
     "luffyub": (None, ROOT, sys.executable, "4-7", "4-7"),
 }
 SEEDS = (201, 202, 203)

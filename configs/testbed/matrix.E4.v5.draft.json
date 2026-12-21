@@ -49,7 +49,6 @@
    "name": "E4-llm",
    "replicates": 3,
    "fixed": {
-    "llm_url": "http://192.168.10.101:11434",
     "rate": 2.0,
     "llm_timeout": 30
    },
@@ -86,7 +85,6 @@
    "name": "E4-rate-sensitivity",
    "replicates": 2,
    "fixed": {
-    "llm_url": "http://192.168.10.101:11434",
     "llm_model": "qwen3.6:35b",
     "llm_info": "uncertainty",
     "llm_timeout": 30

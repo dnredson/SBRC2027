@@ -1,0 +1,610 @@
+[
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": true
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": true
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": false,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": true
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "excluded",
+   "cpu_unc_te_b": "excluded",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": true
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 fail, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": false,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "secondary",
+   "cpu_unc_te_b": "secondary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "excluded"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": false,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "secondary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": false,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 fail",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": false
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ },
+ {
+  "criteria": {
+   "P1a": true,
+   "P1b_te_b": true,
+   "P1b_te_a": true,
+   "P2_te_b": true,
+   "P2_te_a": true
+  },
+  "literal_table_row": "P1 pass, P2 pass",
+  "roles": {
+   "last_value": "primary",
+   "ewma": "primary",
+   "cpu_gb": "primary",
+   "unc_te_b": "primary",
+   "cpu_unc_te_b": "primary",
+   "unc_te_a": "primary"
+  },
+  "stop_estimator_integration": false
+ }
+]

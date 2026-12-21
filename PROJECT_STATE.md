@@ -8,10 +8,10 @@
 
 - **ROS** (Pi 4, Python 3.13.5): SD em rw, 0 erros ext4, sem erros de I/O, `throttled=0x0`.
   - Teve **desligamentos abruptos recorrentes** (boots de 11, 14 e 20/12), com recuperação limpa. A causa não foi identificada.
-- **Jetson Nano** (192.168.10.109, Python 3.6.9, modo de 5 W): ok.
+- **Jetson Nano** (Python 3.6.9, modo de 5 W): ok.
   - O código novo roda com paridade numérica.
   - Ollama 0.5.13 na LAN.
-- **LuffyUB** (controlador e Cloud; o processo vê 8 CPUs): Ollama 0.40.13 só em 192.168.10.101:11434, na GPU R9700.
+- **LuffyUB** (controlador e Cloud; o processo vê 8 CPUs): Ollama 0.40.13 só no endereço de LAN do LuffyUB (porta 11434; ver `ollama_url` no inventário local), na GPU R9700.
 - **Relógios:** ROS −1,9 ms e Jetson −2,1 ms frente ao LuffyUB. A meta da E1 é 1 ms; falta apontar o NTP dos nós para o LuffyUB (sudo).
 
 ## Linha experimental
@@ -23,7 +23,7 @@
 | E0.3/E0.4 (exploratórias) | GB A3 escolhido; o histórico não contribuía |
 | **E0.5** (confirmatória, pré-registrada) | **negativa**: os modelos v0 não generalizam para outros níveis de CPU (GB A3 +2,35 pp contra Age-only, 0/9 blocos) |
 | **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
-| **E0.6b** (confirmatória, pré-registrada) | **P1 reprovado, P2 aprovado** (`reports/E06B_RESULTS.md`). 120/120 execuções válidas. TE-B −3,80 pp contra Age-only em 12/12 blocos (ECE 0,24 pp), mas sem redução detectável de regret (IC contêm 0). Pela tabela pré-registrada, a incerteza vira **braço secundário** na E1. |
+| **E0.6b** (confirmatória, pré-registrada) | **P1 reprovado, P2 aprovado** (`reports/E06B_RESULTS.md`). 120/120 execuções válidas. TE-B −3,80 pp contra Age-only em 12/12 blocos (ECE 0,24 pp), mas sem redução detectável de regret (IC contêm 0). Pela tabela pré-registrada, a incerteza vira **braço secundário** na E1. Errata da regra de decisão (exceção "só (b)" e promoção cruzada TE-A→TE-B) em `reports/E06B_PROTOCOL_ERRATUM.md`, **sem impacto**. A função de decisão v2 (`experiments/e06b/decision_v2.py`) é separada e testada nas 32 combinações. |
 | E1–E4 | matriz v5 proposta (`reports/E1_E4_PROTOCOL.md`), **precisa de revisão final à luz da E0.6b**. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado
@@ -75,6 +75,7 @@ O smoke integrado a 10 req/s saturou o decisor de 35B, então a E4-LLM foi fixad
 2. Aplicar os comandos de `reports/CLOCK_SYNC_COMMANDS.md` (NTP dos nós no LuffyUB); depois verifico offsets ≤ 1 ms.
 3. Investigar os desligamentos do ROS e fazer imagem preventiva do SD (cartão de 11/2018).
 4. Revisão final da matriz E1–E4 v5, com a incerteza como braço secundário, e decisão sobre a proposta adaptativa (`reports/ADAPTIVE_BINDING_PROPOSAL.md`). Nenhuma das duas foi iniciada.
-5. O repositório é **público** e ainda contém endereços de LAN privada em alguns arquivos versionados (documentação e default do `llm_decider.py`). Decidir se devem ser removidos.
+5. Endereços de LAN removidos dos arquivos atuais em 21/12 (o histórico do git não foi reescrito). Os endereços ficam no inventário local, fora do git (`configs/testbed/inventory.json`: `ollama_url` e `ssh`), e em variáveis de ambiente (`FRESHBIND_OLLAMA_URL`, `FRESHBIND_SSH_ROS`, `FRESHBIND_SSH_JETSON`, além das de `CLOCK_SYNC_COMMANDS.md`).
+6. **Bancada liberada para o outro projeto em 21/12:** nenhum processo do FreshBind nos 3 dispositivos e nenhum modelo carregado no Ollama. A E1 não começa sem a aprovação da nova matriz.
 
 Uso de IA registrado em `reports/AI_USAGE.md`.

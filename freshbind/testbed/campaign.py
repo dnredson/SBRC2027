@@ -213,6 +213,8 @@ def execute(run, inv, run_dir, dry=False):
                                 "--inflight-weight", run.get("inflight_weight", run.get("inflight_pp", 0.0)),
                                 "--seed", exo, "--duration", total]
                  + (["--compensate-delay"] if run.get("compensate_delay") else [])
+                 + (["--llm-url", inv["ollama_url"]] if run["policy"] == "llm" and "llm_url" not in run
+                    and inv.get("ollama_url") else [])
                  + sum((["--" + k.replace("_", "-"), run[k]] for k in ("llm_url", "llm_model", "llm_info",
                                                                        "llm_timeout", "llm_fallback") if k in run), []),
                  None, None))

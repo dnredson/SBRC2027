@@ -1,5 +1,7 @@
 # E0.6b: resultados confirmatórios (21/12/2026)
 
+> **Errata (21/12):** ver `reports/E06B_PROTOCOL_ERRATUM.md`. A regra de decisão do protocolo e do `analyze.py` tinha duas falhas: a exceção "só (b)" não era tratada, e o TE-A podia promover políticas do TE-B. **Sem impacto neste resultado:** P1a e os dois contrastes de P1b foram reprovados.
+
 **Decisão pré-registrada:** **P1 reprovado, P2 aprovado.** A incerteza da telemetria é **estimável**, mas **não mostrou utilidade decisional** no binding. Pela tabela de decisão de `experiments/e06b/PROTOCOL.md` §4, a E1 usa os baselines e a reconstrução de estado como estratégias principais, e as políticas de incerteza ficam como **braço secundário**.
 
 ## Integridade

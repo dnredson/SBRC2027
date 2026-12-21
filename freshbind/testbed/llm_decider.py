@@ -19,6 +19,7 @@ On timeout, HTTP error or an invalid answer the declared fallback policy decides
 `fallback_used` is logged.  The controller calls slow policies outside its state lock.
 """
 import json
+import os
 import time
 import urllib.request
 
@@ -35,9 +36,11 @@ class LLMDecider(Policy):
     name = "llm"
     slow = True
 
-    def __init__(self, llm_url="http://192.168.10.101:11434", llm_model="qwen2.5:1.5b-instruct-q4_1",
+    def __init__(self, llm_url=None, llm_model="qwen2.5:1.5b-instruct-q4_1",
                  llm_timeout=30.0, llm_info="uncertainty", llm_fallback="cpu_unc_te_b", llm_think=False, **kw):
         Policy.__init__(self, **kw)
+        # URL: explicit argument > FRESHBIND_OLLAMA_URL > local Ollama.  Site addresses live in local config only.
+        llm_url = llm_url or os.environ.get("FRESHBIND_OLLAMA_URL") or "http://127.0.0.1:11434"
         self.url, self.model, self.timeout = llm_url.rstrip("/"), llm_model, llm_timeout
         self.info = "conventional" if llm_info == "last" else llm_info
         if self.info not in ("conventional", "temporal", "uncertainty"):

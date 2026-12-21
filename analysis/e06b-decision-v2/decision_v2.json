@@ -1,0 +1,49 @@
+{
+ "version": "e06b-decision-v2",
+ "criteria": {
+  "P1a": false,
+  "P1b_te_b": false,
+  "P1b_te_a": false,
+  "P2_te_b": true,
+  "P2_te_a": true
+ },
+ "literal": {
+  "P1a": false,
+  "P1b": false,
+  "P1": false,
+  "P2": true,
+  "only_b_exception": false
+ },
+ "literal_table_row": "P1 fail, P2 pass",
+ "roles": {
+  "last_value": "primary",
+  "ewma": "primary",
+  "cpu_gb": "primary",
+  "unc_te_b": "secondary",
+  "cpu_unc_te_b": "secondary",
+  "unc_te_a": "secondary"
+ },
+ "claims": {
+  "te_b": {
+   "decision_utility_vs_last_value": false,
+   "decision_utility_on_top_of_state_reconstruction": false,
+   "estimation_vs_age_only": true
+  },
+  "te_a": {
+   "decision_utility_vs_last_value": false,
+   "decision_utility_on_top_of_state_reconstruction": null,
+   "estimation_vs_age_only": true
+  }
+ },
+ "stop_estimator_integration": false,
+ "resolution_notes": [],
+ "input_summary_sha256": "42a82a1bbc045576ffce5e33794d7f7743a77be528fab1ea8b538c5b3da17553",
+ "frozen_analyze_decision_text": "P1 fail, P2 pass: estimable but not shown decision-useful (see PROTOCOL.md)",
+ "frozen_flags": {
+  "P1a_pass": false,
+  "P1b_pass": false,
+  "P1_pass": false,
+  "P2_pass": true
+ },
+ "consistent_with_frozen_flags": true
+}

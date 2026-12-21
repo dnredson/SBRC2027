@@ -5,6 +5,6 @@
            "load_generator": "e05", "local_descriptor": true},
  "blocks": [
   {"name": "v1", "factors": {"policy": ["unc_te_b", "cpu_unc_te_b"]}},
-  {"name": "llm", "fixed": {"llm_model": "qwen3.6:35b", "llm_info": "uncertainty", "llm_url": "http://192.168.10.101:11434"},
+  {"name": "llm", "fixed": {"llm_model": "qwen3.6:35b", "llm_info": "uncertainty"},
    "factors": {"policy": ["llm"]}}
  ]}
