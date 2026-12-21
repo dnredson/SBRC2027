@@ -1,4 +1,4 @@
-# Estado do projeto em 21/12/2026 (após a E0.6b)
+# Estado do projeto em 21/12/2026 (após a E0.6b e o piloto de atualização seletiva)
 
 **Artigo:** *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum* (título revisado em 21/12). FreshBind é só o identificador interno do projeto.
 
@@ -12,7 +12,7 @@
   - O código novo roda com paridade numérica.
   - Ollama 0.5.13 na LAN.
 - **LuffyUB** (controlador e Cloud; o processo vê 8 CPUs): Ollama 0.40.13 só no endereço de LAN do LuffyUB (porta 11434; ver `ollama_url` no inventário local), na GPU R9700.
-- **Relógios:** ROS −1,9 ms e Jetson −2,1 ms frente ao LuffyUB. A meta da E1 é 1 ms; falta apontar o NTP dos nós para o LuffyUB (sudo).
+- **Relógios:** desde 21/12, o NTP dos nós aponta para o LuffyUB (chrony com `allow` na LAN). O Jetson fica dentro de cerca de ±1,4 ms. O ROS oscila entre −3 e +8 ms (timesyncd, jitter de cerca de 2 ms), então a meta de 1 ms não é atingida. Campanhas devem rodar `experiments/refresh_pilot/clock_monitor.py` e corrigir na análise.
 
 ## Linha experimental
 
@@ -25,7 +25,7 @@
 | **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
 | **E0.6b** (confirmatória, pré-registrada) | **P1 reprovado, P2 aprovado** (`reports/E06B_RESULTS.md`). 120/120 execuções válidas. TE-B −3,80 pp contra Age-only em 12/12 blocos (ECE 0,24 pp), mas sem redução detectável de regret (IC contêm 0). Pela tabela pré-registrada, a incerteza vira **braço secundário** na E1. Errata da regra de decisão (exceção "só (b)" e promoção cruzada TE-A→TE-B) em `reports/E06B_PROTOCOL_ERRATUM.md`, **sem impacto**. A função de decisão v2 (`experiments/e06b/decision_v2.py`) é separada e testada nas 32 combinações. |
 | Replay de atualização seletiva (Aira, exploratório) | integrado em 21/12 (`reports/REFRESH_SCREEN.md`). **Auditoria independente** em `reports/REFRESH_SCREEN_AUDIT.md`: implementação correta e reprodução byte a byte, mas (A1) no replay a telemetria periódica mais frequente domina a sondagem com reutilização, (A2) o ganho vem de ~1% das decisões em CPU ≥ 95% e (A3) o Jetson quase nunca é escolhido. |
-| **Piloto de atualização seletiva** (exploratório, 16 execuções) | canal de sondagem, armazenamento de observações e reutilização implementados e testados. Protocolo registrado **antes** da coleta (`experiments/refresh_pilot/PILOT_PROTOCOL.md`). Coleta aguarda o NTP (sudo do pesquisador) e a bancada sem carga interativa. |
+| **Piloto de atualização seletiva** (exploratório, 16 execuções) | **coletado em 21/12, 16/16 válidas, todas as verificações de aceitação ok** (`reports/REFRESH_PILOT_RESULTS.md`; dados em `data/refresh-pilot/`). O mecanismo funciona: o reúso reduz o regret do modelo em T30 de 10,6 para 2,5 ms com os mesmos bytes. Porém o **modelo de custo c(u) não descreve a bancada**: a execução no Pi vai só de 19,7 para 21,6 ms entre 45 e 81% de CPU, enquanto o modelo prevê 48 ms. Por isso a política manda requisições à nuvem (~84 ms) que o Pi atenderia em ~32 ms, e a informação mais fresca **piora** a e2e em T30. Desvio D4: o ROS não ficou dentro de 1 ms com o NTP na LAN; o offset foi monitorado e corrigido. Próximo passo recomendado: calibração do modelo de serviço (E-S) e repontuação dos resultados anteriores. |
 | E1–E4 | matriz v5 proposta (`reports/E1_E4_PROTOCOL.md`), **precisa de revisão final à luz da E0.6b**. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado
