@@ -194,11 +194,20 @@ def execute(run, inv, run_dir, dry=False):
                                        ports.get("request", 7000), ports.get("truth", 7300))
     warm, dur, cool = run.get("warmup_s", 30), run["duration_s"], run.get("cooldown_s", 10)
     total = warm + dur + cool + 30
+    # Optional aligned start: background load and requests start at t0, a multiple of align_start_s,
+    # so the phase between load schedule, telemetry grid (wall-clock aligned) and arrivals is the same
+    # in every run of a block.
+    align = float(run.get("align_start_s", 0) or 0)
+    t0 = None
+    if align:
+        t0 = (int((time.time() + 25) // align) + 1) * align
+        total += int(t0 - time.time()) + 1
     nodes_file = os.path.join(run_dir, "nodes.json")
     with open(nodes_file, "w") as f:
         json.dump([dict(name=n["name"], host=n["host"], port=n["port"], speed=n.get("speed", 1.0),
                         slots=n.get("slots") or n.get("ncpu", 1), rtt_ms=n.get("rtt_ms", 0.0),
-                        us_per_point=n.get("us_per_point"), emulated_rtt_ms=n.get("emulated_rtt_ms", 0.0))
+                        us_per_point=n.get("us_per_point"), emulated_rtt_ms=n.get("emulated_rtt_ms", 0.0),
+                        probe=bool(n.get("probe")), probe_port=n.get("probe_port"))
                    for n in inv["nodes"]], f, indent=1)
     exo = run.get("exo_seed", 1000 + run["replicate"])
     plan = []
@@ -213,6 +222,10 @@ def execute(run, inv, run_dir, dry=False):
                                 "--inflight-weight", run.get("inflight_weight", run.get("inflight_pp", 0.0)),
                                 "--seed", exo, "--duration", total]
                  + (["--compensate-delay"] if run.get("compensate_delay") else [])
+                 + (["--refresh", run["refresh"], "--interval", run["interval_s"],
+                     "--refresh-every", run.get("refresh_every", 4),
+                     "--refresh-age-frac", run.get("refresh_age_frac", 0.5),
+                     "--probe-timeout-ms", run.get("probe_timeout_ms", 100.0)] if run.get("refresh") else [])
                  + (["--llm-url", inv["ollama_url"]] if run["policy"] == "llm" and "llm_url" not in run
                     and inv.get("ollama_url") else [])
                  + sum((["--" + k.replace("_", "-"), run[k]] for k in ("llm_url", "llm_model", "llm_info",
@@ -231,9 +244,18 @@ def execute(run, inv, run_dir, dry=False):
             "--phase", (i + 0.5) / len(inv["nodes"]), "--loss", run.get("loss", 0.0),
             "--extra-delay-ms", float(run.get("extra_delay_ms", 0.0)) + float(n.get("telemetry_delay_ms", 0.0)),
             "--seed", exo,
-            "--duration", total - 10] + (["--local-descriptor"] if run.get("local_descriptor") else []),
+            "--duration", total - 10] + (["--local-descriptor"] if run.get("local_descriptor") else [])
+            + (["--probe-port", n["probe_port"], "--probe-delay-ms", run.get("probe_delay_ms", 0.0)]
+               if run.get("refresh") and n.get("probe") and n.get("probe_port") else []),
             total), n, None))
-        if run.get("intensity", 0) > 0:
+        if run.get("load_generator") == "e06b":
+            dyn, level, amp = run["e06b_load"][n["name"]]
+            plan.append(("loadgen-" + n["name"], node_cmd(n, inv, "loadgen.py", [
+                "--generator", "e06b", "--profile", dyn, "--intensity", level, "--amp-pp", amp,
+                "--device", n["name"], "--seed", exo * 100 + i, "--duration", warm + dur + cool]
+                + (["--start-at", "%.3f" % t0] if t0 else [])
+                + (["--cpus", n["cores"]] if n.get("cores") and not n.get("ssh") else []), total), n, "start"))
+        elif run.get("intensity", 0) > 0:
             plan.append(("loadgen-" + n["name"], node_cmd(n, inv, "loadgen.py", [
                 "--profile", run["profile"], "--intensity", run["intensity"], "--seed", exo * 100 + i,
                 "--duration", warm + dur + cool, "--procs", n.get("ncpu", 1),
@@ -242,10 +264,12 @@ def execute(run, inv, run_dir, dry=False):
     reqgen = [os.path.expanduser(inv.get("python", sys.executable)), os.path.join(TB, "reqgen.py"), "--controller",
               "127.0.0.1:%d" % rport, "--rate", run["rate"], "--duration", dur, "--demand", run["demand"],
               "--seed", exo, "--log", os.path.join(run_dir, "requests.jsonl")] + \
-        (["--deadlines-json", os.path.join(ROOT, run["deadlines"])] if run.get("deadlines") else [])
+        (["--deadlines-json", os.path.join(ROOT, run["deadlines"])] if run.get("deadlines") else []) + \
+        (["--arrivals", run["arrivals"]] if run.get("arrivals") else []) + \
+        (["--start-at", "%.3f" % (t0 + warm)] if t0 else [])
     with open(os.path.join(run_dir, "plan.json"), "w") as f:
         json.dump(dict(run=run, plan=[(n, [str(c) for c in cmd]) for n, cmd, _, _ in plan],
-                       reqgen=[str(c) for c in reqgen]), f, indent=1)
+                       reqgen=[str(c) for c in reqgen], t0=t0), f, indent=1)
     if dry:
         return
     os.makedirs(os.path.join(run_dir, "logs"), exist_ok=True)
@@ -256,7 +280,10 @@ def execute(run, inv, run_dir, dry=False):
             procs.append((name, Proc([str(c) for c in cmd], os.path.join(run_dir, "logs", name + ".log"), node)))
             time.sleep(0.3)
         verify_workers(inv, run["run_id"])
-        time.sleep(3 + warm)
+        if t0:
+            time.sleep(max(0.0, t0 + warm - 2 - time.time()))      # reqgen itself waits for --start-at
+        else:
+            time.sleep(3 + warm)
         rq = Proc([str(c) for c in reqgen], os.path.join(run_dir, "logs", "reqgen.log"))
         code = rq.wait(dur + 600)
         if code != 0:
@@ -303,7 +330,18 @@ def main():
     inv = json.load(open(args.inventory))
     runs = expand(matrix)
     order = list(runs)
-    random.Random(matrix.get("order_seed", 0)).shuffle(order)
+    rnd = random.Random(matrix.get("order_seed", 0))
+    if matrix.get("order_within_blocks"):
+        # blocks in random order, runs randomised within each block (paired comparisons stay adjacent)
+        names = [b["name"] for b in matrix["blocks"]]
+        rnd.shuffle(names)
+        order = []
+        for name in names:
+            group = [r for r in runs if r["block"] == name]
+            rnd.shuffle(group)
+            order += group
+    else:
+        rnd.shuffle(order)
     os.makedirs(args.out, exist_ok=True)
     order_path = os.path.join(args.out, "order.json")
     if os.path.exists(order_path):

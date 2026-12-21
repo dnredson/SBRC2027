@@ -1,0 +1,9 @@
+{"name": "refresh-smoke", "order_seed": 1, "order_within_blocks": true,
+ "fixed": {"warmup_s": 10, "duration_s": 40, "cooldown_s": 5, "interval_s": 5, "rate": 1.0, "arrivals": "periodic",
+           "demand": "low", "deadlines": "configs/testbed/deadlines.e1.json", "policy": "last_value_v2",
+           "inflight_weight": 1.0, "loss": 0.0, "extra_delay_ms": 0, "decision_delay_s": 0.0,
+           "load_generator": "e06b", "exo_seed": 9001, "align_start_s": 10, "probe_timeout_ms": 100,
+           "e06b_load": {"mist-emu": ["regime_switch", 65, 18], "fog-emu": ["regime_switch", 45, 18],
+                         "cloud-emu": ["triangle", 30, 8]}},
+ "blocks": [{"name": "T5-d20", "fixed": {"probe_delay_ms": 20},
+             "factors": {"refresh": ["none", "periodic_discard", "periodic_reuse", "age"]}}]}

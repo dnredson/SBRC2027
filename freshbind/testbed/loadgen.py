@@ -20,6 +20,7 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.common import parse_cpus, wall  # noqa: E402
 from freshbind.testbed import e05_profiles  # noqa: E402
+from freshbind.testbed import e06b_profiles  # noqa: E402
 
 PROFILES = ("stable", "periodic", "burst", "random")
 
@@ -54,6 +55,12 @@ def make_trace(profile, intensity, seed, duration, period_s=60.0):
 def make_trace_e05(profile, intensity, seed, duration):
     """Validated E0.5 schedules (mean within 0.005 of nominal), as percentages."""
     return [round(100.0 * v, 2) for v in e05_profiles.schedule(profile, intensity / 100.0, seed, int(math.ceil(duration)))]
+
+
+def make_trace_e06b(dynamics, level, amp_pp, seed, device, duration):
+    """E0.6b schedule family (device-dependent seeds) as percentages; new seeds give new traces."""
+    return [round(100.0 * v, 2) for v in e06b_profiles.schedule(dynamics, level, amp_pp, seed, device,
+                                                                  seconds=int(math.ceil(duration)))]
 
 
 def _pinned_burner(core, trace, t0, stop_at):
@@ -92,28 +99,36 @@ def _burner(trace, t0, stop_at):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--profile", choices=PROFILES, required=True)
-    parser.add_argument("--intensity", type=float, required=True)
+    parser.add_argument("--profile", choices=PROFILES + e06b_profiles.DYNAMICS, required=True,
+                        help="v0/e05 profile, or an E0.6b dynamics with --generator e06b")
+    parser.add_argument("--intensity", type=float, required=True, help="mean level (%%)")
+    parser.add_argument("--amp-pp", type=float, default=18.0, help="e06b generator: amplitude (pp)")
+    parser.add_argument("--device", default="", help="e06b generator: device label mixed into the seed")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--duration", type=float, required=True)
     parser.add_argument("--procs", type=int, default=os.cpu_count())
     parser.add_argument("--start-at", type=float, default=0.0, help="wall-clock start (0 = now)")
     parser.add_argument("--emit-trace", action="store_true")
-    parser.add_argument("--generator", choices=("v0", "e05"), default="v0",
-                        help="v0: provisional profiles; e05: validated E0.5 schedules + pinned burners")
+    parser.add_argument("--generator", choices=("v0", "e05", "e06b"), default="v0",
+                        help="v0: provisional profiles; e05: validated E0.5 schedules + pinned burners; "
+                             "e06b: E0.6b schedule family + pinned burners")
     parser.add_argument("--cpus", default="", help="cores to load (e05 generator); default all in affinity")
     args = parser.parse_args()
     if args.generator == "e05":
         trace = make_trace_e05(args.profile, args.intensity, args.seed, args.duration)
+    elif args.generator == "e06b":
+        trace = make_trace_e06b(args.profile, args.intensity / 100.0, args.amp_pp, args.seed, args.device,
+                                args.duration)
     else:
         trace = make_trace(args.profile, args.intensity, args.seed, args.duration)
     if args.emit_trace:
-        print(json.dumps(dict(profile=args.profile, intensity=args.intensity, seed=args.seed, trace=trace)))
+        print(json.dumps(dict(profile=args.profile, intensity=args.intensity, seed=args.seed, generator=args.generator,
+                          amp_pp=args.amp_pp, device=args.device, trace=trace)))
         return
     t0 = args.start_at or wall()
     while wall() < t0:
         time.sleep(min(0.05, t0 - wall()))
-    if args.generator == "e05":
+    if args.generator in ("e05", "e06b"):
         cores = parse_cpus(args.cpus) or sorted(os.sched_getaffinity(0))
         procs = [mp.Process(target=_pinned_burner, args=(c, trace, t0, t0 + args.duration)) for c in cores]
     else:

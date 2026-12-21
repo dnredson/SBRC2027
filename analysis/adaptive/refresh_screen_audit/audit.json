@@ -1,0 +1,290 @@
+{
+ "note": "independent audit; exploratory; replay-modelled cost (ms), not measured latency",
+ "A1_message_frontier_1300pts_v2": [
+  {
+   "T_s": 5,
+   "probe_ms": 6.1,
+   "mode": "lv",
+   "mean_ms": 50.71002891317878,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.6
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 6.1,
+   "mode": "every",
+   "mean_ms": 53.94528377605561,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.6
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 6.1,
+   "mode": "periodic",
+   "mean_ms": 51.18454934932406,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.5866666666666667
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 6.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 51.58306557611432,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.5866666666666667
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 26.1,
+   "mode": "lv",
+   "mean_ms": 50.71002891317878,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.6
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 26.1,
+   "mode": "every",
+   "mean_ms": 73.94528377605562,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.6
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 26.1,
+   "mode": "periodic",
+   "mean_ms": 56.117882682657395,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.5866666666666667
+  },
+  {
+   "T_s": 5,
+   "probe_ms": 26.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 56.51639890944766,
+   "push_msgs_per_s": 0.6,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.5866666666666667
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 6.1,
+   "mode": "lv",
+   "mean_ms": 53.82902830407941,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.2
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 6.1,
+   "mode": "every",
+   "mean_ms": 53.948704123229945,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.2
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 6.1,
+   "mode": "periodic",
+   "mean_ms": 51.62223391321297,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.1866666666666668
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 6.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 53.99135325877465,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.1866666666666668
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 26.1,
+   "mode": "lv",
+   "mean_ms": 53.82902830407941,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.2
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 26.1,
+   "mode": "every",
+   "mean_ms": 73.94870412322994,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.2
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 26.1,
+   "mode": "periodic",
+   "mean_ms": 56.555567246546296,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.1866666666666668
+  },
+  {
+   "T_s": 15,
+   "probe_ms": 26.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 58.92468659210799,
+   "push_msgs_per_s": 0.2,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.1866666666666668
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 6.1,
+   "mode": "lv",
+   "mean_ms": 56.816789859134246,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.1
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 6.1,
+   "mode": "every",
+   "mean_ms": 53.97183921942485,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.1
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 6.1,
+   "mode": "periodic",
+   "mean_ms": 51.71208241396611,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.0866666666666667
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 6.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 56.24524970320745,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.0866666666666667
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 26.1,
+   "mode": "lv",
+   "mean_ms": 56.816789859134246,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.0,
+   "total_msgs_per_s": 0.1
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 26.1,
+   "mode": "every",
+   "mean_ms": 73.97183921942485,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 4.0,
+   "total_msgs_per_s": 4.1
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 26.1,
+   "mode": "periodic",
+   "mean_ms": 56.64541574729943,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.0866666666666667
+  },
+  {
+   "T_s": 30,
+   "probe_ms": 26.1,
+   "mode": "periodic_no_reuse",
+   "mean_ms": 61.178583036540786,
+   "push_msgs_per_s": 0.1,
+   "probe_msgs_per_s": 0.9866666666666667,
+   "total_msgs_per_s": 1.0866666666666667
+  }
+ ],
+ "A2_A4_headline_T30_probe6.1_1300pts": [
+  {
+   "seed": 20261221,
+   "saving_ms": 3.952482966653287,
+   "decisions": 6000,
+   "share_saving_from_no_reuse_choice_ge95": 0.7414005461980141,
+   "frac_decisions_no_reuse_choice_ge95": 0.0105,
+   "frac_reuse_worse": 0.012333333333333333,
+   "frac_reuse_better": 0.057666666666666665
+  },
+  {
+   "seed": 20261222,
+   "saving_ms": 3.026815488042014,
+   "decisions": 6000,
+   "share_saving_from_no_reuse_choice_ge95": 0.7294082908136647,
+   "frac_decisions_no_reuse_choice_ge95": 0.0135,
+   "frac_reuse_worse": 0.013333333333333334,
+   "frac_reuse_better": 0.050166666666666665
+  },
+  {
+   "seed": 20261223,
+   "saving_ms": 5.723697537593255,
+   "decisions": 6000,
+   "share_saving_from_no_reuse_choice_ge95": 0.8095026355617179,
+   "frac_decisions_no_reuse_choice_ge95": 0.012166666666666666,
+   "frac_reuse_worse": 0.012833333333333334,
+   "frac_reuse_better": 0.05433333333333333
+  },
+  {
+   "seed": 20261224,
+   "saving_ms": 5.901262022256533,
+   "decisions": 6000,
+   "share_saving_from_no_reuse_choice_ge95": 0.7892949938360667,
+   "frac_decisions_no_reuse_choice_ge95": 0.0125,
+   "frac_reuse_worse": 0.011166666666666667,
+   "frac_reuse_better": 0.0535
+  },
+  {
+   "seed": 20261225,
+   "saving_ms": 4.0615784316616725,
+   "decisions": 6000,
+   "share_saving_from_no_reuse_choice_ge95": 0.7207669043417256,
+   "frac_decisions_no_reuse_choice_ge95": 0.009333333333333334,
+   "frac_reuse_worse": 0.011333333333333334,
+   "frac_reuse_better": 0.052833333333333336
+  }
+ ],
+ "A3_destination_share": {
+  "lv": {
+   "ros": 0.847,
+   "jetson": 0.013733333333333334,
+   "luffyub": 0.13926666666666668
+  },
+  "p4_discard": {
+   "ros": 0.8444,
+   "jetson": 0.014,
+   "luffyub": 0.1416
+  },
+  "p4_reuse": {
+   "ros": 0.8382333333333334,
+   "jetson": 0.0146,
+   "luffyub": 0.14716666666666667
+  },
+  "oracle": {
+   "ros": 0.8354,
+   "jetson": 0.014866666666666667,
+   "luffyub": 0.14973333333333333
+  }
+ }
+}

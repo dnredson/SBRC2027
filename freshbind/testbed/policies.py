@@ -32,13 +32,16 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.portable_trees import PortableTrees  # noqa: E402
 from freshbind.stat_model import StatModel  # noqa: E402
+from freshbind.decision_rule import cost as _c_v2  # noqa: E402
 
 EPS = 0.05
 
 
 class NodeView(object):
     __slots__ = ("name", "speed", "slots", "rtt_ms", "us_per_point", "last_cpu", "sample_ts", "recv_ts", "seq", "history", "ewma",
-                 "inflight", "truth_cpu", "truth_ts", "hist8", "hist8_t", "interval", "local")
+                 "inflight", "truth_cpu", "truth_ts", "hist8", "hist8_t", "interval", "local",
+                 # observation store (selective refresh): provenance of (last_cpu, sample_ts)
+                 "sample_seq", "obs_source", "obs_id", "obs_uses", "probe_addr")
 
     def __init__(self, name, speed=1.0, slots=1, rtt_ms=0.0, us_per_point=None):
         self.name, self.speed, self.slots = name, float(speed), max(1, int(slots))
@@ -50,6 +53,7 @@ class NodeView(object):
         self.inflight = 0
         self.truth_cpu = self.truth_ts = None
         self.hist8, self.hist8_t, self.interval, self.local = [], [], None, None
+        self.sample_seq, self.obs_source, self.obs_id, self.obs_uses, self.probe_addr = None, None, None, 0, None
 
     def msg_features(self):
         h = self.history
@@ -65,6 +69,7 @@ class NodeView(object):
 class Policy(object):
     name = "base"
     needs_truth = False
+    cost_v2 = False          # True: timed cost uses the convex, monotone decision-rule v2 factor
 
     def __init__(self, seed=0, inflight_weight=0.0, **_):
         self.rnd = random.Random(seed)
@@ -84,7 +89,9 @@ class Policy(object):
             if u is None:  # no telemetry yet: treat as unknown-but-idle, explored first
                 u = 0.0
             u = min(100.0, max(0.0, u + self.inflight_weight * n.inflight * 100.0 / n.slots))
-            if timed:
+            if timed and self.cost_v2:
+                cost = n.rtt_ms + points * n.us_per_point / 1000.0 * _c_v2(u)
+            elif timed:
                 cost = n.rtt_ms + points * n.us_per_point / 1000.0 / max(EPS, 1.0 - u / 100.0)
             else:
                 cost = 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
@@ -115,6 +122,12 @@ class LastValue(Policy):
 
     def estimate(self, node, now):
         return node.last_cpu
+
+
+class LastValueV2(LastValue):
+    """Last Value with the decision-rule v2 cost (freshbind/decision_rule.py); used by the refresh pilot."""
+    name = "last_value_v2"
+    cost_v2 = True
 
 
 class Ewma(Policy):
@@ -251,7 +264,7 @@ class CpuUncTEB(UncertaintyAware):
     name, risk_name, center_name = "cpu_unc_te_b", "te_b", "cpu_gb_rel_b"
 
 
-POLICIES = {c.name: c for c in (RoundRobin, LastValue, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle,
+POLICIES = {c.name: c for c in (RoundRobin, LastValue, LastValueV2, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle,
                                 UncAge, UncTEA, UncTEB, UncGBRel, CpuGB, CpuUncTEB)}
 try:  # optional LLM decider (needs network access to an Ollama server)
     from freshbind.testbed.llm_decider import LLMDecider

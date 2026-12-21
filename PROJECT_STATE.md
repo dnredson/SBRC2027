@@ -24,6 +24,8 @@
 | **E0.5** (confirmatória, pré-registrada) | **negativa**: os modelos v0 não generalizam para outros níveis de CPU (GB A3 +2,35 pp contra Age-only, 0/9 blocos) |
 | **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
 | **E0.6b** (confirmatória, pré-registrada) | **P1 reprovado, P2 aprovado** (`reports/E06B_RESULTS.md`). 120/120 execuções válidas. TE-B −3,80 pp contra Age-only em 12/12 blocos (ECE 0,24 pp), mas sem redução detectável de regret (IC contêm 0). Pela tabela pré-registrada, a incerteza vira **braço secundário** na E1. Errata da regra de decisão (exceção "só (b)" e promoção cruzada TE-A→TE-B) em `reports/E06B_PROTOCOL_ERRATUM.md`, **sem impacto**. A função de decisão v2 (`experiments/e06b/decision_v2.py`) é separada e testada nas 32 combinações. |
+| Replay de atualização seletiva (Aira, exploratório) | integrado em 21/12 (`reports/REFRESH_SCREEN.md`). **Auditoria independente** em `reports/REFRESH_SCREEN_AUDIT.md`: implementação correta e reprodução byte a byte, mas (A1) no replay a telemetria periódica mais frequente domina a sondagem com reutilização, (A2) o ganho vem de ~1% das decisões em CPU ≥ 95% e (A3) o Jetson quase nunca é escolhido. |
+| **Piloto de atualização seletiva** (exploratório, 16 execuções) | canal de sondagem, armazenamento de observações e reutilização implementados e testados. Protocolo registrado **antes** da coleta (`experiments/refresh_pilot/PILOT_PROTOCOL.md`). Coleta aguarda o NTP (sudo do pesquisador) e a bancada sem carga interativa. |
 | E1–E4 | matriz v5 proposta (`reports/E1_E4_PROTOCOL.md`), **precisa de revisão final à luz da E0.6b**. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado

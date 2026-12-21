@@ -19,13 +19,16 @@ from freshbind.testbed.apps import DEMANDS  # noqa: E402
 from freshbind.testbed.common import JsonlLog, parse_hostport, send_request, wall  # noqa: E402
 
 
-def make_trace(rate, duration, demand, seed, demands=None, deadlines=None):
+def make_trace(rate, duration, demand, seed, demands=None, deadlines=None, arrivals="poisson"):
+    """arrivals: 'poisson' (default, unchanged) or 'periodic' (one request every 1/rate s, first at 1/rate)."""
     demands = demands or DEMANDS
     rnd = random.Random("reqgen-%s-%s-%s-%s" % (rate, duration, demand, seed))
     t, out, i = 0.0, [], 0
     mix = demand.split("+")
+    if arrivals not in ("poisson", "periodic"):
+        raise ValueError(arrivals)
     while True:
-        t += rnd.expovariate(rate)
+        t = (i + 1) / float(rate) if arrivals == "periodic" else t + rnd.expovariate(rate)
         if t >= duration:
             return out
         d = rnd.choice(mix)
@@ -51,10 +54,11 @@ def main():
     parser.add_argument("--emit-trace", action="store_true")
     parser.add_argument("--demands-json", default="", help="override DEMANDS after calibration")
     parser.add_argument("--deadlines-json", default="", help='per demand class deadline in ms, e.g. {"low": 250}')
+    parser.add_argument("--arrivals", choices=("poisson", "periodic"), default="poisson")
     args = parser.parse_args()
     demands = json.load(open(args.demands_json)) if args.demands_json else None
     deadlines = json.load(open(args.deadlines_json)) if args.deadlines_json else None
-    trace = make_trace(args.rate, args.duration, args.demand, args.seed, demands, deadlines)
+    trace = make_trace(args.rate, args.duration, args.demand, args.seed, demands, deadlines, args.arrivals)
     if args.emit_trace:
         print(json.dumps(trace))
         return

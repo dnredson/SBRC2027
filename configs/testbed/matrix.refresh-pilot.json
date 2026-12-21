@@ -1,0 +1,21 @@
+{"name": "refresh-pilot",
+ "status": "EXPLORATORY operational pilot (REFRESH_PILOT_PROPOSAL.md), 16 runs; registered in experiments/refresh_pilot/PILOT_PROTOCOL.md before collection. Not E1-E4, not the adaptive campaign.",
+ "order_seed": 2212, "order_within_blocks": true,
+ "fixed": {"warmup_s": 60, "duration_s": 300, "cooldown_s": 20, "rate": 1.0, "arrivals": "periodic",
+           "demand": "low", "deadlines": "configs/testbed/deadlines.e1.json", "policy": "last_value_v2",
+           "inflight_weight": 1.0, "loss": 0.0, "extra_delay_ms": 0, "decision_delay_s": 0.0,
+           "compensate_delay": false, "local_descriptor": false,
+           "load_generator": "e06b", "exo_seed": 7301, "align_start_s": 60,
+           "refresh_every": 4, "refresh_age_frac": 0.5, "probe_timeout_ms": 100,
+           "e06b_load": {"mist-ros": ["regime_switch", 65, 18], "fog-jetson": ["regime_switch", 45, 18],
+                         "cloud-luffyub": ["triangle", 30, 8]}},
+ "blocks": [
+  {"name": "T5-d0",   "fixed": {"interval_s": 5,  "probe_delay_ms": 0},
+   "factors": {"refresh": ["none", "periodic_discard", "periodic_reuse", "age"]}},
+  {"name": "T5-d20",  "fixed": {"interval_s": 5,  "probe_delay_ms": 20},
+   "factors": {"refresh": ["none", "periodic_discard", "periodic_reuse", "age"]}},
+  {"name": "T30-d0",  "fixed": {"interval_s": 30, "probe_delay_ms": 0},
+   "factors": {"refresh": ["none", "periodic_discard", "periodic_reuse", "age"]}},
+  {"name": "T30-d20", "fixed": {"interval_s": 30, "probe_delay_ms": 20},
+   "factors": {"refresh": ["none", "periodic_discard", "periodic_reuse", "age"]}}
+ ]}

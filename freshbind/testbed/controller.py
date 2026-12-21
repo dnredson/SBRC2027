@@ -24,14 +24,19 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.common import JsonlLog, encode, read_request, send_request, wall  # noqa: E402
 from freshbind.testbed.policies import POLICIES, NodeView  # noqa: E402
+from freshbind.testbed.refresh import MODES as REFRESH_MODES, Refresh  # noqa: E402
 
 K_HISTORY = 3
 
 
 class State(object):
-    def __init__(self, nodes, ewma_alpha):
+    def __init__(self, nodes, ewma_alpha, refresh=None):
         self.nodes = [NodeView(n["name"], n.get("speed", 1.0), n.get("slots", 1), n.get("rtt_ms", 0.0),
                                n.get("us_per_point")) for n in nodes]
+        for view, n in zip(self.nodes, nodes):
+            if n.get("probe") and n.get("probe_port"):
+                view.probe_addr = (n["host"], int(n["probe_port"]))
+        self.refresh = refresh or Refresh("none")
         # emulated extra application-path RTT (e.g. distant Cloud), applied half before dispatch, half after
         self.wan_rtt_s = {n["name"]: float(n.get("emulated_rtt_ms", 0.0)) / 1000.0 for n in nodes}
         self.by_name = {n.name: n for n in self.nodes}
@@ -44,13 +49,17 @@ class State(object):
             n = self.by_name.get(msg.get("node"))
             if n is None or msg["seq"] <= n.seq:  # unknown node or reordered/stale message
                 return False
-            n.seq, n.last_cpu, n.sample_ts, n.recv_ts = msg["seq"], float(msg["cpu"]), float(msg["sample_ts"]), recv_ts
-            n.history = (n.history + [n.last_cpu])[-(K_HISTORY + 1):]
-            n.hist8 = (n.hist8 + [n.last_cpu])[-8:]                 # v1 scenario-A features
-            n.hist8_t = (n.hist8_t + [n.sample_ts])[-8:]
+            cpu, sample_ts = float(msg["cpu"]), float(msg["sample_ts"])
+            n.seq = msg["seq"]
+            # observation store: the push value replaces the stored one only if it was measured later
+            # (without probes, push sample_ts grows with seq, so this equals the previous behaviour)
+            msg["stored"] = self.refresh.store(n, cpu, sample_ts, msg.get("sample_seq"), "push", recv_ts, recv_ts)
+            n.history = (n.history + [cpu])[-(K_HISTORY + 1):]       # push-only histories (EWMA, v1 features)
+            n.hist8 = (n.hist8 + [cpu])[-8:]                         # v1 scenario-A features
+            n.hist8_t = (n.hist8_t + [sample_ts])[-8:]
             n.interval = float(msg.get("interval_s") or 0.0) or None
             n.local = msg.get("local")                               # v1 scenario-B descriptor
-            n.ewma = n.last_cpu if n.ewma is None else self.alpha * n.last_cpu + (1 - self.alpha) * n.ewma
+            n.ewma = cpu if n.ewma is None else self.alpha * cpu + (1 - self.alpha) * n.ewma
             return True
 
     def truth(self, rec):
@@ -58,6 +67,16 @@ class State(object):
             n = self.by_name.get(rec.get("node"))
             if n is not None and (n.truth_ts is None or rec["ts"] > n.truth_ts):
                 n.truth_cpu, n.truth_ts = float(rec["cpu"]), float(rec["ts"])
+
+
+_LAST_PROBE_SEQ = {}
+
+
+def ref_last_probe(node, reply):
+    """sample_seq of the previous probe reply from this node (called under the state lock)."""
+    prev = _LAST_PROBE_SEQ.get(node.name)
+    _LAST_PROBE_SEQ[node.name] = reply["sample_seq"]
+    return prev
 
 
 def udp_loop(port, handler, stop):
@@ -98,12 +117,61 @@ class RequestHandler(socketserver.BaseRequestHandler):
                 node.inflight += 1
                 t_dec_compute = wall()
         else:
+            refresh_rec = None
+            ref = st.refresh
+            with st.lock:
+                t_trigger = wall()
+                idx, ask, trig = ref.on_arrival(st.nodes, t_trigger)
+                targets = [(n.name, n.probe_addr) for n in st.nodes if n.probe_addr] if ask else []
+            probes = ref.probe(targets, req.get("req_id")) if targets else {}
+            t_probe_done = wall()
             with st.lock:
                 t_dec_start = wall()
-                node, detail = policy.select(st.nodes, t_dec_start, horizon=horizon, request=req)
-                snapshot_sample_ts = node.sample_ts
+                own = {}
+                for name, r in probes.items():
+                    n = st.by_name[name]
+                    if not r["ok"]:
+                        continue
+                    r["repeated"] = r["sample_seq"] is not None and r["sample_seq"] == ref_last_probe(n, r)
+                    r["newer_than_store"] = n.sample_ts is None or r["sample_ts"] > n.sample_ts
+                    if ref.reuse:
+                        r["stored"] = ref.store(n, r["cpu"], r["sample_ts"], r["sample_seq"], "probe", r["t_recv"],
+                                                t_dec_start)
+                        if r["stored"]:
+                            own[name] = n.obs_id
+                    elif r["newer_than_store"]:
+                        own[name] = None                                  # discard: overlay for this request only
+                view = st.nodes
+                if probes and not ref.reuse:
+                    view = []
+                    for n in st.nodes:
+                        v = copy.copy(n)
+                        if n.name in own:
+                            r = probes[n.name]
+                            v.last_cpu, v.sample_ts, v.sample_seq = float(r["cpu"]), float(r["sample_ts"]), r["sample_seq"]
+                            v.obs_source, v.obs_id = "probe", None
+                        view.append(v)
+                chosen, detail = policy.select(view, t_dec_start, horizon=horizon, request=req)
+                node = st.by_name[chosen.name]
+                used = {}
+                for v in view:
+                    real = st.by_name[v.name]
+                    if v.name in own:
+                        src = "probe_own"
+                    elif v.obs_source == "probe":
+                        src = "probe_cached"
+                    else:
+                        src = v.obs_source
+                    used[v.name] = dict(source=src, age_s=None if v.sample_ts is None else round(t_dec_start - v.sample_ts, 4),
+                                        sample_seq=v.sample_seq, obs_id=v.obs_id,
+                                        uses_before=real.obs_uses if v.obs_id == real.obs_id else None)
+                    if v.obs_id is not None and v.obs_id == real.obs_id:
+                        real.obs_uses += 1
+                snapshot_sample_ts = chosen.sample_ts
                 node.inflight += 1
                 t_dec_compute = wall()
+            refresh_rec = dict(mode=ref.mode, asked=bool(ask), probe_wait_ms=(t_probe_done - t_trigger) * 1000.0,
+                               probes=probes, used=used, **trig)
         decider = detail.pop("_decider", None) if isinstance(detail, dict) else None
         if srv.decision_delay > 0:
             time.sleep(srv.decision_delay)
@@ -116,6 +184,8 @@ class RequestHandler(socketserver.BaseRequestHandler):
                    age_at_decision_start_s=None if snapshot_sample_ts is None else t_dec_start - snapshot_sample_ts,
                    age_at_application_s=None if snapshot_sample_ts is None else t_dec_end - snapshot_sample_ts,
                    snapshot=detail, decider=decider)
+        if not getattr(policy, "slow", False):
+            rec["refresh"] = refresh_rec
         try:
             rec["t_dispatch"] = wall()
             wan = st.wan_rtt_s.get(node.name, 0.0)
@@ -172,14 +242,24 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--task-timeout", type=float, default=300.0)
     parser.add_argument("--duration", type=float, default=0.0)
+    parser.add_argument("--refresh", choices=REFRESH_MODES, default="none", help="selective telemetry refresh mode")
+    parser.add_argument("--refresh-every", type=int, default=4, help="probe calendar / token rate (arrivals)")
+    parser.add_argument("--refresh-age-frac", type=float, default=0.5, help="age trigger: oldest edge age >= frac*T")
+    parser.add_argument("--interval", type=float, default=5.0, help="periodic telemetry interval T (age trigger)")
+    parser.add_argument("--probe-timeout-ms", type=float, default=100.0)
     args = parser.parse_args()
     with open(args.nodes) as f:
         nodes = json.load(f)
     os.makedirs(args.outdir, exist_ok=True)
-    state = State(nodes, args.ewma_alpha)
+    obs_log = JsonlLog(os.path.join(args.outdir, "observations.jsonl"), flush_every=100)
+    refresh = Refresh(args.refresh, every=args.refresh_every, age_frac=args.refresh_age_frac,
+                      interval_s=args.interval, timeout_ms=args.probe_timeout_ms, obs_log=obs_log)
+    state = State(nodes, args.ewma_alpha, refresh)
     extra = dict(v1_dir=args.v1_dir, llm_url=args.llm_url, llm_model=args.llm_model, llm_timeout=args.llm_timeout,
                  llm_info=args.llm_info, llm_fallback=args.llm_fallback)
     extra = {k: v for k, v in extra.items() if v is not None}
+    if args.refresh != "none" and getattr(POLICIES[args.policy], "slow", False):
+        raise SystemExit("selective refresh is not implemented for slow (LLM) deciders")
     policy = POLICIES[args.policy](seed=args.seed, risk_lambda=args.risk_lambda, model_dir=args.model_dir, **extra,
                                    inflight_weight=args.inflight_weight)
     tlog = JsonlLog(os.path.join(args.outdir, "telemetry.jsonl"))
@@ -215,6 +295,7 @@ def main():
         stop.set()
         srv.decisions.close()
         tlog.close()
+        obs_log.close()
 
 
 if __name__ == "__main__":

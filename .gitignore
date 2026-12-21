@@ -6,3 +6,4 @@ results/
 *.log
 *.out
 configs/testbed/inventory.json
+configs/testbed/inventory.refresh-pilot.json
