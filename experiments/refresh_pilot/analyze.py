@@ -17,6 +17,14 @@ Per run (measured window = the request-generator window):
 Acceptance checks (REFRESH_PILOT_PROPOSAL.md): same probe calendar in the two P4 arms of a block; no
 future sample used; no regression of the observation store; requests = decisions = replies reconciled;
 byte accounting present.
+
+Clock correction (deviation D4 of PILOT_PROTOCOL.md, registered before collection): ages and truth timestamps
+mix node clocks (sample_ts, truth ts) with the controller clock.  When a clock-monitor log is available
+(clock_monitor.py; default <campaign>/clock_monitor.jsonl), the per-burst minimum-rtt offset (node minus
+controller) is interpolated at each instant and removed: age_corr = age + offset, truth_ts_ctrl = ts - offset.
+Corrected metrics carry the suffix _clockcorr; the causality acceptance check uses the corrected ages
+(no_future_values_clockcorr) and the raw check is kept as information.  Nodes without monitor samples (the
+cloud runs on the controller host) have offset 0.
 """
 import argparse
 import bisect
@@ -66,7 +74,58 @@ def summ(xs):
                 max=pct(xs, 1.0))
 
 
-def analyze_run(d):
+def load_clock(path):
+    """{node: (sorted burst times, offset seconds of the min-rtt probe of each burst)}"""
+    bursts = collections.defaultdict(list)
+    for r in jl(path):
+        if r.get("ok"):
+            bursts[(r["node"], r["burst_t"])].append(r)
+    series = collections.defaultdict(list)
+    for (node, bt), rs in bursts.items():
+        best = min(rs, key=lambda r: r["rtt_ms"])
+        series[node].append((bt, best["offset_ms"] / 1000.0, best["rtt_ms"]))
+    return {n: sorted(v) for n, v in series.items()}
+
+
+class Clock(object):
+    MAX_GAP_S = 30.0
+
+    def __init__(self, series):
+        self.s = series or {}
+        self.t = {n: [x[0] for x in v] for n, v in self.s.items()}
+
+    def available(self):
+        return bool(self.s)
+
+    def offset(self, node, t):
+        """node-minus-controller offset (s) at controller time t; 0 for nodes never monitored; None if no
+        estimate within MAX_GAP_S."""
+        if node not in self.s:
+            return 0.0
+        ts, v = self.t[node], self.s[node]
+        i = bisect.bisect_right(ts, t)
+        if i == 0:
+            return v[0][1] if ts[0] - t <= self.MAX_GAP_S else None
+        if i == len(ts):
+            return v[-1][1] if t - ts[-1] <= self.MAX_GAP_S else None
+        t0, o0 = v[i - 1][0], v[i - 1][1]
+        t1, o1 = v[i][0], v[i][1]
+        if min(t - t0, t1 - t) > self.MAX_GAP_S:
+            return None
+        return o0 + (o1 - o0) * (t - t0) / (t1 - t0)
+
+    def window_summary(self, w0, w1):
+        out = {}
+        for n, v in self.s.items():
+            xs = [o * 1000 for t, o, _ in v if w0 is not None and w0 - 10 <= t <= w1 + 10]
+            rt = [r for t, _, r in v if w0 is not None and w0 - 10 <= t <= w1 + 10]
+            out[n] = dict(offset_ms=summ(xs), offset_min_ms=min(xs) if xs else None,
+                          offset_max_ms=max(xs) if xs else None, burst_min_rtt_ms=summ(rt))
+        return out
+
+
+def analyze_run(d, clock=None):
+    clock = clock or Clock({})
     run = json.load(open(os.path.join(d, "run.json")))["run"]
     nodes = {n["name"]: n for n in json.load(open(os.path.join(d, "nodes.json")))}
     reqs = jl(os.path.join(d, "requests.jsonl"))
@@ -139,6 +198,16 @@ def analyze_run(d):
     # ---------------- age / sources / inflight / regret / destinations
     src = collections.Counter()
     age_chosen, age_oldest_edge, inflight, regret, future = [], [], [], [], 0
+    age_chosen_c, age_oldest_edge_c, regret_c, future_c, uncorrectable = [], [], [], 0, 0
+    tc = {}
+    if clock.available():
+        for n in truth:
+            ts, cpu = truth[n]
+            adj = []
+            for t in ts:
+                o = clock.offset(n, t)
+                adj.append(t - (o if o is not None else 0.0))
+            tc[n] = (adj, cpu)
     dest = collections.Counter()
     edges = [n for n, v in nodes.items() if v.get("probe")]
     for r in decs:
@@ -152,6 +221,23 @@ def analyze_run(d):
         if ea:
             age_oldest_edge.append(max(ea))
         future += sum(1 for u in used.values() if u.get("age_s") is not None and u["age_s"] < -0.002)
+        if clock.available():
+            tdec = r["t_decision_start"]
+            corr = {}
+            for k, u in used.items():
+                if u.get("age_s") is None:
+                    continue
+                o = clock.offset(k, tdec)
+                if o is None:
+                    uncorrectable += 1
+                    continue
+                corr[k] = u["age_s"] + o
+            if r["node"] in corr:
+                age_chosen_c.append(corr[r["node"]])
+            eac = [corr[e] for e in edges if e in corr]
+            if eac:
+                age_oldest_edge_c.append(max(eac))
+            future_c += sum(1 for v in corr.values() if v < -0.002)
         snap = r.get("snapshot") or {}
         inflight.append(sum(v.get("inflight", 0) for v in snap.values() if isinstance(v, dict)))
         pts = 1300 if r.get("demand") == "low" else None
@@ -165,9 +251,26 @@ def analyze_run(d):
                 costs[n] = v["rtt_ms"] + pts * v["us_per_point"] / 1000.0 * c_v2(cpu[i])
             if len(costs) == len(nodes):
                 regret.append(costs[r["node"]] - min(costs.values()))
+        if tc and pts and all(n in tc for n in nodes):
+            costs = {}
+            for n, v in nodes.items():
+                ts, cpu = tc[n]
+                i = bisect.bisect_right(ts, r["t_decision_start"]) - 1
+                if i < 0:
+                    break
+                costs[n] = v["rtt_ms"] + pts * v["us_per_point"] / 1000.0 * c_v2(cpu[i])
+            if len(costs) == len(nodes):
+                regret_c.append(costs[r["node"]] - min(costs.values()))
     out.update(decision_value_source=dict(src), age_chosen_s=summ(age_chosen), age_oldest_edge_s=summ(age_oldest_edge),
                inflight_at_decision=summ(inflight), destinations=dict(dest),
                modelled_regret_true_cpu_ms=summ(regret), used_values_from_future=future)
+    if clock.available():
+        out.update(clock_correction=True, clock_offsets=clock.window_summary(w0, w1),
+                   age_chosen_s_clockcorr=summ(age_chosen_c), age_oldest_edge_s_clockcorr=summ(age_oldest_edge_c),
+                   modelled_regret_true_cpu_ms_clockcorr=summ(regret_c),
+                   used_values_from_future_clockcorr=future_c, ages_without_clock_estimate=uncorrectable)
+    else:
+        out["clock_correction"] = False
     # ---------------- reuse
     probe_obs = [o for o in obs if o.get("source") == "probe"]
     out["reuse"] = dict(probe_observations_replaced=len(probe_obs), uses_per_probe_obs=summ([o["uses"] for o in probe_obs]),
@@ -196,10 +299,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("campaign")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--clock", default=None, help="clock_monitor.jsonl (default <campaign>/clock_monitor.jsonl)")
     a = ap.parse_args()
+    cpath = a.clock or os.path.join(a.campaign, "clock_monitor.jsonl")
+    clock = Clock(load_clock(cpath)) if os.path.exists(cpath) else Clock({})
     runs = []
     for d in sorted(glob.glob(os.path.join(a.campaign, "*", "run.json"))):
-        runs.append(analyze_run(os.path.dirname(d)))
+        runs.append(analyze_run(os.path.dirname(d), clock))
     checks = []
     blocks = collections.defaultdict(dict)
     for r in runs:
@@ -209,7 +315,14 @@ def main():
             same = arms["periodic_discard"]["probe_calendar"] == arms["periodic_reuse"]["probe_calendar"]
             checks.append(dict(block=b, check="same_P4_probe_calendar", ok=bool(same)))
     for r in runs:
-        checks.append(dict(run=r["run_id"], check="no_future_values", ok=r["used_values_from_future"] == 0))
+        if r.get("clock_correction"):
+            checks.append(dict(run=r["run_id"], check="no_future_values_clockcorr",
+                               ok=r["used_values_from_future_clockcorr"] == 0
+                               and r["ages_without_clock_estimate"] == 0))
+            checks.append(dict(run=r["run_id"], check="no_future_values_raw (information)", ok=True,
+                               raw_future=r["used_values_from_future"]))
+        else:
+            checks.append(dict(run=r["run_id"], check="no_future_values", ok=r["used_values_from_future"] == 0))
         checks.append(dict(run=r["run_id"], check="no_store_regression", ok=r["store_regressions"] == 0))
         checks.append(dict(run=r["run_id"], check="requests_reconciled",
                            ok=r["requests"] == r["decisions"] and r["requests_without_decision"] == 0))

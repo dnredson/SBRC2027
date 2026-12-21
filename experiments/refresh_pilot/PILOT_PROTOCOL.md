@@ -105,7 +105,7 @@ Uma execução que falhe na aceitação **por causa de infraestrutura** (SSH, n�
 - **Pi:** `throttled=0x0`, root rw, 0 erros de I/O.
 - **Jetson:** modo de 5 W.
 - **LuffyUB:** sem carga interativa pesada, sobretudo nos núcleos 4–7. No preflight de 21/12 às 16:10 havia um jogo, o Chrome e o Steam abertos, e o pesquisador foi solicitado a fechá-los.
-- **Relógios:** NTP dos nós no LuffyUB, com |offset| ≤ 1 ms verificado por `calibrate.py net`. Os comandos com sudo estão em `reports/CLOCK_SYNC_COMMANDS.md`.
+- **Relógios:** NTP dos nós no LuffyUB, com |offset| ≤ 1 ms verificado por `calibrate.py net` (não atingido; ver o desvio D4). Os comandos com sudo estão em `reports/CLOCK_SYNC_COMMANDS.md`.
 - **Código:** implantado nos nós a partir do commit publicado, com hashes conferidos.
 
 ## Desvios em relação à proposta
@@ -113,3 +113,16 @@ Uma execução que falhe na aceitação **por causa de infraestrutura** (SSH, n�
 - O desenho emparelha a carga **entre blocos também** (a mesma semente nas 16 execuções) e alinha o início. A proposta exigia só a mesma carga dentro do bloco.
 - Os bytes das sondas incluem campos de diagnóstico (timestamps do agente), por isso são um **limite superior** do custo de uma sonda mínima. O tamanho das mensagens é medido como implementado.
 - A sonda é um endpoint UDP do agente que devolve a amostra corrente de 4 Hz, e não uma nova leitura da CPU no instante do pedido. A idade dentro da amostra (≤ 250 ms) entra na idade registrada.
+
+### D4. Relógios: monitor de offset e correção na análise (registrado em 21/12 às 18:25, antes da primeira execução)
+
+- **Situação:** às 17:53, ainda com os servidores da internet, os offsets eram ROS −3,9 ms e Jetson −1,5 ms. O pesquisador então apontou o NTP dos nós para o LuffyUB (chrony com `allow` na LAN e timesyncd nos nós, com poll de 16 a 64 s). Das 18:00 às 18:12, quatro medições por `calibrate.py net` deram ROS +1,8, +2,8, +2,7 e +5,7 ms e Jetson −0,3, +1,7, +1,2 e +1,0 ms. O próprio timesyncd do ROS relatava offset de −3,5 ms e jitter de 2,0 ms. O cliente timesyncd sobre esse enlace não mantém |offset| ≤ 1 ms, então a pré-condição registrada **não foi atingida**.
+- **Decisão (antes de qualquer dado):** o piloto roda com o NTP na LAN, e o offset passa a ser **medido** durante toda a campanha em vez de suposto:
+  - `experiments/refresh_pilot/clock_monitor.py`, no LuffyUB, envia a cada 5 s uma rajada de 3 sondas UDP a cada borda, no mesmo endpoint de sonda do agente, com ids `clk:`. O controlador nunca aceita respostas a esses ids.
+  - O offset é estimado no estilo NTP, ((t2 − t1) + (t3 − t4))/2, com a sonda de menor RTT de cada rajada, e é interpolado no instante de cada decisão.
+- **Análise:** `analyze.py` passa a reportar também as idades corrigidas (`age_*_clockcorr`) e o regret com o tempo do traço de verdade corrigido (`*_clockcorr`). A verificação de causalidade da aceitação passa a ser `no_future_values_clockcorr`: idade corrigida ≥ −2 ms e toda idade com estimativa de offset a até 30 s. A verificação bruta fica como informação. As métricas brutas continuam reportadas.
+- **Custo e interferência:**
+  - O monitor acrescenta 0,6 sonda/s por borda, cerca de 0,14 kB/s, que é tráfego de medição e **não** entra no custo de comunicação dos braços.
+  - O monitor roda nos 16 braços, então a interferência é igual em todos.
+  - O contador de sondas do agente (`agent stats`) inclui as sondas do monitor. A análise usa só o lado do controlador.
+- **Limite:** a estimativa supõe atraso simétrico. Com RTT mínimo de cerca de 3 a 4 ms, o erro do offset fica limitado a cerca de ±2 ms, a mesma ordem da tolerância de causalidade. Idades abaixo de cerca de 5 ms não são interpretáveis individualmente.

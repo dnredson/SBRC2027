@@ -133,5 +133,16 @@ class Loopback(unittest.TestCase):
         self.assertTrue(res2["n1"]["ok"])                                           # late t3 reply never used
 
 
+class TestClockCorrection(unittest.TestCase):
+    def test_interpolation_and_gaps(self):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from analyze import Clock
+        c = Clock({"n": [(100.0, 0.002, 1.0), (110.0, 0.004, 1.0)]})
+        self.assertAlmostEqual(c.offset("n", 105.0), 0.003)
+        self.assertEqual(c.offset("cloud", 105.0), 0.0)              # never monitored: controller host
+        self.assertAlmostEqual(c.offset("n", 125.0), 0.004)           # within MAX_GAP_S of last estimate
+        self.assertIsNone(c.offset("n", 200.0))                        # too far: no correction invented
+
+
 if __name__ == "__main__":
     unittest.main()
