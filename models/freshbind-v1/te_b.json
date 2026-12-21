@@ -1,0 +1,1 @@
+{"format": "freshbind-te-b", "version": 1, "window_s": 120, "lags_s": [0.25, 1, 2, 5, 10, 15, 30], "interp": "lin", "below_first_lag": "linear to 0", "beyond_last_lag": "hold", "encoding": "uint8, 0.5 pp steps, 255 = unavailable", "payload_bytes": 7, "fallback": "age_only.json", "implementation": "freshbind/dfunction.py"}

@@ -1,0 +1,10 @@
+{"name": "smoke-v1-policies", "order_seed": 11,
+ "fixed": {"warmup_s": 15, "duration_s": 40, "cooldown_s": 5, "interval_s": 5, "profile": "burst",
+           "intensity": 50, "demand": "medium", "rate": 10, "loss": 0.0, "extra_delay_ms": 0,
+           "decision_delay_s": 0.0, "risk_lambda": 1.0, "inflight_weight": 1.0, "compensate_delay": false,
+           "load_generator": "e05", "local_descriptor": true},
+ "blocks": [
+  {"name": "v1", "factors": {"policy": ["unc_te_b", "cpu_unc_te_b"]}},
+  {"name": "llm", "fixed": {"llm_model": "qwen3.6:35b", "llm_info": "uncertainty", "llm_url": "http://192.168.10.101:11434"},
+   "factors": {"policy": ["llm"]}}
+ ]}

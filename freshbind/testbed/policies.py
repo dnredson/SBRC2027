@@ -38,7 +38,7 @@ EPS = 0.05
 
 class NodeView(object):
     __slots__ = ("name", "speed", "slots", "rtt_ms", "us_per_point", "last_cpu", "sample_ts", "recv_ts", "seq", "history", "ewma",
-                 "inflight", "truth_cpu", "truth_ts")
+                 "inflight", "truth_cpu", "truth_ts", "hist8", "hist8_t", "interval", "local")
 
     def __init__(self, name, speed=1.0, slots=1, rtt_ms=0.0, us_per_point=None):
         self.name, self.speed, self.slots = name, float(speed), max(1, int(slots))
@@ -49,6 +49,7 @@ class NodeView(object):
         self.history = []  # last K+1 delivered cpu values (oldest first)
         self.inflight = 0
         self.truth_cpu = self.truth_ts = None
+        self.hist8, self.hist8_t, self.interval, self.local = [], [], None, None
 
     def msg_features(self):
         h = self.history
@@ -165,4 +166,94 @@ class Oracle(Policy):
         return node.truth_cpu
 
 
-POLICIES = {c.name: c for c in (RoundRobin, LastValue, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle)}
+# ---------------------------------------------------------------- v1 (E0.6a) uncertainty-aware strategies
+def node_features(node, now):
+    """Causal features of one node at decision time (same definitions as experiments/e06a)."""
+    from freshbind.causal_features import descriptor_to_features, message_features
+    f = dict(age_s=max(0.0, now - node.sample_ts), last_cpu=node.last_cpu,
+             period_s=node.interval or 0.0)
+    f.update(message_features(node.hist8 or [node.last_cpu], node.hist8_t or [node.sample_ts]))
+    f.update(descriptor_to_features(node.local))
+    return f
+
+
+class UncertaintyAware(Policy):
+    """argmin over nodes of E[cost(U)], U ~ Laplace(center, r) (freshbind.uncertainty).
+
+    center = last value (or a reconstructed state for cpu_* variants) + in-flight correction;
+    r      = predicted absolute error of the last value from a frozen v1 estimator.
+    cost   = expected completion time (timed, calibrated nodes) or the 1/(speed (1-u)) factor.
+    """
+    risk_name = None      # key in load_v1(): age_only, te_a, te_b, gb_rel_b, gb_rel_a
+    center_name = None    # None (last value) or cpu_gb_rel_b
+
+    def __init__(self, v1_dir="models/freshbind-v1", **kw):
+        Policy.__init__(self, **kw)
+        from freshbind.uncertainty import load_v1
+        self.models = load_v1(v1_dir)
+
+    def scale_center(self, node, now):
+        f = node_features(node, now)
+        center = node.last_cpu if self.center_name is None else self.models[self.center_name].cpu(f)
+        r = 0.0 if self.risk_name is None else self.models[self.risk_name].risk(f)
+        return center, r
+
+    def select(self, nodes, now, horizon=0.0, request=None):
+        from freshbind.uncertainty import expected_cost
+        points = None
+        if request and isinstance(request.get("params"), dict):
+            points = request["params"].get("points")
+        timed = points is not None and all(n.us_per_point is not None for n in nodes)
+        best, best_cost, detail = [], None, {}
+        for n in nodes:
+            if n.last_cpu is None:
+                center, r = 0.0, 0.0
+            else:
+                center, r = self.scale_center(n, now + horizon)
+            center = min(100.0, max(0.0, center + self.inflight_weight * n.inflight * 100.0 / n.slots))
+            if timed:
+                fn = lambda u, n=n: n.rtt_ms + points * n.us_per_point / 1000.0 / max(EPS, 1.0 - u / 100.0)
+            else:
+                fn = lambda u, n=n: 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
+            cost = expected_cost(fn, center, r)
+            detail[n.name] = dict(center=round(center, 3), r=round(r, 3), cost=round(cost, 5),
+                                  age_s=None if n.sample_ts is None else round(now - n.sample_ts, 4),
+                                  last_cpu=n.last_cpu, inflight=n.inflight)
+            if best_cost is None or cost < best_cost - 1e-12:
+                best, best_cost = [n], cost
+            elif abs(cost - best_cost) <= 1e-12:
+                best.append(n)
+        return self.rnd.choice(best), detail
+
+
+class UncAge(UncertaintyAware):
+    name, risk_name = "unc_age", "age_only"
+
+
+class UncTEA(UncertaintyAware):
+    name, risk_name = "unc_te_a", "te_a"
+
+
+class UncTEB(UncertaintyAware):
+    name, risk_name = "unc_te_b", "te_b"
+
+
+class UncGBRel(UncertaintyAware):
+    name, risk_name = "unc_gb_rel", "gb_rel_b"
+
+
+class CpuGB(UncertaintyAware):
+    name, center_name = "cpu_gb", "cpu_gb_rel_b"
+
+
+class CpuUncTEB(UncertaintyAware):
+    name, risk_name, center_name = "cpu_unc_te_b", "te_b", "cpu_gb_rel_b"
+
+
+POLICIES = {c.name: c for c in (RoundRobin, LastValue, Ewma, AoIAware, FreshBindStat, FreshBindML, Oracle,
+                                UncAge, UncTEA, UncTEB, UncGBRel, CpuGB, CpuUncTEB)}
+try:  # optional LLM decider (needs network access to an Ollama server)
+    from freshbind.testbed.llm_decider import LLMDecider
+    POLICIES[LLMDecider.name] = LLMDecider
+except ImportError:  # pragma: no cover
+    pass

@@ -1,0 +1,82 @@
+{
+ "name": "E4-decision-delay",
+ "status": "DRAFT v4 (post-E0.6a) - requires scientific approval and E0.6b outcome before running",
+ "note": "emulated delays; real LLM decider (Ollama on LuffyUB GPU) with/without uncertainty information, at a reduced rate so that decisions are not throttled by the decider; LLM blocks at 2 req/s: the local smoke (21/12/2026) saturated qwen3.6:35b at 10 req/s (decider ~4 decisions/s, 56% timeouts); the rate must stay below decider throughput",
+ "order_seed": 2704,
+ "fixed": {
+  "warmup_s": 60,
+  "duration_s": 300,
+  "cooldown_s": 30,
+  "risk_lambda": 1.0,
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "load_generator": "e05",
+  "local_descriptor": true,
+  "intensity": 50,
+  "demand": "low",
+  "rate": 85.3,
+  "profile": "burst",
+  "interval_s": 5
+ },
+ "blocks": [
+  {
+   "name": "E4-emulated",
+   "replicates": 3,
+   "factors": {
+    "policy": [
+     "last_value",
+     "unc_te_b",
+     "cpu_unc_te_b"
+    ],
+    "decision_delay_s": [
+     0.1,
+     1,
+     5,
+     15
+    ],
+    "compensate_delay": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "name": "E4-llm",
+   "replicates": 3,
+   "fixed": {
+    "rate": 2.0,
+    "llm_timeout": 30
+   },
+   "factors": {
+    "policy": [
+     "llm"
+    ],
+    "llm_model": [
+     "qwen2.5:1.5b-instruct-q4_1",
+     "qwen3.6:35b"
+    ],
+    "llm_info": [
+     "last",
+     "uncertainty"
+    ]
+   }
+  },
+  {
+   "name": "E4-llm-reference",
+   "replicates": 3,
+   "fixed": {
+    "rate": 2.0,
+    "llm_timeout": 30
+   },
+   "factors": {
+    "policy": [
+     "last_value",
+     "cpu_unc_te_b"
+    ]
+   }
+  }
+ ]
+}

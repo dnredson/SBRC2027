@@ -39,6 +39,8 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--duration", type=float, default=0.0, help="0 = run forever")
     parser.add_argument("--cpus", default="", help="CPU subset to measure (local emulation), e.g. 4,5-6")
+    parser.add_argument("--local-descriptor", action="store_true",
+                        help="attach the scenario-B local descriptor (D(tau) curves + 60 s statistics)")
     parser.add_argument("--aux-every", type=float, default=5.0, help="seconds between temp/freq/throttle reads")
     args = parser.parse_args()
 
@@ -46,6 +48,10 @@ def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     rnd = random.Random("%s-%d" % (args.node, args.seed))
     sampler = CpuSampler(parse_cpus(args.cpus))
+    local = None
+    if args.local_descriptor:
+        from freshbind.causal_features import LocalDescriptor
+        local = LocalDescriptor(sample_s=1.0 / args.sample_hz)
     period = 1.0 / args.sample_hz
     latest = None
     aux = dict(temp_c=None, freq_khz=None, throttled=None)
@@ -87,6 +93,8 @@ def main():
             if now >= next_sample:
                 cpu = sampler.sample()
                 latest = (now, cpu)
+                if local is not None:
+                    local.update(now, cpu)
                 next_sample += period
                 if now - last_aux >= args.aux_every:
                     aux = dict(temp_c=read_temperature_c(), freq_khz=read_freq_khz(), throttled=read_throttled())
@@ -96,6 +104,8 @@ def main():
                     stats["seq"] += 1
                     msg = dict(node=args.node, seq=stats["seq"], sample_ts=latest[0], cpu=latest[1],
                                send_ts=now, interval_s=args.interval, agent_cpu_s=process_cpu_seconds(), **aux)
+                    if local is not None:
+                        msg["local"] = local.message()
                     if rnd.random() < args.loss:
                         stats["dropped"] += 1
                     else:

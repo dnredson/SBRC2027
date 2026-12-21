@@ -1,0 +1,163 @@
+{
+ "frozen_before": "E0.6b collection (no E0.6b data existed when this was created)",
+ "development_data": {
+  "file": "results/e06a/dev.npz",
+  "sha256": "1bbc23d16d16f92bd5316082fd04c0ad2b653542c6dc425a0aeef51462495c23",
+  "rows": 508000,
+  "runs": 127,
+  "note": "E0.2 (seeds 101-105) + valid E0.5 runs (107); E0.1 pilot excluded"
+ },
+ "environment": {
+  "python": "3.14.4",
+  "packages": {
+   "numpy": "2.5.4",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.9.1"
+  }
+ },
+ "artifacts": {
+  "age_only": {
+   "role": "reference",
+   "file": "age_only.json"
+  },
+  "te_a": {
+   "role": "temporal estimator, scenario A (no payload)",
+   "file": "te_a.json"
+  },
+  "te_b": {
+   "role": "temporal estimator, scenario B (7-byte local descriptor)",
+   "file": "te_b.json"
+  },
+  "gb_rel_b": {
+   "role": "GB risk, relative features, scenario B [primary]",
+   "file": "gb_rel_b.portable.json",
+   "features": [
+    "age_s",
+    "period_s",
+    "a_n",
+    "a_std",
+    "a_mad1",
+    "a_center",
+    "a_slope",
+    "a_ac1",
+    "a_d1",
+    "a_d2",
+    "a_d4",
+    "a_D1",
+    "a_D2",
+    "a_D4",
+    "b60_std",
+    "b60_center",
+    "b60_slope",
+    "b60_ac1",
+    "b60_ac4",
+    "b60_D0.25",
+    "b60_D1",
+    "b60_D2",
+    "b60_D5",
+    "b60_D10",
+    "b60_D15",
+    "b60_D30"
+   ],
+   "offset_feature": null,
+   "hyperparameters": {
+    "loss": "squared_error",
+    "learning_rate": 0.05,
+    "max_iter": 300,
+    "early_stopping": false,
+    "random_state": 0,
+    "max_depth": 6,
+    "min_samples_leaf": 200
+   },
+   "portable_vs_sklearn_max_abs_diff": 0.0,
+   "portable_check_rows": 3000
+  },
+  "gb_rel_a": {
+   "role": "GB risk, relative features, scenario A [secondary]",
+   "file": "gb_rel_a.portable.json",
+   "features": [
+    "age_s",
+    "period_s",
+    "a_n",
+    "a_std",
+    "a_mad1",
+    "a_center",
+    "a_slope",
+    "a_ac1",
+    "a_d1",
+    "a_d2",
+    "a_d4",
+    "a_D1",
+    "a_D2",
+    "a_D4"
+   ],
+   "offset_feature": null,
+   "hyperparameters": {
+    "loss": "squared_error",
+    "learning_rate": 0.05,
+    "max_iter": 300,
+    "early_stopping": false,
+    "random_state": 0,
+    "max_depth": 6,
+    "min_samples_leaf": 200
+   },
+   "portable_vs_sklearn_max_abs_diff": 0.0,
+   "portable_check_rows": 3000
+  },
+  "cpu_gb_rel_b": {
+   "role": "direct CPU predictor (comparative)",
+   "file": "cpu_gb_rel_b.portable.json",
+   "features": [
+    "age_s",
+    "period_s",
+    "a_n",
+    "a_std",
+    "a_mad1",
+    "a_center",
+    "a_slope",
+    "a_ac1",
+    "a_d1",
+    "a_d2",
+    "a_d4",
+    "a_D1",
+    "a_D2",
+    "a_D4",
+    "b60_std",
+    "b60_center",
+    "b60_slope",
+    "b60_ac1",
+    "b60_ac4",
+    "b60_D0.25",
+    "b60_D1",
+    "b60_D2",
+    "b60_D5",
+    "b60_D10",
+    "b60_D15",
+    "b60_D30"
+   ],
+   "offset_feature": "last_cpu",
+   "hyperparameters": {
+    "loss": "squared_error",
+    "learning_rate": 0.05,
+    "max_iter": 300,
+    "early_stopping": false,
+    "random_state": 0,
+    "max_depth": 6,
+    "min_samples_leaf": 200
+   },
+   "portable_vs_sklearn_max_abs_diff": 0.0,
+   "portable_check_rows": 3000
+  }
+ },
+ "files": {
+  "age_only.json": "8497bb03e7994f5a37ddbef78bcbcfe7c82b9b3824d296559ef9618671d0ae44",
+  "cpu_gb_rel_b.pkl": "62709e25f818cc3c79b27c46ea8c7a436e298ea7e68c33cf1d43f5c56de4dc62",
+  "cpu_gb_rel_b.portable.json": "aa797a0895317b3c041bcc9adc5dae6b179139702097707fcda1f75470cf2848",
+  "gb_rel_a.pkl": "d7bf47cc6fdbce6f51675ee636d2d4e0ac0b4ab77d551e8a17407f8fcc8d7437",
+  "gb_rel_a.portable.json": "d353d4d234e89346b23bcfff59566f377d0467b1752d0d15d8d76a792e7254b9",
+  "gb_rel_b.pkl": "4e71fea62f8c86da0d7d123aad79235c6e298072318cc367b86fe2c05ab53b46",
+  "gb_rel_b.portable.json": "2d54f789969b402b62f6b3f0d0c81d5c3cda82be9835602c7c376b973e78fd62",
+  "te_a.json": "170acaa18dd3ae47908f05314104641665691277f49bbf1835d1dae0549bd78f",
+  "te_b.json": "a6b4c8700872a81eeb9815ba120c8e71aab56b75ad1d620099251b89393a21d9"
+ }
+}

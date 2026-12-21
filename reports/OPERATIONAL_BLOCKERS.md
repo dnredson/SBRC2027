@@ -76,3 +76,13 @@ Confira os arquivos recuperados contra `analysis/e0/archives.sha256`. Os 36 arqu
 ## Sincronização de relógios (pendente nos nós reais)
 
 O LuffyUB deve ser o servidor chrony da rede de teste, e os nós clientes (`server <LuffyUB> iburst`). A qualidade é medida a cada sessão com `calibrate.py net --worker <nó>:7100`, usando o offset no decil de menor RTT. No smoke test local, o offset é trivialmente zero (mesmo relógio), e isso **não** conta como validação de sincronização.
+
+## Verificação de 21/12/2026
+
+| Item | Estado |
+|---|---|
+| GitHub | **Resolvido.** O pesquisador instalou a chave `luffyub-sbrc2027` e o remote SSH funciona. Os commits até `4997c9c` estavam publicados; a `main` (manuscrito) não foi tocada. |
+| ROS (Pi 4) | SSH ok, Python 3.13.5, raiz rw, 0 erros ext4, nenhum erro de I/O no boot atual, `throttled=0x0`. **Desligamentos abruptos recorrentes**: os boots de 11, 14 e 20/12 terminaram sem shutdown (o journal para no meio do cron e do logrotate), e o boot atual registrou *orphan cleanup on readonly fs*. O sistema de arquivos se recupera sem erros, mas a causa (alimentação, travamento, desligamento manual) não foi identificada. Recomenda-se verificar a fonte e, preventivamente, fazer a imagem do SD (procedimento acima) antes das campanhas longas. |
+| Jetson Nano | SSH ok (192.168.10.109), Python 3.6.9, raiz rw, 0 erros, modo de 5 W (2 núcleos, 921,6 MHz). `nvpmodel -q` imprime um erro cosmético de leitura do EMC, sem efeito no modo. Ollama 0.5.13 escutando na LAN. Todos os módulos novos (`dfunction`, `causal_features`, `portable_hgb`, `uncertainty`, políticas v1) rodam com paridade numérica. |
+| Relógios | Offsets frente ao LuffyUB (decil de menor RTT): **ROS −1,9 ms, Jetson −2,1 ms**. Os nós ainda sincronizam com o pool público. Pendente: apontá-los para o LuffyUB (meta de 1 ms na E1). |
+| Ollama no LuffyUB | 0.40.13, escutando **somente em 192.168.10.101:11434** (não em localhost), na GPU R9700. Modelos: qwen2.5:1.5b, qwen3.6:35b e placement-ctl-qwen3-1.7b. |

@@ -1,52 +1,79 @@
-# FreshBind — estado em 07/12/2026, 23h (após calibração física e E0.5)
+# Estado do projeto em 21/12/2026 (após a E0.6a)
 
-Branch `freshbind/e04-e1`. Commits desde `dad2f72`: `259a819` (E0.4 e testbed), `fefaf18` (**pré-registro da E0.5**, antes da coleta), `94c5a3b` (calibração física e smoke) e o commit desta atualização. **Ainda não publicados**: o GitHub não aceita a chave SSH disponível no LuffyUB.
+**Artigo:** *Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é só o identificador interno do projeto.
 
-## Dispositivos ([diagnóstico e calibração](reports/E05_PREP_DEVICES_CALIBRATION.md))
+**Branch experimental:** `freshbind/e04-e1`, publicada no GitHub. A chave SSH `luffyub-sbrc2027` foi instalada pelo pesquisador. A `main` é do manuscrito e não é alterada por este trabalho.
 
-- **ROS** (Pi 4, Debian 13, Python 3.13.5): SD com raiz rw, sem erros ext4 e `throttled=0x0`. O boot atual fez recuperação após desmontagem não limpa, e a causa dos erros de 04/12 segue sem diagnóstico. Não houve intervenção.
-- **Jetson Nano** (L4T R32.7.6, **Python 3.6.9**, modo de 5 W com 2 núcleos a 921,6 MHz, mantido por decisão do pesquisador): acesso SSH por chave. Código e modelos rodam com paridade numérica.
-- **LuffyUB**: controlador e nó Cloud; o processo vê 8 CPUs.
-- **Relógios**: offsets de +5,1 ms (ROS) e +2,0 ms (Jetson) frente ao LuffyUB. Corrigir antes da E1.
-- O código fica em `~/freshbind-tb` nos nós. Os dados são transmitidos ao LuffyUB, sem gravação no SD.
+## Dispositivos (verificação de 21/12; ver `reports/OPERATIONAL_BLOCKERS.md`)
 
-## Calibração e smoke físico
+- **ROS** (Pi 4, Python 3.13.5): SD em rw, 0 erros ext4, sem erros de I/O, `throttled=0x0`.
+  - Teve **desligamentos abruptos recorrentes** (boots de 11, 14 e 20/12), com recuperação limpa. A causa não foi identificada.
+- **Jetson Nano** (192.168.10.109, Python 3.6.9, modo de 5 W): ok.
+  - O código novo roda com paridade numérica.
+  - Ollama 0.5.13 na LAN.
+- **LuffyUB** (controlador e Cloud; o processo vê 8 CPUs): Ollama 0.40.13 só em 192.168.10.101:11434, na GPU R9700.
+- **Relógios:** ROS −1,9 ms e Jetson −2,1 ms frente ao LuffyUB. A meta da E1 é 1 ms; falta apontar o NTP dos nós para o LuffyUB (sudo).
 
-- Serviço `agri_ts` (média): ROS 100 ms, Jetson 313 ms, LuffyUB 6,3 ms. Demandas recalibradas para 1.300, 5.100 e 20.000 pontos.
-- RTT: 2,7 ms (ROS) e 6,1 ms (Jetson).
-- GB A3 portátil: 106 µs (ROS), 405 µs (Jetson), 13 µs (LuffyUB).
-- Smoke distribuído **v1 inválido**: falta de isolamento entre execuções, preservado como evidência. Após a correção, **v2: 7/7 execuções, 100% de sucesso**. A heterogeneidade torna o binding trivial com o custo antigo.
+## Linha experimental
 
-## Modelos (somente leitura)
+| Etapa | Situação |
+|---|---|
+| E0.1 | piloto |
+| E0.2 | 5 campanhas (desenvolvimento) |
+| E0.3/E0.4 (exploratórias) | GB A3 escolhido; o histórico não contribuía |
+| **E0.5** (confirmatória, pré-registrada) | **negativa**: os modelos v0 não generalizam para outros níveis de CPU (GB A3 +2,35 pp contra Age-only, 0/9 blocos) |
+| **E0.6a** (exploratória; reutiliza a E0.5) | estimadores v1 de incerteza com features **relativas**; `reports/E06A_RESULTS.md` |
+| **E0.6b** | **proposta** (`experiments/e06b/PROPOSAL.md`): 120 execuções, ~4,2 h. **Aguarda aprovação.** O smoke dos geradores passou (15/15). |
+| E1–E4 | **matriz v4 proposta** (`reports/E1_E4_PROTOCOL.md`), condicionada à E0.6b. **Não autorizada.** |
 
-`models/freshbind-v0` (E0.4) e `models/freshbind-v0-addendum` (Age-only Ridge e constante, congelados antes da E0.5). Nenhum foi alterado ou reajustado.
+## E0.6a em uma linha por achado
 
-## E0.3 / E0.4 / E0.5
+- **Auditoria.**
+  - O LOGO e o LODO tinham **vazamento de agendamento exógeno** entre dispositivos (o agendamento da E0.5 não depende do dispositivo). Foram preservados, e acrescentei o LOSO e o LODSO, sem vazamento.
+  - Causalidade, regularidade da amostragem e equivalência entre a implementação offline e o dispositivo (≤ 0,20 pp) foram verificadas.
+  - O grid de GB ficou no limite.
+- **Estimação (LOSO).** TE-A, TE-B e GB relativo reduzem o MAE frente ao Age-only em **2,5–3,1 pp em 14/14 grupos**. No esquema mais estrito (LODSO), o **TE-A sem parâmetros empata ou vence o GB**.
+- **A CPU absoluta prejudica sob mudança de nível** (LOLO: 13,6–17,3 pp contra ~9,7 das variantes relativas).
+- **Não há ganho nas rajadas nem no perfil aleatório.** O ganho vem de reconhecer regimes calmos e periódicos, a partir de 5 s.
+- **Utilidade decisional** (simulação offline, 3 nós, 30 s; regret frente ao Oracle):
+  - Last Value: 73,6%;
+  - incerteza TE-B (7 B): 49,9%;
+  - CPU reconstruída: 40,1%;
+  - **CPU reconstruída + incerteza: 31,7%**;
+  - v0: 88,3%.
+- **Custo.**
+  - TE-A/TE-B: 3–102 µs por chamada no Jetson/Pi; atualização do descritor de 56 µs por amostra no Jetson; payload de 7 B.
+  - GB v1: 1,2 ms (Pi) e 3,8 ms (Jetson).
 
-- E0.3/E0.4 (exploratórias, E0.2): o histórico não contribui; o ganho vinha de idade + última CPU.
-- **E0.5** ([resultados](reports/E05_RESULTS.md), [protocolo pré-registrado](experiments/e05/PROTOCOL.md), [dados](data/e05)): 108 execuções físicas, 107 válidas. **Negativa.**
-  - GB A3 − Age-only = **+2,35 pp** (0/9 blocos; Holm p = 0,027); FreshBind-Stat, +2,26 pp. O critério de utilidade **não foi atendido**.
-  - Os modelos com última CPU acertam perto de 50%, o único nível do treino, e superestimam o risco a 20% e 75%, ficando piores que a constante.
-  - O histórico piora sob mudança de distribuição (GB A6 − GB A3 = +0,95 pp).
-  - O Age-only generaliza melhor, mas fica descalibrado nos intervalos longos.
-  - **Não há suporte para alegar aprendizado de dinâmica temporal.**
+## Artefatos congelados (somente leitura)
 
-## E1–E4
+- `models/freshbind-v0`: GB A3, RF A3, GB A6, Stat e referências. Reprovados na E0.5.
+- `models/freshbind-v0-addendum`: Age-only Ridge e constante.
+- **`models/freshbind-v1`**: Age-only v1, TE-A, TE-B (7 B), GB-rel-B (primário), GB-rel-A (secundário) e CPU-GB. Congelados **antes** de qualquer dado da E0.6b; hashes em `MANIFEST.json`.
 
-**Matriz v3** proposta ([protocolo](reports/E1_E4_PROTOCOL.md)):
+## Testbed
 
-- 360 execuções, ~45 h;
-- estratégias RR, LV, EWMA, AoI-Aware e Oracle, com os FreshBind v0 só num bloco secundário pareado;
-- nuvem de 1 núcleo com 80 ms de RTT emulado e custo por tempo esperado;
-- taxas calibradas (85 req/s no centro).
+O testbed implementa os 6 componentes; o runner tem isolamento entre execuções e aleatorização. Itens novos:
 
-**Aguardando aprovação científica. Nada da E1 foi executado.**
+- descritor local no agente (`--local-descriptor`);
+- políticas v1 de custo esperado sob incerteza (`unc_age`, `unc_te_a`, `unc_te_b`, `unc_gb_rel`, `cpu_gb`, `cpu_unc_te_b`);
+- **decisor LLM via Ollama** (`llm`), chamado fora do lock, com tempo de decisão registrado à parte da execução do serviço e fallback declarado.
+
+Smoke do LLM, com decisão a quente:
+
+| Modelo | Onde | Tempo por decisão | Concordância com a política de custo esperado |
+|---|---|---:|---|
+| qwen2.5 1.5B | GPU do LuffyUB | 91 ms | 0/15 |
+| qwen3.6 35B (`think=false`) | GPU do LuffyUB | 253 ms | 10/10 |
+| qwen2.5 1.5B | Jetson | **74,6 s** | — |
+
+O smoke integrado a 10 req/s saturou o decisor de 35B, então a E4-LLM foi fixada em 2 req/s.
 
 ## Pendências do pesquisador
 
-1. Cadastrar uma chave SSH do LuffyUB no GitHub (ou outra autenticação) para publicar os commits.
-2. Apontar o NTP do ROS e do Jetson para o LuffyUB.
-3. Decidir se haverá um FreshBind-ML v1 (treino em E0.2 + E0.5, com features invariantes ao nível), o que exigiria uma nova campanha confirmatória (E0.6).
-4. Aprovar a matriz v3 ou a variante com 2 réplicas. Também é recomendável fazer uma imagem preventiva do SD do ROS.
+1. Revisar `reports/E06A_RESULTS.md` e **aprovar (ou ajustar) a proposta da E0.6b** antes da coleta.
+2. Apontar o NTP do ROS e do Jetson para o LuffyUB. Investigar os desligamentos do ROS (fonte, travamento) e fazer imagem preventiva do SD.
+3. Antes das campanhas: descarregar os modelos do Ollama no LuffyUB.
+4. Depois da E0.6b, aprovar a matriz E1–E4 v4 ou a variante reduzida (~30 h).
 
-Uso de IA registrado em [AI_USAGE](reports/AI_USAGE.md).
+Uso de IA registrado em `reports/AI_USAGE.md`.

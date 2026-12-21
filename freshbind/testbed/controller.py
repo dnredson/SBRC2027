@@ -12,6 +12,7 @@ timestamps, t_complete, the snapshot used for the decision and the effective
 telemetry age at the instant the decision is applied.
 """
 import argparse
+import copy
 import json
 import os
 import socket
@@ -45,6 +46,10 @@ class State(object):
                 return False
             n.seq, n.last_cpu, n.sample_ts, n.recv_ts = msg["seq"], float(msg["cpu"]), float(msg["sample_ts"]), recv_ts
             n.history = (n.history + [n.last_cpu])[-(K_HISTORY + 1):]
+            n.hist8 = (n.hist8 + [n.last_cpu])[-8:]                 # v1 scenario-A features
+            n.hist8_t = (n.hist8_t + [n.sample_ts])[-8:]
+            n.interval = float(msg.get("interval_s") or 0.0) or None
+            n.local = msg.get("local")                               # v1 scenario-B descriptor
             n.ewma = n.last_cpu if n.ewma is None else self.alpha * n.last_cpu + (1 - self.alpha) * n.ewma
             return True
 
@@ -75,13 +80,27 @@ class RequestHandler(socketserver.BaseRequestHandler):
         if req is None:
             return
         st, policy = srv.state, srv.policy
-        with st.lock:
-            t_dec_start = wall()
-            horizon = srv.decision_delay if srv.compensate_delay else 0.0
-            node, detail = policy.select(st.nodes, t_dec_start, horizon=horizon, request=req)
-            snapshot_sample_ts = node.sample_ts
-            node.inflight += 1
-            t_dec_compute = wall()
+        horizon = srv.decision_delay if srv.compensate_delay else 0.0
+        if getattr(policy, "slow", False):
+            # slow deciders (LLM): decide on a consistent snapshot WITHOUT holding the state lock,
+            # so telemetry keeps flowing and other requests are not serialised behind the model.
+            with st.lock:
+                t_dec_start = wall()
+                snap = [copy.copy(n) for n in st.nodes]
+            chosen, detail = policy.select(snap, t_dec_start, horizon=horizon, request=req)
+            with st.lock:
+                node = st.by_name[chosen.name]
+                snapshot_sample_ts = chosen.sample_ts
+                node.inflight += 1
+                t_dec_compute = wall()
+        else:
+            with st.lock:
+                t_dec_start = wall()
+                node, detail = policy.select(st.nodes, t_dec_start, horizon=horizon, request=req)
+                snapshot_sample_ts = node.sample_ts
+                node.inflight += 1
+                t_dec_compute = wall()
+        decider = detail.pop("_decider", None) if isinstance(detail, dict) else None
         if srv.decision_delay > 0:
             time.sleep(srv.decision_delay)
         t_dec_end = wall()
@@ -91,7 +110,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
                    extra_decision_delay_s=srv.decision_delay, delay_compensated=srv.compensate_delay,
                    age_at_decision_start_s=None if snapshot_sample_ts is None else t_dec_start - snapshot_sample_ts,
                    age_at_application_s=None if snapshot_sample_ts is None else t_dec_end - snapshot_sample_ts,
-                   snapshot=detail)
+                   snapshot=detail, decider=decider)
         try:
             rec["t_dispatch"] = wall()
             wan = st.wan_rtt_s.get(node.name, 0.0)
@@ -139,6 +158,12 @@ def main():
                         help="evaluate telemetry age at the expected application instant")
     parser.add_argument("--ewma-alpha", type=float, default=0.3)
     parser.add_argument("--model-dir", default="models/freshbind-v0")
+    parser.add_argument("--v1-dir", default="models/freshbind-v1")
+    parser.add_argument("--llm-url", default=None)
+    parser.add_argument("--llm-model", default=None)
+    parser.add_argument("--llm-timeout", type=float, default=None)
+    parser.add_argument("--llm-info", choices=("uncertainty", "last"), default=None)
+    parser.add_argument("--llm-fallback", default=None)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--task-timeout", type=float, default=300.0)
     parser.add_argument("--duration", type=float, default=0.0)
@@ -147,7 +172,10 @@ def main():
         nodes = json.load(f)
     os.makedirs(args.outdir, exist_ok=True)
     state = State(nodes, args.ewma_alpha)
-    policy = POLICIES[args.policy](seed=args.seed, risk_lambda=args.risk_lambda, model_dir=args.model_dir,
+    extra = dict(v1_dir=args.v1_dir, llm_url=args.llm_url, llm_model=args.llm_model, llm_timeout=args.llm_timeout,
+                 llm_info=args.llm_info, llm_fallback=args.llm_fallback)
+    extra = {k: v for k, v in extra.items() if v is not None}
+    policy = POLICIES[args.policy](seed=args.seed, risk_lambda=args.risk_lambda, model_dir=args.model_dir, **extra,
                                    inflight_weight=args.inflight_weight)
     tlog = JsonlLog(os.path.join(args.outdir, "telemetry.jsonl"))
     stop = threading.Event()

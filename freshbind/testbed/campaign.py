@@ -212,7 +212,10 @@ def execute(run, inv, run_dir, dry=False):
                                 "--risk-lambda", run.get("risk_lambda", 1.0),
                                 "--inflight-weight", run.get("inflight_weight", run.get("inflight_pp", 0.0)),
                                 "--seed", exo, "--duration", total]
-                 + (["--compensate-delay"] if run.get("compensate_delay") else []), None, None))
+                 + (["--compensate-delay"] if run.get("compensate_delay") else [])
+                 + sum((["--" + k.replace("_", "-"), run[k]] for k in ("llm_url", "llm_model", "llm_info",
+                                                                       "llm_timeout", "llm_fallback") if k in run), []),
+                 None, None))
     for i, n in enumerate(inv["nodes"]):
         plan.append(("worker-" + n["name"], node_cmd(n, inv, "worker.py", ["--node", n["name"], "--port", n["port"],
                                                                          "--tag", run["run_id"],
@@ -226,7 +229,8 @@ def execute(run, inv, run_dir, dry=False):
             "--phase", (i + 0.5) / len(inv["nodes"]), "--loss", run.get("loss", 0.0),
             "--extra-delay-ms", float(run.get("extra_delay_ms", 0.0)) + float(n.get("telemetry_delay_ms", 0.0)),
             "--seed", exo,
-            "--duration", total - 10], total), n, None))
+            "--duration", total - 10] + (["--local-descriptor"] if run.get("local_descriptor") else []),
+            total), n, None))
         if run.get("intensity", 0) > 0:
             plan.append(("loadgen-" + n["name"], node_cmd(n, inv, "loadgen.py", [
                 "--profile", run["profile"], "--intensity", run["intensity"], "--seed", exo * 100 + i,

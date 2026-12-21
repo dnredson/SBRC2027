@@ -1,0 +1,23 @@
+{
+ "ros": [
+  "ros-regime_switch-45-a18-301-60s",
+  "ros-triangle-45-a18-301-60s",
+  "ros-level_shift-45-a18-301-60s",
+  "ros-ar1-45-a18-301-60s",
+  "ros-burst_train-45-a18-301-60s"
+ ],
+ "jetson": [
+  "jetson-level_shift-45-a18-301-60s",
+  "jetson-burst_train-45-a18-301-60s",
+  "jetson-regime_switch-45-a18-301-60s",
+  "jetson-ar1-45-a18-301-60s",
+  "jetson-triangle-45-a18-301-60s"
+ ],
+ "luffyub": [
+  "luffyub-burst_train-45-a18-301-60s",
+  "luffyub-triangle-45-a18-301-60s",
+  "luffyub-level_shift-45-a18-301-60s",
+  "luffyub-regime_switch-45-a18-301-60s",
+  "luffyub-ar1-45-a18-301-60s"
+ ]
+}

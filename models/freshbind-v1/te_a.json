@@ -1,0 +1,1 @@
+{"format": "freshbind-te-a", "version": 1, "k_messages": 8, "scale": "lin", "rule": "D_A(1 msg) * min(age/T, 1); beyond one interval: D_A * min(sqrt(age/T), 2)", "fallback": "age_only.json"}

@@ -1,5 +1,67 @@
 # FreshBind — protocolo E1–E4
 
+Artigo: *Uncertainty-Aware Service Binding in the IoT Computing Continuum*. FreshBind é o identificador interno.
+
+## Revisão v4 (21/12/2026, após a E0.6a): proposta, condicionada à E0.6b
+
+Status: **proposta**. Nada da E1–E4 foi executado, e a v4 **depende do resultado da E0.6b** (`experiments/e06b/PROPOSAL.md`). Matrizes: `configs/testbed/matrix.E{1P,1,2,3,4}.v4.draft.json`; as v1–v3 ficam como histórico.
+
+### O que muda em relação à v3
+
+1. **Estratégias.** O foco passa à utilidade da incerteza para o binding. Entram as políticas v1 já integradas e testadas no testbed (`freshbind/testbed/policies.py`):
+   - `unc_te_a`: incerteza pelas mensagens, sem payload;
+   - `unc_te_b`: incerteza pelo descritor local de 7 bytes;
+   - `cpu_gb`: reconstrução de estado;
+   - `cpu_unc_te_b`: reconstrução de estado com incerteza, a melhor na simulação exploratória;
+   - `unc_age`: incerteza só pela idade, substituindo o `aoi_aware`.
+
+   Todas minimizam o **tempo esperado de conclusão** E[c(U)], com U ~ Laplace(centro, r̂). O GB A3 v0 fica como **controle negativo pareado** (falhou na E0.5 e piorou as decisões na simulação).
+2. **Descritor local** (`local_descriptor: true`): o agente transmite D(τ) em 60/120 s e estatísticas de 60 s. São 185–211 B em JSON no testbed; a forma compacta da curva TE-B tem 7 B.
+3. **E4 com decisor LLM real** (`freshbind/testbed/llm_decider.py`, Ollama). O custo de decisão é registrado à parte da execução do serviço: tempo de parede, inferência pura (`prompt_eval + eval`) e fila. Smoke de 21/12, com 15 decisões a quente por modelo:
+
+   | Decisor | Onde | Decisão a quente (p50) | Válidas | Igual a `cpu_unc_te_b` |
+   |---|---|---:|---:|---:|
+   | qwen2.5 1.5B | GPU do LuffyUB | 91 ms | 15/15 | 0/15 |
+   | qwen3.6 35B (`think=false`) | GPU do LuffyUB | 253 ms | 10/10 | 10/10 |
+   | qwen2.5 1.5B | CPU do Jetson (5 W) | **74,6 s** (frio > 120 s) | 14/15 | 1/15 |
+
+   Um decisor LLM no nó Fog é inviável para intervalos ≤ 30 s. Fica como dado para a discussão, não como braço experimental.
+   - O modelo de raciocínio exige `think=false`. Sem isso, devolveu resposta vazia em 11/11 chamadas (registro preservado).
+   - No smoke integrado, a 10 req/s, **o decisor de 35B saturou** (~4 decisões/s; fila de até 28 s; 56% de fallbacks por timeout). A E4-LLM fica fixada em **2 req/s**, abaixo da vazão do decisor, com um bloco de referência pareado na mesma taxa.
+   - O fator `llm_info` (somente último valor × estimativas de incerteza e de estado) mede se a informação de incerteza melhora a decisão do LLM.
+4. **E2/E3** usam o subconjunto {LV, `unc_te_b`, `cpu_gb`, `cpu_unc_te_b`, Oracle}.
+
+### Matriz v4
+
+| Experimento | Desenho | Execuções | Tempo |
+|---|---|---:|---:|
+| E1-P piloto | 8 estratégias × {5, 30 s}, 1 réplica, só operacional | 16 | 2 h |
+| **E1** | {RR, LV, `unc_age`, `unc_te_a`, `unc_te_b`, `cpu_gb`, `cpu_unc_te_b`, Oracle} × {1, 5, 15, 30 s} × {periódico, rajadas, aleatório} × 3 réplicas | 288 | |
+| E1 controle v0 | GB A3 v0 × {5, 30 s} × 3 perfis × 2 réplicas, pareado | 12 | 37,5 h |
+| E2 | 5 estratégias × {I 20%, I 75%, demanda média, demanda alta} × 3 | 60 | 7,5 h |
+| E3 | 5 estratégias × {perda 10%, 30%; atraso 50, 200 ms} × 2 | 40 | 5 h |
+| E4 | atraso emulado: {LV, `unc_te_b`, `cpu_unc_te_b`} × {0,1; 1; 5; 15 s} × compensação × 3; LLM: 2 modelos × `llm_info` × 3 a 2 req/s; referência {LV, `cpu_unc_te_b`} × 3 | 90 | 11,2 h |
+| **Total** | | **490** | **~61 h** |
+
+**Variante reduzida (~30 h).** E1 com {LV, `unc_te_b`, `cpu_gb`, `cpu_unc_te_b`, Oracle} × 4 × 3 × 2 réplicas (120 execuções) e E4 só com LLM e referência (18 execuções).
+
+### Hipóteses da E1 (se a E0.6b aprovar P1)
+
+- **H1.** `unc_te_b` reduz o p95 do tempo de resposta frente ao LV nos intervalos ≥ 5 s.
+- **H2.** `cpu_unc_te_b` reduz o p95 frente ao `cpu_gb`, ou seja, a incerteza agrega valor além da reconstrução de estado.
+- **H3.** `unc_te_b` a 15 s é não inferior ao LV a 5 s (margem de 5%), com 1/3 do orçamento de monitoramento.
+
+Holm sobre {H1, H2, H3}. A análise segue a seção 5 (blocos pareados com os mesmos traços exógenos e bootstrap sobre blocos).
+
+### Pré-condições pendentes
+
+1. **Relógios:** offsets atuais de −1,9 ms (ROS) e −2,1 ms (Jetson) frente ao LuffyUB, dentro do limite de descarte de 5 ms mas acima da meta de 1 ms. É preciso apontar o NTP dos nós para o LuffyUB (sudo, a cargo do pesquisador).
+2. **ROS:** desligamentos abruptos recorrentes (boots de 11, 14 e 20/12), com recuperação ext4 limpa. Verificar a alimentação e manter o ROS sob observação durante as campanhas.
+3. **E0.6b aprovada e executada**, com as regras de decisão aplicadas.
+4. Aprovação científica desta matriz, ou da variante reduzida.
+
+---
+
 ## Revisão v3 (07/12/2026, após a calibração física e a E0.5): matriz proposta para aprovação
 
 Status: **proposta**. Nenhuma execução da E1–E4 foi iniciada. Matrizes: `configs/testbed/matrix.E{1P,1,2,3,4}.v3.draft.json`. As v1/v2 ficam preservadas como histórico.

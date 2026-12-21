@@ -1,0 +1,52 @@
+{
+ "sampling": {
+  "e02:ros": {
+   "traces": 20,
+   "intervals": 47980,
+   "dev_gt_10pct": 0,
+   "dev_gt_50pct": 0,
+   "max_dt": 0.2555137170020316,
+   "mean_dt": 0.2500000029588372,
+   "p99_dt": 0.2535082343599788,
+   "share_dev_gt_10pct": 0.0
+  },
+  "e05:jetson": {
+   "traces": 35,
+   "intervals": 41965,
+   "dev_gt_10pct": 0,
+   "dev_gt_50pct": 0,
+   "max_dt": 0.25792099999999607,
+   "mean_dt": 0.24999994745621354,
+   "p99_dt": 0.2524180399999969,
+   "share_dev_gt_10pct": 0.0
+  },
+  "e05:luffyub": {
+   "traces": 36,
+   "intervals": 43164,
+   "dev_gt_10pct": 2,
+   "dev_gt_50pct": 2,
+   "max_dt": 0.3919970000000035,
+   "mean_dt": 0.249999898735057,
+   "p99_dt": 0.2523650799999976,
+   "share_dev_gt_10pct": 4.633490872022982e-05
+  },
+  "e05:ros": {
+   "traces": 36,
+   "intervals": 43164,
+   "dev_gt_10pct": 0,
+   "dev_gt_50pct": 0,
+   "max_dt": 0.2558999999999969,
+   "mean_dt": 0.24999980796497084,
+   "p99_dt": 0.2539820000000077,
+   "share_dev_gt_10pct": 0.0
+  }
+ },
+ "dtracker_vs_offline": {
+  "observations": 5772,
+  "D_abs_diff_max_pp": 0.19678704986147455,
+  "D_abs_diff_p99_pp": 0.13427929521647267,
+  "D_abs_diff_mean_pp": 0.012393724231861306,
+  "predicted_risk_abs_diff_max_pp": 0.1739363427761016,
+  "predicted_risk_abs_diff_p99_pp": 0.10170641912220638
+ }
+}

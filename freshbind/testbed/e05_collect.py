@@ -52,10 +52,19 @@ def main():
     p.add_argument("--seconds", type=int, default=300)
     p.add_argument("--warmup", type=int, default=60)
     p.add_argument("--cpus", default="", help="core subset (default: all in affinity)")
+    p.add_argument("--generator", choices=("e05", "e06b"), default="e05",
+                   help="e05: E0.5 schedules (default, unchanged); e06b: E0.6b proposal schedules")
+    p.add_argument("--amp", type=float, default=0.0, help="e06b: amplitude in pp")
+    p.add_argument("--device", default="", help="e06b: device label (schedules differ per device)")
     a = p.parse_args()
     cores = parse_cpus(a.cpus) or sorted(os.sched_getaffinity(0))
-    sched = schedule(a.profile, a.mean, a.seed, a.seconds)
-    meta = dict(kind="e05-trace", profile=a.profile, mean=a.mean, seed=a.seed, seconds=a.seconds, warmup=a.warmup,
+    if a.generator == "e06b":
+        from freshbind.testbed.e06b_profiles import schedule as schedule_e06b
+        sched = schedule_e06b(a.profile, a.mean, a.amp, a.seed, a.device, a.seconds)
+    else:
+        sched = schedule(a.profile, a.mean, a.seed, a.seconds)
+    meta = dict(kind="%s-trace" % a.generator, generator=a.generator, amp_pp=a.amp, device=a.device,
+                profile=a.profile, mean=a.mean, seed=a.seed, seconds=a.seconds, warmup=a.warmup,
                 cores=cores, host=platform.node(), platform=platform.platform(), python=platform.python_version(),
                 sample_period_s=0.25, schedule_sha256=hashlib.sha256(json.dumps(sched).encode()).hexdigest(),
                 schedule_mean=sum(sched) / len(sched), throttled_initial=read_throttled(),
