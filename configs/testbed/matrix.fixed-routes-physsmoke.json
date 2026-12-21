@@ -1,0 +1,92 @@
+{
+ "name": "fixed-routes-smoke-physical",
+ "status": "physical smoke (own seed 83191, short runs); not data",
+ "explicit_order": [
+  [
+   "S83191",
+   "fixed_cloud"
+  ],
+  [
+   "S83191",
+   "last_value_v2"
+  ],
+  [
+   "S83191",
+   "fixed_pi"
+  ],
+  [
+   "S83191",
+   "fixed_jetson"
+  ]
+ ],
+ "arms": {
+  "last_value_v2": {
+   "policy": "last_value_v2"
+  },
+  "fixed_pi": {
+   "policy": "fixed",
+   "fixed_node": "mist-ros"
+  },
+  "fixed_jetson": {
+   "policy": "fixed",
+   "fixed_node": "fog-jetson"
+  },
+  "fixed_cloud": {
+   "policy": "fixed",
+   "fixed_node": "cloud-luffyub"
+  }
+ },
+ "fixed": {
+  "warmup_s": 20,
+  "duration_s": 60,
+  "cooldown_s": 5,
+  "rate": 1.0,
+  "arrivals": "periodic",
+  "demand": "low",
+  "deadlines": "configs/testbed/deadlines.e1.json",
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "local_descriptor": false,
+  "interval_s": 30,
+  "refresh": "none",
+  "probe_delay_ms": 0,
+  "load_generator": "e06b",
+  "align_start_s": 60,
+  "e06b_load": {
+   "mist-ros": [
+    "regime_switch",
+    65,
+    18
+   ],
+   "fog-jetson": [
+    "regime_switch",
+    45,
+    18
+   ],
+   "cloud-luffyub": [
+    "triangle",
+    30,
+    8
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "name": "S83191",
+   "fixed": {
+    "exo_seed": 83191
+   },
+   "factors": {
+    "arm": [
+     "last_value_v2",
+     "fixed_pi",
+     "fixed_jetson",
+     "fixed_cloud"
+    ]
+   }
+  }
+ ]
+}

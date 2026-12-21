@@ -124,3 +124,9 @@ O regret registrado mede a distância a um **modelo**, c(u) = 1/(1 − u). A dec
    - com o braço de telemetria periódica do mesmo orçamento de bytes como controle (LV com T igual ao custo do P4-reúsa);
    - com mais de uma semente de carga.
 5. **Reúso de decisões do LLM** (`reports/LLM_DECISION_REUSE_PROPOSAL.md`): continua como proposta. A mesma dependência vale para ela, porque o erro de reúso medido em modo sombra só tem sentido com um custo real ou validado.
+
+## Errata (22/12/2026, após a auditoria pareada da Aira; detalhes em `reports/SERVICE_CALIBRATION_REVIEW.md`)
+
+1. **Reprodutibilidade das rotas.** A frase "os braços d0 e d20 de um mesmo T tomaram exatamente o mesmo conjunto de destinos" está **errada**. Ela vale para `none` e para P4-reúsa em T30. Por ID de requisição, os destinos diferem em `age` (15 em T30, 7 em T5), P4-descarta (1 e 27) e P4-reúsa em T5 (15). As proporções iguais de destinos não implicam rotas idênticas. O pareamento registrado (mesma carga e mesmo calendário P4) não muda.
+2. **"Execução pelo modelo c(u)" na tabela do achado principal.** Os valores de 48,0 e 111,0 ms aplicam só a razão c(u)/c(u₀) à mediana observada em carga baixa, o que mede a inclinação da curva. A fórmula operacional absoluta, que é a que a política usa, dá 29,6 ms (Pi a 45%), 84,7 ms (Pi a 81%) e 129,0 ms (Jetson a 61%), contra 19,7, 21,6 e 72,4 ms observados. O modelo superestima o serviço já em carga moderada.
+3. **"O Pi teria respondido em cerca de 32 ms".** Essa conta usa as requisições que a política mandou ao Pi, que foram selecionadas: em CPU alta, a política só escolheu o Pi quando via leituras antigas e baixas. A observação de execução de cerca de 22 ms sob CPU de referência de cerca de 81% é direta, mas não foi aleatorizada. O contrafactual fica pendente até o diagnóstico de rotas fixas (`experiments/fixed_routes/PROTOCOL.md`).
