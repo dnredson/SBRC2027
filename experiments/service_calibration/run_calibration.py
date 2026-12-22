@@ -279,7 +279,11 @@ def run_unit(matrix, inv, session, device, unit_dir, monitor, state):
             "--node", n["name"], "--controller", "%s:%d" % (ctl, tport), "--interval", matrix["interval_s"],
             "--phase", (i + 0.5) / len(inv["nodes"]), "--loss", 0.0,
             "--extra-delay-ms", float(n.get("telemetry_delay_ms", 0.0)), "--seed", session["seed"],
-            "--duration", span - 10], span), n))
+            "--duration", span - 10]
+            # probe endpoint only so that clock_monitor.py can measure node-controller offsets (D4); the
+            # controller never probes in this campaign (no --refresh)
+            + (["--probe-port", n["probe_port"], "--probe-delay-ms", 0.0] if n.get("probe") and n.get("probe_port") else []),
+            span), n))
     with open(os.path.join(unit_dir, "plan.json"), "w") as f:
         json.dump(dict(session=session, device=device, steps=steps,
                        plan=[(name, [str(c) for c in cmd]) for name, cmd, _ in plan]), f, indent=1)
@@ -306,7 +310,9 @@ def run_unit(matrix, inv, session, device, unit_dir, monitor, state):
             settle, measure, gap = step_timing(matrix, level)
             want = None if mech == "M1" else [matrix["m2_core"][device]]
             aff = set_affinity(target, want)
-            expect = base if want is None else set(want)
+            # M1 restores the worker's own start-up affinity (os.sched_getaffinity, i.e. the ONLINE cpus it may use;
+            # /proc lists offline cpus too, e.g. Jetson 5 W mode with 2 of 4 cores online), M2 pins to one core.
+            expect = set(aff["requested"]) if want is None else set(want)
             slots = target.get("slots", 0) or target.get("ncpu", 1)
             aff_ok = (all(parse_list(v) == expect for v in aff["pids"].values()) and aff["n_children"] == slots)
             if not aff_ok:
@@ -328,7 +334,7 @@ def run_unit(matrix, inv, session, device, unit_dir, monitor, state):
                       "--start-at", "%.3f" % (t_s + settle)]
             rec = dict(step=k, level=level, mechanism=mech, t_s=t_s, settle_s=settle, measure_s=measure,
                        measure_start=t_s + settle, measure_end=t_s + settle + measure, load_seed=lg_seed,
-                       affinity=aff, affinity_ok=aff_ok, loadgen_cmd=[str(c) for c in lg],
+                       affinity=aff, affinity_ok=aff_ok, affinity_at_unit_start=sorted(base) if base else None, loadgen_cmd=[str(c) for c in lg],
                        reqgen_cmd=[str(c) for c in rq_cmd], t_announce=time.time())
             rq = C.Proc([str(c) for c in rq_cmd], os.path.join(unit_dir, "logs", "reqgen-step%02d.log" % k))
             state["reqgen"] = rq

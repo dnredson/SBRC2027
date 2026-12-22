@@ -1,3 +1,5 @@
+> **Substituído em 22/12/2026** pelo protocolo definitivo `experiments/service_calibration/PROTOCOL.md`, registrado antes da coleta. Este rascunho fica preservado como histórico.
+
 # Protocolo proposto: calibração física dos modelos de serviço (rascunho para discussão, 22/12/2026)
 
 **Situação:** proposta. **Não autorizada e não executada.** Parte da seção "Calibração" de `SERVICE_CALIBRATION_PROPOSAL.md` (Aira) e da revisão em `SERVICE_CALIBRATION_REVIEW.md`. Os números finais de sessões e níveis dependem do resultado do diagnóstico de rotas fixas.

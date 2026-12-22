@@ -121,11 +121,14 @@ class Analysis(unittest.TestCase):
     def test_pwl_recovers_knee(self):
         m = A.fit_pwl_fixed([(u, 20 + 0.5 * max(0, u - 50)) for u in (0, 25, 50, 75, 90, 100)], 50)
         self.assertAlmostEqual(m["a"], 20, places=6)
-        self.assertAlmostEqual(m["b"], 0.5, places=6)
+        self.assertAlmostEqual(m["b1"], 0.0, places=6)
+        self.assertAlmostEqual(m["b2"], 0.5, places=6)
 
-    def test_negative_slope_clamped(self):
-        m = A.fit_pwl_fixed([(0, 30), (50, 20), (100, 10)], 0)
-        self.assertEqual(m["b"], 0.0)
+    def test_pwl_represents_dvfs_decrease(self):
+        f = lambda u: 38 - 0.4 * min(u, 50) + 0.1 * max(0, u - 50)   # slow when idle (low clock), rising later
+        m = A.fit_pwl_fixed([(u, f(u)) for u in (0, 25, 50, 75, 90, 100)], 50)
+        for u in (0, 30, 50, 80, 100):
+            self.assertAlmostEqual(A.pwl_eval(m, u), f(u), places=6)
 
     def test_eligible_when_cpu_informative(self):
         st, rq = synthetic(0.5, (0.0, 0.3, -0.3))

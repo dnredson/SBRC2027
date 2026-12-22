@@ -14,8 +14,9 @@ start, compared IN THE NODE'S OWN CLOCK DOMAIN (truth `mono` vs child_mono_start
 Models, per (device, mechanism):
   const  s = median of training step medians;
   v2     s = points * us_per_point * c_v2(u) / 1000 (historical coefficients, nothing fitted);
-  pwl    s = a + b * max(0, u - u0), b >= 0, least squares on training step medians (u = step median signal);
-         u0 in {0, 10, ..., 90} chosen by inner leave-one-session-out inside the training sessions.
+  pwl    s = a + b1*min(u, u0) + b2*max(0, u - u0) (hinge, both slopes free: decision D-S1), least squares on
+         training step medians (u = step median signal); u0 in {10, 20, ..., 90} chosen by inner
+         leave-one-session-out inside the training sessions.
 Error: per step, median over requests of |s - s_hat(u_request)|; a fold's error = mean over its steps.
 Validation: leave-one-session-out (LOSO, 3 folds) and leave-one-level-out (LOLO, 6 folds, all sessions).
 Eligibility (registered): pwl (or v2) is eligible over const for (device, mechanism) iff its LOSO error is lower
@@ -54,7 +55,7 @@ sys.path.insert(0, ROOT)
 from freshbind.decision_rule import cost as c_v2  # noqa: E402
 from freshbind.testbed import campaign as C  # noqa: E402
 
-U0_GRID = list(range(0, 100, 10))
+U0_GRID = list(range(10, 100, 10))
 MODELS = ("const", "v2", "pwl")
 
 
@@ -171,17 +172,26 @@ def summarise_steps(steps, reqs, matrix):
 
 # ------------------------------------------------------------------ models
 def fit_pwl_fixed(points, u0):
-    """Least squares s = a + b*max(0, u-u0), b >= 0, on (u, s) step medians."""
-    xs = [max(0.0, u - u0) for u, _ in points]
-    ys = [s for _, s in points]
-    n = len(xs)
-    mx, my = sum(xs) / n, sum(ys) / n
-    sxx = sum((x - mx) ** 2 for x in xs)
-    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx > 0 else 0.0
-    if b < 0:
-        b = 0.0
-    a = my - b * mx
-    return dict(a=a, b=b, u0=u0)
+    """Least squares hinge s = a + b1*min(u, u0) + b2*max(0, u - u0) on (u, s) step medians, both slopes free
+    (decision D-S1, taken after the physical smoke and before any calibration data: DVFS can make service time
+    DEcrease with load, so the monotone b >= 0 form registered in the draft cannot represent the bench).
+    Degenerate designs fall back to fewer parameters (b2 only, then constant)."""
+    import numpy as np
+    us = np.array([u for u, _ in points], float)
+    ys = np.array([y for _, y in points], float)
+    x1, x2 = np.minimum(us, u0), np.maximum(0.0, us - u0)
+    for cols in ((x1, x2), (x2,), ()):
+        X = np.column_stack([np.ones_like(us)] + list(cols))
+        if np.linalg.matrix_rank(X) == X.shape[1] and len(us) > X.shape[1]:
+            beta = np.linalg.lstsq(X, ys, rcond=None)[0]
+            b1 = float(beta[1]) if len(cols) == 2 else 0.0
+            b2 = float(beta[-1]) if cols else 0.0
+            return dict(a=float(beta[0]), b1=b1, b2=b2, u0=u0)
+    return dict(a=float(ys.mean()) if len(ys) else None, b1=0.0, b2=0.0, u0=u0)
+
+
+def pwl_eval(m, u):
+    return m["a"] + m["b1"] * min(u, m["u0"]) + m["b2"] * max(0.0, u - m["u0"])
 
 
 def pts(stepsum, sessions, levels=None):
@@ -204,12 +214,12 @@ def fit(stepsum, device, mech, sessions, levels=None):
                 if len(tr) < 2 or not te:
                     continue
                 m = fit_pwl_fixed(tr, u0)
-                errs.append(statistics.mean(abs(s - (m["a"] + m["b"] * max(0.0, u - u0))) for u, s in te))
+                errs.append(statistics.mean(abs(s - pwl_eval(m, u)) for u, s in te))
             if errs and (best_err is None or statistics.mean(errs) < best_err - 1e-12):
                 best, best_err = u0, statistics.mean(errs)
     if best is None:
         best = 0
-    pwl = fit_pwl_fixed(p, best) if len(p) >= 2 else dict(a=const["c"], b=0.0, u0=0)
+    pwl = fit_pwl_fixed(p, best) if len(p) >= 2 else dict(a=const["c"], b1=0.0, b2=0.0, u0=0)
     us = [u for u, _ in p]
     return dict(const=const, pwl=pwl, domain_u=[min(us), max(us)] if us else None, n_steps=len(p))
 
@@ -222,10 +232,9 @@ def predict(model, name, row):
         if u is None or row.get("us_per_point") is None:
             return None
         return row["points"] * row["us_per_point"] / 1000.0 * c_v2(u)
-    m = model["pwl"]
     if u is None:
         return None
-    return m["a"] + m["b"] * max(0.0, u - m["u0"])
+    return pwl_eval(model["pwl"], u)
 
 
 def step_errors(model, rows_by_step, steps_sel):
