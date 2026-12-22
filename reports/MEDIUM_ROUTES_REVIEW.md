@@ -87,3 +87,28 @@ A integração foi feita por fast-forward em `freshbind/e04-e1` (a5736f4 → e25
 - `experiments/medium_routes/test_criterion.py`: 7 testes sintéticos, todos ok junto com os 8 de `test_screen`.
 
 `screen.py`, as matrizes, `expected.json`, o protocolo e o código do testbed **não foram alterados**.
+
+## 6. Preflight físico e smoke (22/12/2026, 07:59–08:06), antes da coleta principal
+
+- **Preflight:**
+  - **ROS:** 40,4 °C, `throttled=0x0`, 0 erros ext4, de I/O e de subtensão, SD em rw.
+  - **Jetson:** modo 5 W (pmode 0001), CPUs 0–1, 0 erros de I/O.
+  - **LuffyUB:** chrony sincronizado, sem processos FreshBind. O Chrome do usuário está aberto com carga leve (~15% de um núcleo somados). Não foi tocado, e fica registrado como condição da bancada.
+- **Versões:**
+  - os arquivos do testbed implantados no ROS e no Jetson são idênticos aos locais (worker `e424abcb`, truth `c2cdf9fd`, loadgen `7300c167`, agent `6c398fc4`, common, e06b_profiles e apps);
+  - `DEPLOYED_COMMIT` = `2e6e99c`, e `freshbind/` não mudou desde esse commit;
+  - Python 3.13.5 (ROS), 3.6.9 (Jetson) e 3.14.4 (controlador).
+  - **Diferença em relação ao diagnóstico de 21/12:** o worker agora tem a instrumentação da calibração (CPU de processo, tempos monotônicos e aquecimento de 4 × slots). O comportamento de serviço não muda.
+- **Inventário:** `inventory.refresh-pilot.json` (local e ignorado pelo git), na ordem mist-ros, fog-jetson, cloud-luffyub. Nuvem no núcleo 7, com RTT emulado de 80 ms.
+- **Smoke S85190:** 3/3 execuções completas, e o `screen.py --smoke` aceitou tudo:
+  - manifestos, ordem, plano, parâmetros completos de cada tarefa (incluindo `params.seed`), destino e identidade de resposta;
+  - 0 falhas, 0 sobreposições no cliente e 0 violações de prazo;
+  - `inflight_at_arrival` = 1 em 177/177 (só o próprio pedido), ou seja, sem fila no worker;
+  - workers verificados por tag de execução (`verify_workers`) antes dos pedidos;
+  - carga aplicada conforme o plano: a CPU verdadeira do Pi ficou a ±0,1 pp do traço nos dois regimes (48/84%). No Jetson ficou +2,5 a +6 pp, pela atividade de fundo, como na calibração;
+  - Pi com no máximo 52,1 °C;
+  - os tracebacks nos logs são só `KeyboardInterrupt` do encerramento normal.
+  - Os números do smoke ficam fora do diagnóstico, e não houve nenhuma mudança de desenho a partir deles.
+- **Teste do caminho de parada do supervisor (loopback, sem carga remota):**
+  - com burners ativos nos núcleos 0, 1 e 7, um erro injetado em `failures.jsonl` parou a campanha, todos os loadgens e componentes, sem processos remanescentes, e gravou `SAFETY_STOP.json` com `cleanup=done`;
+  - o primeiro teste revelou uma corrida: o processo principal saía antes do fim da limpeza, executada em thread. Corrigi antes da coleta.

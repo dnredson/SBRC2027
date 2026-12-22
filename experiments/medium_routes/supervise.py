@@ -77,9 +77,15 @@ def main():
     nodes = {n["name"]: n for n in inv["nodes"]}
 
     state = dict(proc=None, tripped=None)
+    handled = threading.Event()
+
+    def write_stop(reason, **extra):
+        with open(os.path.join(a.out, "SAFETY_STOP.json"), "w") as f:
+            json.dump(dict(t=state["t_trip"], reason=reason, window=current_window(a.out), **extra), f, indent=1)
 
     def on_trip(reason):
-        state["tripped"] = reason
+        state["tripped"], state["t_trip"] = reason, time.time()
+        write_stop(reason, cleanup="in progress")       # recorded first, before any cleanup
         p = state["proc"]
         if p and p.poll() is None:
             try:
@@ -93,8 +99,8 @@ def main():
             except subprocess.TimeoutExpired:
                 os.killpg(p.pid, signal.SIGKILL)
         stop_testbed(inv)
-        with open(os.path.join(a.out, "SAFETY_STOP.json"), "w") as f:
-            json.dump(dict(t=time.time(), reason=reason, window=current_window(a.out)), f, indent=1)
+        write_stop(reason, cleanup="done", t_cleanup_done=time.time())
+        handled.set()
 
     mon = RC.Monitor(inv, dict(safety=safety), a.out, on_trip)
     mon.start()
@@ -138,6 +144,9 @@ def main():
     mon.write("campaign exit %s" % rc)
     if not state["tripped"] and os.path.exists(os.path.join(a.out, "failures.jsonl")):
         mon.trip("runner exception recorded at exit")
+    if state["tripped"]:
+        # the stop path runs in a monitor thread: wait for its cleanup before exiting (daemon threads die with us)
+        mon.write("waiting for trip cleanup: %s" % handled.wait(180))
     mon.stop()
     sys.exit(3 if state["tripped"] else rc)
 
