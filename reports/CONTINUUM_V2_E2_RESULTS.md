@@ -202,3 +202,23 @@ futuras. Esse caso não entra na contagem de violações, que considera só as r
   Mesmo assim, nenhuma venceu BEST com ℓ ≥ 0,25.
 - Os resumos por execução guardam médias e somas por blocos de 30 s, não registros por pedido. O desenho é reproduzível
   pelas sementes.
+
+---
+
+## Errata (quarta etapa, 22/12/2026)
+
+Detalhes em `CONTINUUM_V2_PCQS_CROSSAUDIT.md`.
+
+1. **Peso da penalidade.** O protocolo diz "J = e2e + 3·max(0, e2e − D)", mas o código usa `snapshot.PENALTY_W` = **1**.
+   Todos os números deste relatório estão corretos para w = 1. O protocolo congelado não foi editado.
+2. **ICs agregados.** As células de RTT de um perfil compartilham sementes, e o bootstrap estratificado por célula
+   ignorava essa correlação. Com bootstrap por agrupamento de sementes, os ICs agregados ficam **10–38% mais largos**.
+   Por exemplo, BAYES@0,25 − BEST: [−2,13; −1,48] em vez de [−2,10; −1,51]; R: [22,10; 22,88]. **Nenhuma conclusão e
+   nenhum critério muda.** Os ICs por célula não são afetados.
+3. **Interpretação de §7.3** ("informar o trabalho remanescente"). A revisão da Aira e a auditoria mostram que o ganho
+   do trabalho exato **reportado periodicamente** sobre a contagem é bem menor que M:
+   - ≈ 1,8–2,0 ms com a composição corrigida;
+   - até 5 ms com a idade corrigida.
+   O ganho de ~22 ms exige o estado **no instante** da decisão. A frase "o maior ganho potencial está em informar o
+   trabalho remanescente" deve ser lida como um limite com informação privilegiada, não como o ganho de um campo
+   periódico.

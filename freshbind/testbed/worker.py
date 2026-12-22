@@ -8,6 +8,12 @@ request: received, execution start, execution end, reply sent.
 Control tasks (not queued): `echo` (RTT), `clock` (NTP-style offset probe), `queue` (queue telemetry:
 requests in the worker -- admitted, not yet replied -- with arrival/completion counters, the time integral
 of that count and its peak since the previous `queue` read; read by the local agent, not by the controller).
+
+--queue-detail (optional, continuum-v2): an explicit FIFO admission gate in the worker (a request enters the pool
+only when a slot is free, in arrival order), so WAITING and RUNNING are observed, not inferred from min(n, slots);
+the `queue` reply then also carries `detail` = class counts, running elapsed times and the causal remaining-work
+estimates of freshbind.continuum.workest (model updated only at completions).  Without the flag the worker
+behaves exactly as before.  Request class = req["klass"] if given, else "<task>:<points>".
 """
 import argparse
 import os
@@ -21,6 +27,10 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.common import encode, read_request, wall, mono, host_info  # noqa: E402
 from freshbind.testbed.apps import run_task  # noqa: E402
+try:  # continuum-v2 queue detail (remaining-work telemetry); absent in older deployments
+    from freshbind.continuum.workest import QueueDetail  # noqa: E402
+except ImportError:  # pragma: no cover
+    QueueDetail = None
 try:  # continuum-v2 identity (hashed boot/machine ids, service code hash); absent in older deployments
     from freshbind.continuum.guards import host_identity as _identity, apps_sha as _apps_sha  # noqa: E402
 except ImportError:  # pragma: no cover
@@ -112,14 +122,22 @@ class QueueStats(object):
                 self.svc_n += 1
                 self.svc_ewma_ms = exec_ms if self.svc_ewma_ms is None else 0.2 * exec_ms + 0.8 * self.svc_ewma_ms
 
-    def read(self):
+    def read(self, detail=None):
         with self.lock:
             now = mono()
             self._advance(now)
+            if detail is not None:
+                with detail[1]:
+                    t0 = mono()
+                    det = detail[0].snapshot(now)
+                    det["read_us"] = (mono() - t0) * 1e6
             out = dict(n=self.n, running=min(self.n, self.slots), waiting=max(0, self.n - self.slots),
                        slots=self.slots, arrivals=self.arrivals, completions=self.completions,
                        area=self.area, peak=self.peak, mono=now, svc_ewma_ms=self.svc_ewma_ms, svc_n=self.svc_n)
             self.peak = self.n                  # peak since this read
+            if detail is not None:
+                out["detail"] = det
+                out["running"], out["waiting"] = det["n_run"], det["n_wait"]   # observed, not min(n, slots)
             return out
 
 
@@ -136,7 +154,7 @@ class Handler(socketserver.BaseRequestHandler):
         elif task == "clock":
             reply = dict(t2=t_recv, t3=wall())
         elif task == "queue":
-            reply = dict(queue=self.server.qstats.read(), t_recv=t_recv)
+            reply = dict(queue=self.server.qstats.read(getattr(self.server, "detail", None)), t_recv=t_recv)
         elif task == "info":
             reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid(),
                          affinity={str(p): _allowed(p) for p in [os.getpid()] + _child_pids(self.server)})
@@ -154,6 +172,21 @@ class Handler(socketserver.BaseRequestHandler):
                 queued = self.server.inflight
             self.server.qstats.arrive()
             exec_ms = None
+            gate = getattr(self.server, "detail", None)
+            rid = klass = None
+            if gate is not None:
+                params = req.get("params") or {}
+                klass = req.get("klass") or "%s:%s" % (task, params.get("points"))
+                rid = object()
+                with gate[1]:
+                    gate[0].admit(rid, klass, mono())
+                    self.server.fifo.append(rid)
+                    while self.server.fifo[0] is not rid or self.server.busy >= self.server.slots:
+                        gate[1].wait()
+                    self.server.fifo.popleft()
+                    self.server.busy += 1
+                    gate[0].start(rid, mono())
+                    gate[1].notify_all()
             try:
                 m_submit = mono()
                 fut = self.server.pool.submit(_execute, task, req.get("params"))
@@ -168,14 +201,35 @@ class Handler(socketserver.BaseRequestHandler):
                 t_start = t_end = wall()
                 reply = dict(ok=False, error=repr(exc))
             finally:
+                if gate is not None:
+                    with gate[1]:
+                        gate[0].finish(rid, exec_ms, mono())
+                        self.server.busy -= 1
+                        gate[1].notify_all()
                 with self.server.lock:
                     self.server.inflight -= 1
                 self.server.qstats.depart(exec_ms)
-            reply.update(t_worker_recv=t_recv, t_exec_start=t_start, t_exec_end=t_end, inflight_at_arrival=queued)
+            # inflight_at_arrival INCLUDES this request (kept for compatibility); ahead_at_arrival excludes it
+            reply.update(t_worker_recv=t_recv, t_exec_start=t_start, t_exec_end=t_end, inflight_at_arrival=queued,
+                         ahead_at_arrival=queued - 1)
+            if klass is not None:
+                reply["klass"] = klass
         reply.update(node=self.server.node, req_id=req.get("req_id"), t_worker_send=wall())
         if "t_exec_start" in reply:
             reply["worker_mono_ms"] = (mono() - m_recv) * 1000.0
         self.request.sendall(encode(reply))
+
+
+def setup_detail(server, enabled, window=200):
+    """Attach the optional FIFO gate + request table (server.detail = (QueueDetail, Condition) or None)."""
+    server.detail = None
+    if enabled:
+        if QueueDetail is None:
+            raise SystemExit("--queue-detail needs freshbind.continuum.workest")
+        import collections
+        from freshbind.continuum.workest import ServiceModel
+        server.detail = (QueueDetail(server.slots, ServiceModel(window)), threading.Condition())
+        server.fifo, server.busy = collections.deque(), 0
 
 
 class Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
@@ -191,12 +245,15 @@ def main():
     parser.add_argument("--port", type=int, default=7100)
     parser.add_argument("--slots", type=int, default=os.cpu_count())
     parser.add_argument("--tag", default="", help="run identifier, checked by the campaign runner")
+    parser.add_argument("--queue-detail", action="store_true", help="FIFO gate + remaining-work telemetry")
+    parser.add_argument("--model-window", type=int, default=200, help="completed samples kept per class")
     args = parser.parse_args()
     server = Server((args.bind, args.port), Handler)
     server.node, server.slots, server.tag = args.node, args.slots, args.tag
     server.pool = ProcessPoolExecutor(args.slots)
     server.lock, server.inflight = threading.Lock(), 0
     server.qstats = QueueStats(args.slots)
+    setup_detail(server, args.queue_detail, args.model_window)
     server.base_affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
     # warm (and spawn) every pool child, so that affinity changes reach all of them
     futs = [server.pool.submit(_execute, "synthetic", dict(iterations=10)) for _ in range(4 * args.slots)]

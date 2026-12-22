@@ -24,6 +24,10 @@ Queue telemetry (optional, --worker-port): at every CPU sample the agent reads t
   q_mean    time-averaged q_n since the previous read (from the worker's integral), q_peak its peak
   q_arr, q_done  cumulative arrivals/completions; q_svc_ms  EWMA of measured execution time
   q_ts      wall time of the queue read (may differ from sample_ts by up to the read latency)
+  with a worker started with --queue-detail, also (continuum-v2 remaining-work telemetry):
+  q_run (observed running), q_work_ms (conditional-residual estimate), q_work_naive_ms, q_wnext_ms (FIFO wait of
+  a new arrival), q_oldest_wait_ms, q_cls (class counts), q_rules, q_est_us / q_read_us (estimation cost),
+  q_model_bytes.  Periodic message bytes are counted in agent_summary.bytes_out.
 A failed read leaves the fields absent (never fabricated); `q_err` counts failures.
 """
 import argparse
@@ -63,8 +67,15 @@ class QueueReader(object):
         base = self.sent
         dt = None if base is None else q["mono"] - base["mono"]
         mean = (q["area"] - base["area"]) / dt if dt and dt > 0 else float(q["n"])
-        return dict(q_n=q["n"], q_wait=q["waiting"], q_slots=q["slots"], q_mean=round(mean, 4), q_peak=self.peak,
-                    q_arr=q["arrivals"], q_done=q["completions"], q_svc_ms=q.get("svc_ewma_ms"), q_ts=wall())
+        out = dict(q_n=q["n"], q_wait=q["waiting"], q_slots=q["slots"], q_mean=round(mean, 4), q_peak=self.peak,
+                   q_arr=q["arrivals"], q_done=q["completions"], q_svc_ms=q.get("svc_ewma_ms"), q_ts=wall())
+        d = q.get("detail")
+        if d is not None:              # remaining-work telemetry (worker --queue-detail); absent otherwise
+            out.update(q_run=d["n_run"], q_work_ms=round(d["work_ms"], 2), q_work_naive_ms=round(d["work_naive_ms"], 2),
+                       q_wnext_ms=round(d["wait_next_ms"], 2), q_oldest_wait_ms=round(d["oldest_wait_ms"], 1),
+                       q_cls=d["classes"], q_rules=d["rules"], q_est_us=round(d["est_us"], 1),
+                       q_read_us=round(d.get("read_us", 0.0), 1), q_model_bytes=d["model_bytes"])
+        return out
 
     def mark_sent(self):
         """Start a new report window at the last read."""
@@ -200,9 +211,10 @@ def main():
                         stats["dropped"] += 1
                     else:
                         stats["sent"] += 1
+                        data = json.dumps(msg, separators=(",", ":")).encode()
+                        stats["bytes_out"] = stats.get("bytes_out", 0) + len(data)
                         with cv:
-                            heapq.heappush(pending, (now + args.extra_delay_ms / 1000.0, stats["seq"],
-                                                     json.dumps(msg, separators=(",", ":")).encode()))
+                            heapq.heappush(pending, (now + args.extra_delay_ms / 1000.0, stats["seq"], data))
                             cv.notify()
                 next_send += args.interval
             time.sleep(min(0.25, max(0.0, min(next_sample, next_send) - wall())))

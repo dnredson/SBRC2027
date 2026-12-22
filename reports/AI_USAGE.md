@@ -98,3 +98,21 @@ OpenAI Codex. A pedido do pesquisador, o assistente:
 - contratação de recursos.
 
 Resultados e textos aguardam revisão dos autores.
+
+## 22/12/2026 • continuum-v2, quinta etapa (Claude Code, Claude Opus 5.5)
+
+A pedido do pesquisador, o assistente:
+
+- reproduziu e auditou com código próprio a revisão P-CQS da Aira (preparada com assistência de IA, conforme o
+  relatório dela) e a integrou por *fast-forward*;
+- implementou e testou a telemetria de trabalho remanescente;
+- implantou o código no Pi e no Jetson, com uma nova cópia de rollback e sem remover a anterior;
+- executou um smoke test físico de 15,4 min (limite autorizado: 30 min), com a bancada verificada livre antes;
+- estendeu a teoria (§13) com um exemplo exato;
+- preparou o protocolo P-CQS v2, **sem executá-lo**.
+
+**Não houve:** `sudo`, `netem`, API, VM, uso de GPU, limpeza de disco, deduplicação, envio de dados a terceiros nem
+exclusão de arquivos. A *worktree* temporária usada na reprodução foi removida pelo próprio git
+(`git worktree remove`), sem afetar o repositório.
+
+Resultados e textos aguardam revisão dos autores.

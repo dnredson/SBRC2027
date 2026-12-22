@@ -1,4 +1,27 @@
-# Estado do projeto em 22/12/2026 • continuum-v2 (quarta etapa)
+# Estado do projeto em 22/12/2026 • continuum-v2 (quinta etapa)
+
+> Branch `freshbind/continuum-v2`, que inclui por *fast-forward* a revisão P-CQS da Aira (`1cd31fe`…`3f4012d`). `main` e `paper/testbed-scope` intocadas. Sem `sudo`, `netem`, API, VM, limpeza de disco ou deduplicação. Nenhuma campanha confirmatória. Uma implantação com rollback e um smoke test físico de 15,4 min.
+
+## Quinta etapa em uma tela
+
+| Frente | Resultado |
+|---|---|
+| [Auditoria da revisão P-CQS](reports/CONTINUUM_V2_PCQS_CROSSAUDIT.md) | Os 12 testes passam e os 2 JSON são idênticos; a reimplementação independente reproduz os níveis. **Todos os achados da Aira confirmados**, sem erros na implementação. Duas interpretações qualificadas: (1) a interação conteúdo × intervalo (+5,34 ms) **desaparece com a composição corrigida** (−0,24 [−0,55; 0,10]) e **inverte com a idade corrigida** (−2,74), de modo que o trabalho vale ~2 ms em qualquer intervalo e até 5 ms a 1 s com correção de idade; (2) os ICs agregados do E2 ficam 10–38% mais largos com bootstrap por agrupamento de sementes, sem mudar conclusões. Erro meu: o protocolo do E2 dizia w = 3 (o código usa 1). |
+| [Telemetria de trabalho remanescente](reports/CONTINUUM_V2_WORK_TELEMETRY.md) | `workest.py` (resíduo condicional, primeira disponibilidade FIFO com vários slots, regras de retorno declaradas) e `worker --queue-detail` (porta FIFO; espera e execução observadas). Convencional preservado. 10 testes, incluindo **ausência de vazamento** com 1, 2 e 4 slots. Implantado no Pi e no Jetson com rollback novo. **Smoke test** (9 771 pedidos, 0 falhas): MAE da espera −17 a −30% com 1 slot e ~−90% com vários slots; **custo**: +49% de bytes por mensagem, 55–150 µs por estimativa e **+4 a 8 ms de latência pela porta FIFO** (mitigação proposta). |
+| [P-CQS v2](reports/CONTINUUM_V2_PCQS2_PROTOCOL.md) | Corrige os 9 problemas apontados pela Aira. Fatores: fidelidade (4 regras) × intervalo (0,25 / 1 s / orçamento de bytes) × classe (dentro da execução) × ρ (0,5 / 0,8) × heterogeneidade (balanced / pi_heavy). A unidade é a execução, com sondas pareadas, controles de destino fixo, heurística imediata, instrumentação e orçamento. Piloto de 28 execuções (~2,7 h); confirmação ≤ 4,5 h; B v3 ≈ 12–13 h, com o braço LLM secundário contra a EWMA no mesmo cronograma. **Não executado.** |
+| [Teoria §13](reports/CONTINUUM_V2_DSTAR_THEORY.md) | Definições formais de **VoI**, **envelhecimento**, **perda/valor da previsão** e **custo da decisão**. Decomposição exata J_h − J_r = VoI − Δ𝒜 + (P_h − P_r) − C_dec; cota bloqueante d\*\* = VoI + P_h ≤ R_h; condição suficiente com erro de estimação 2(1+w)ε. Exemplo exato (cadeia de Markov, 39/39 verificações) reproduz "o trabalho perde a idades longas" **com VoI ≥ 0**. |
+
+**Testes:** 107 nas suítes do continuum-v2 (80 anteriores + 8 da revisão + 10 `test_workest` + 9 `test_pcqs2`), todos passando.
+
+**Decisões do pesquisador:**
+
+1. Revisar o P-CQS v2 e autorizar ou não o piloto (~2,7 h de bancada).
+2. Decidir sobre a mitigação da porta FIFO (início registrado no processo filho) antes do piloto ou da B v3.
+3. Confirmar a B v3 com o braço LLM secundário (`llmq_unce` contra `fs_ewma`).
+
+---
+
+# Registro anterior: quarta etapa do continuum-v2 (22/12/2026)
 
 > Branch `freshbind/continuum-v2`, que agora inclui os 3 commits da revisão independente da Aira (`45457d9`, `4c83f52`, `ca3a756`, integrados por *fast-forward*). `main` e `paper/testbed-scope` intocadas. Nenhuma API paga, nenhuma VM, nenhum dispositivo usado, nenhum arquivo excluído, nenhuma deduplicação. Os dados e scripts congelados do E1 estão inalterados.
 

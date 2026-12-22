@@ -340,3 +340,95 @@ mesma fonte de informação se a heurística estiver longe do ótimo preditivo (
   vencer h.
 - **Correção de linguagem:** o relatório deve dizer "primeiro cruzamento". Esperar deliberadamente é uma ação distinta,
   fora do espaço de ações da Proposição 1.
+
+## 13. Valor da informação, valor da previsão e custo da decisão (quarta etapa)
+
+A motivação é a revisão da Aira (`CONTINUUM_V2_PCQS_REVIEW.md`) e a auditoria cruzada (`CONTINUUM_V2_PCQS_CROSSAUDIT.md`).
+A verificação exata está em `experiments/continuum_v2/voi_exact.py` e `analysis/continuum_v2/voi_exact.json`.
+
+**Objeto.** Uma decisão aplicada no instante t usa:
+- um **conteúdo** de telemetria 𝓘^k, com k = 0 para a contagem (convencional) e k = 1 para contagem + trabalho
+  remanescente, sendo 𝓘⁰ ⊆ 𝓘¹;
+- observado com **idade** ℓ (intervalo, entrega e antecipação);
+- por uma **regra** r: uma função 𝓘-mensurável, com estimativas ĉ_a dos custos;
+- com um **tempo de decisão** d, que é bloqueante quando soma d à latência, ou antecipado quando apenas aumenta ℓ.
+
+Com B(𝓘, ℓ) := E[min_a E[J_a(t) | 𝓘_{t−ℓ}]] (§11), definimos:
+
+| Quantidade | Definição | Sinal |
+|---|---|---|
+| **Valor da informação** adicional na idade ℓ | VoI(ℓ) := B(𝓘⁰, ℓ) − B(𝓘¹, ℓ) | ≥ 0 (monotonicidade da informação) |
+| **Envelhecimento** do conteúdo k | 𝒜_k(ℓ) := B(𝓘^k, ℓ) − B(𝓘^k, 0) | ≥ 0 sob Markov e estacionariedade; não decrescente em ℓ |
+| **Perda de previsão** de r | P_r := E[J_r] − B(𝓘_r, ℓ_r) | ≥ 0 |
+| **Valor da previsão** de r sobre h (mesma informação) | VoP(r; h) := P_h − P_r | qualquer sinal |
+| **Custo da decisão** bloqueante | C_dec(d) := E[J_r com latência d] − E[J_r sem ela] | ≥ d sob A3 |
+
+**Proposição 6 (decomposição exata).** Seja h uma regra com 𝓘⁰ na idade ℓ₀ (a imediata convencional) e r uma regra
+com 𝓘¹ na idade ℓ ≥ ℓ₀, com tempo de decisão bloqueante d. Então
+
+  E[J_h] − E[J_r] = VoI(ℓ₀) − [𝒜₁(ℓ) − 𝒜₁(ℓ₀)] + (P_h − P_r) − C_dec(d).
+
+*Prova.* Some e subtraia B(𝓘⁰, ℓ₀), B(𝓘¹, ℓ₀) e B(𝓘¹, ℓ). Todos os termos são definições. ∎
+
+**Consequências:**
+
+1. **O contraste observado entre duas regras plug-in não identifica o valor da informação.** Com ℓ = ℓ₀ e d = 0:
+   - J_h − J_r = VoI + (P_h − P_r);
+   - "trabalho perde para contagem" pode ocorrer **com VoI > 0**, quando a regra que usa o trabalho prevê pior
+     (P_r > P_h + VoI).
+2. **Limite da decisão bloqueante (generaliza d\* ≤ R_h).** Sob A3, C_dec(d) ≥ d e 𝒜₁ ≥ 0. Logo
+   E[J_h] − E[J_r] ≤ VoI(ℓ₀) + P_h − d, e o ganho só é possível se
+   d < d\*\* := VoI(ℓ₀) + P_h = E[J_h] − B(𝓘¹, ℓ₀).
+   - d\*\* ≤ R_h = E[J_h] − O, porque B ≥ O. A informação ou o modelo do decisor só "compram" tempo de decisão até a
+     distância entre a heurística e o **Bayes com a informação dele**, não até o Oracle.
+3. **Condição suficiente com erro de estimação.** Se r é a regra de substituição (*plug-in*)
+   argmin_a g(ĉ_a) e g tem constante de Lipschitz L_g = 1 + w, então P_r ≤ 2·L_g·ε_r, com
+   ε_r := E[max_a |ĉ_a − E[c_a | 𝓘¹]|] (cota padrão de argmin sobre estimativas). Se 𝒜₁ tem módulo de cordas κ_A (§9),
+   o benefício é garantido quando
+
+     VoI(ℓ₀) + P_h > 2(1 + w)·ε_r + κ_A·(ℓ − ℓ₀) + C_dec(d).
+
+   Do lado esquerdo está o **ganho potencial**: informação mais lacuna da heurística. Do lado direito, os três custos:
+   **erro de estimação**, **envelhecimento** e **tempo de decisão**.
+4. **Decisão antecipada (d não bloqueante).** C_dec = 0, mas ℓ ≥ d. O limite passa a ser
+   VoI(ℓ₀) + P_h > 𝒜₁(ℓ₀ + d) − 𝒜₁(ℓ₀) + P_r.
+   - É a versão preditiva de §11 com conteúdo adicional.
+   - O **LLM** entra aqui como uma regra r de P_r possivelmente menor que o da heurística (VoP > 0), cuja latência
+     aumenta ℓ.
+   - O controle correto é **h antecipada no mesmo cronograma** (EWMA ou contagem): ele isola VoP de 𝒜, como no E1
+     com cronograma fixado. O vencedor do estado anterior **não** é esse controle (§11).
+
+**Propriedades que *não* valem em geral** (verificadas no exemplo exato):
+- **VoI não é monótono na idade.** Sem penalidade, VoI(0) = 0,317 < VoI(1) = 0,324 tick. A informação adicional
+  pode valer mais um pouco depois. Só B(·, ℓ) é monótono.
+- **O contraste entre regras plug-in troca de sinal.** No cenário `load_swap`, VoI ≥ 0 em todas as idades, mas a
+  regra "trabalho reportado sem correção de idade" fica pior que a "contagem × tamanho médio" a partir de ℓ = 4 ticks
+  (100 ms). Com ℓ = 8: J_c = 5,139 e J_w = 5,258, enquanto VoI = 0,023 e P_w − P_c = 0,142. É exatamente o padrão
+  "o trabalho perde a 1 s" da revisão, **explicado por previsão e não por informação**.
+- **A correção de idade só ajuda se o modelo de dinâmica estiver certo.** A regra "trabalho − ℓ + entrada esperada"
+  fica a 0,001–0,005 do Bayes no cenário `load_swap`. No cenário principal, com ℓ = 16, ela é **pior** que a regra
+  sem correção (P = 1,21 contra 0,16), porque o modelo de entrada ignora o buffer finito.
+
+**Exemplo exato** (duas filas FIFO de 1 slot, tick = 25 ms, jobs de tamanho 1 ou 6 ticks, 4 na fila no máximo,
+91 estados por sítio, distribuições estacionárias exatas; `voi_exact.json`):
+
+| ℓ (ticks) | 0 | 1 | 2 | 4 | 8 | 16 | 32 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| VoI, cenário com penalidade | 0,346 | 0,353 | 0,355 | 0,338 | 0,280 | 0,147 | 0,037 |
+| B(contagem) − O | 0,346 | 0,544 | 0,733 | 1,051 | 1,535 | 2,041 | 2,337 |
+
+Decisão bloqueante, cenário com penalidade:
+- o ganho só é positivo em d = 0 (+0,35 tick ≈ 9 ms);
+- já em d = 1 tick é −0,85, abaixo da cota VoI + P_h − d = −0,65;
+- d\*\* < 1 tick ≈ 25 ms.
+
+Todas as 39 verificações (monotonicidade da informação e da idade, identidade da Proposição 6, cota bloqueante)
+passam em cada cenário.
+
+**Implicações para o desenho experimental:**
+- **Medir VoI exige um referencial preditivo**, não duas regras plug-in. Na bancada, a aproximação é contrastar
+  regras com o **mesmo** modelo de previsão e conteúdos diferentes, por exemplo `count_mix` contra `work`, os dois
+  com correção de idade. Também se pode reportar o erro de estimação ε (o MAE contra a espera realizada, medido no
+  smoke test) separadamente.
+- **O contraste "conteúdo × intervalo" depende da regra.** É preciso pré-registrar a regra e o modelo de previsão
+  (P-CQS v2, §4).

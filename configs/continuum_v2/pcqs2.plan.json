@@ -1,0 +1,447 @@
+{
+ "est_wall_min": 159.0,
+ "guards": [
+  "Pi + Jetson on the real network; no emulation, no sudo, no netem, no VM, no API, no GPU",
+  "LuffyUB only controller/load generator; any local execution must be labelled 'local high-performance server' and is outside this plan",
+  "abort on device temperature > 80 C, throttling, > 1% failed requests, invariant violation"
+ ],
+ "instrumentation": [
+  {
+   "detail": "off",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 0,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945001,
+   "warmup_s": 30
+  },
+  {
+   "detail": "on",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 0,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945001,
+   "warmup_s": 30
+  },
+  {
+   "detail": "on",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 1,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945002,
+   "warmup_s": 30
+  },
+  {
+   "detail": "off",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 1,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945002,
+   "warmup_s": 30
+  },
+  {
+   "detail": "off",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 2,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945003,
+   "warmup_s": 30
+  },
+  {
+   "detail": "on",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 2,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945003,
+   "warmup_s": 30
+  },
+  {
+   "detail": "on",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 3,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945004,
+   "warmup_s": 30
+  },
+  {
+   "detail": "off",
+   "duration_s": 120,
+   "hetero": "balanced",
+   "load": 0.8,
+   "pair": 3,
+   "phase": "instr",
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 945004,
+   "warmup_s": 30
+  }
+ ],
+ "name": "P-CQS v2",
+ "runs": [
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.8,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.24,
+    "mist": 0.8
+   },
+   "seed": 940001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.8,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 940001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.5,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.15,
+    "mist": 0.5
+   },
+   "seed": 940001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.5,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.5,
+    "mist": 0.5
+   },
+   "seed": 940001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.8,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.24,
+    "mist": 0.8
+   },
+   "seed": 940002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.5,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.15,
+    "mist": 0.5
+   },
+   "seed": 940002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.8,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 940002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.5,
+   "phase": "dev",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.5,
+    "mist": 0.5
+   },
+   "seed": 940002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 941001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.15,
+    "mist": 0.5
+   },
+   "seed": 941001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.24,
+    "mist": 0.8
+   },
+   "seed": 941001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 0,
+   "rho": {
+    "fog": 0.5,
+    "mist": 0.5
+   },
+   "seed": 941001,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.15,
+    "mist": 0.5
+   },
+   "seed": 941002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 941002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.24,
+    "mist": 0.8
+   },
+   "seed": 941002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 1,
+   "rho": {
+    "fog": 0.5,
+    "mist": 0.5
+   },
+   "seed": 941002,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 2,
+   "rho": {
+    "fog": 0.8,
+    "mist": 0.8
+   },
+   "seed": 941003,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 2,
+   "rho": {
+    "fog": 0.15,
+    "mist": 0.5
+   },
+   "seed": 941003,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "pi_heavy",
+   "load": 0.8,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 2,
+   "rho": {
+    "fog": 0.24,
+    "mist": 0.8
+   },
+   "seed": 941003,
+   "warmup_s": 60
+  },
+  {
+   "agent_interval_s": 0.25,
+   "duration_s": 300,
+   "hetero": "balanced",
+   "load": 0.5,
+   "phase": "screen",
+   "probe_every_s": 2.0,
+   "probe_jitter_s": 0.5,
+   "rep": 2,
+   "rho": {
+    "fog": 0.5,
+    "mist": 0.5
+   },
+   "seed": 941003,
+   "warmup_s": 60
+  }
+ ],
+ "sha256": "c891b5f2fd62c6d827d5d0ec66a94e4ac4d4dcde0720cfee1dae621641305840",
+ "status": "prepared-not-executed"
+}
