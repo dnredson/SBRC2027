@@ -26,3 +26,7 @@ Diretrizes adotadas:
 ## 22/12/2026 • revisão de escopo da infraestrutura
 
 O assistente OpenAI Codex revisou o código e os registros das rotas de CPU, preparou e executou o recálculo descritivo dos subconjuntos, escreveu uma verificação estática com testes e preparou a proposta em `reports/SITE_REPLICATION.md`. Também revisou as seções de arquitetura, método e resultados em `paper/testbed-scope`. Aguardam revisão dos autores. Nenhuma coleta física, contratação ou consulta experimental a API externa nesta etapa.
+
+## 22/12/2026 • integração com Claude Messages
+
+OpenAI Codex preparou as políticas de decisão pareadas, a integração no controlador e no runner, a verificação de chave por variável de ambiente e o guia em `reports/CLAUDE_API.md`. Validação com respostas simuladas e testes locais, sem envio de telemetria ou uso de créditos de API. Pendentes o teste real pelo pesquisador, a revisão do código e a validação na bancada.
