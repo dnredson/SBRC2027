@@ -34,6 +34,30 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 TB = "freshbind/testbed"
+CLAUDE_KEY = "FRESHBIND_ANTHROPIC_API_KEY"
+
+
+def check_claude(runs, inv, max_calls, key, dry):
+    paid = [run for run in runs if run["policy"] == "claude"]
+    if not paid:
+        return
+    total = 0
+    for run in paid:
+        cap = run.get("claude_max_calls")
+        if type(cap) is not int or cap < 1:
+            raise ValueError("positive claude_max_calls required per Claude run")
+        total += cap
+        if run.get("llm_url") or run.get("llm_fallback", "round_robin") != "round_robin":
+            raise ValueError("Claude requires the fixed API endpoint and round_robin fallback")
+        if run.get("llm_info") == "uncertainty" and not run.get("local_descriptor"):
+            raise ValueError("enable local_descriptor for uncertainty")
+        if any(run.get(k) for k in ("extra_delay_ms", "decision_delay_s", "loss")):
+            raise ValueError("Claude pilot rejects injected network and decision delays")
+    if any(n.get("emulated_rtt_ms") or n.get("telemetry_delay_ms") for n in inv["nodes"]):
+        raise ValueError("Claude pilot rejects injected network delays")
+    if not dry and (not key.strip() or total > max_calls):
+        raise ValueError("set " + CLAUDE_KEY + " and approve the matrix total with --claude-max-calls")
+
 
 
 def canonical(obj):
@@ -93,7 +117,7 @@ def verify(run_dir):
 
 
 class Proc(object):
-    def __init__(self, cmd, log_path, node=None):
+    def __init__(self, cmd, log_path, node=None, claude_key=None):
         self.log = open(log_path, "w")
         if node is None or not node.get("ssh"):
             self.cmd = cmd
@@ -101,7 +125,11 @@ class Proc(object):
             remote = "cd %s && exec %s" % (node.get("repo", "."), " ".join(shlex.quote(c) for c in cmd))
             self.cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "LogLevel=ERROR",
                         node["ssh"], remote]
-        self.p = subprocess.Popen(self.cmd, stdout=self.log, stderr=subprocess.STDOUT, cwd=ROOT,
+        env = os.environ.copy()
+        env.pop(CLAUDE_KEY, None)
+        if claude_key and node is None:
+            env[CLAUDE_KEY] = claude_key
+        self.p = subprocess.Popen(self.cmd, env=env, stdout=self.log, stderr=subprocess.STDOUT, cwd=ROOT,
                                   start_new_session=True)
 
     def stop(self, sig=signal.SIGTERM):
@@ -189,7 +217,7 @@ def git_commit():
         return None
 
 
-def execute(run, inv, run_dir, dry=False):
+def execute(run, inv, run_dir, dry=False, claude_key=None):
     ports = inv.get("ports", {})
     ctl_host = inv["controller_host"]
     tport, oport, rport, truth_port = (ports.get("telemetry", 7200), ports.get("oracle", 7201),
@@ -229,8 +257,9 @@ def execute(run, inv, run_dir, dry=False):
                      "--refresh-every", run.get("refresh_every", 4),
                      "--refresh-age-frac", run.get("refresh_age_frac", 0.5),
                      "--probe-timeout-ms", run.get("probe_timeout_ms", 100.0)] if run.get("refresh") else [])
-                 + (["--llm-url", inv["ollama_url"]] if run["policy"] == "llm" and "llm_url" not in run
+                 + (["--llm-url", inv["ollama_url"]] if run["policy"] in ("llm", "ollama_paired") and "llm_url" not in run
                     and inv.get("ollama_url") else [])
+                 + (["--claude-max-calls", run["claude_max_calls"]] if run["policy"] == "claude" else [])
                  + sum((["--" + k.replace("_", "-"), run[k]] for k in ("llm_url", "llm_model", "llm_info",
                                                                        "llm_timeout", "llm_fallback") if k in run), []),
                  None, None))
@@ -280,7 +309,9 @@ def execute(run, inv, run_dir, dry=False):
     procs = []
     try:
         for name, cmd, node, _ in plan:
-            procs.append((name, Proc([str(c) for c in cmd], os.path.join(run_dir, "logs", name + ".log"), node)))
+            secret = claude_key if name == "controller" and run["policy"] == "claude" else None
+            procs.append((name, Proc([str(c) for c in cmd], os.path.join(run_dir, "logs", name + ".log"),
+                                     node, claude_key=secret)))
             time.sleep(0.3)
         verify_workers(inv, run["run_id"])
         if t0:
@@ -323,6 +354,9 @@ def versions(inv):
 
 def main():
     parser = argparse.ArgumentParser()
+    claude_key = os.environ.pop(CLAUDE_KEY, "")
+    parser.add_argument("--claude-max-calls", type=int, default=0,
+                        help="approve at most this many requests per invocation (matrix sum)")
     parser.add_argument("--matrix", required=True)
     parser.add_argument("--inventory", required=True)
     parser.add_argument("--out", required=True)
@@ -332,6 +366,7 @@ def main():
     matrix = json.load(open(args.matrix))
     inv = json.load(open(args.inventory))
     runs = expand(matrix)
+    check_claude(runs, inv, args.claude_max_calls, claude_key, args.dry_run)
     order = list(runs)
     rnd = random.Random(matrix.get("order_seed", 0))
     if matrix.get("explicit_order"):
@@ -375,7 +410,7 @@ def main():
             json.dump(dict(run=run, order_index=k, versions=versions(inv), started=time.time()), f, indent=1)
         print("[%d/%d] %s %s" % (k + 1, len(order), run["run_id"], canonical(run)), flush=True)
         try:
-            execute(run, inv, run_dir, dry=args.dry_run)
+            execute(run, inv, run_dir, dry=args.dry_run, claude_key=claude_key)
             if not args.dry_run:
                 write_manifest(run_dir)
                 open(os.path.join(run_dir, "DONE"), "w").close()
