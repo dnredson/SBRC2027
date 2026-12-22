@@ -22,3 +22,7 @@ Diretrizes adotadas:
 - Resultados negativos foram mantidos.
 - O acesso aos dispositivos usou as chaves SSH já configuradas no LuffyUB (via agente SSH). Nenhuma credencial foi lida, criada ou registrada no repositório.
 - Sugestão de texto para o artigo, a ajustar conforme a versão vigente do manual: "Ferramentas de IA generativa (OpenAI Codex e Anthropic Claude Code) foram utilizadas como assistentes no desenvolvimento de software experimental, na automação de análises e na redação de relatórios técnicos internos. Todos os resultados foram verificados pelos autores, que assumem integral responsabilidade pelo conteúdo."
+
+## 22/12/2026 • revisão de escopo da infraestrutura
+
+O assistente OpenAI Codex revisou o código e os registros das rotas de CPU, preparou e executou o recálculo descritivo dos subconjuntos, escreveu uma verificação estática com testes e preparou a proposta em `reports/SITE_REPLICATION.md`. Também revisou as seções de arquitetura, método e resultados em `paper/testbed-scope`. Aguardam revisão dos autores. Nenhuma coleta física, contratação ou consulta experimental a API externa nesta etapa.
