@@ -60,6 +60,12 @@ class State(object):
             n.interval = float(msg.get("interval_s") or 0.0) or None
             n.local = msg.get("local")                               # v1 scenario-B descriptor
             n.ewma = cpu if n.ewma is None else self.alpha * cpu + (1 - self.alpha) * n.ewma
+            if msg.get("q_n") is not None:                           # continuum-v2 queue telemetry
+                n.queue, n.queue_ts = int(msg["q_n"]), float(msg.get("q_ts") or sample_ts)
+                n.hist_queue = (n.hist_queue + [n.queue])[-8:]
+                n.hist_queue_t = (n.hist_queue_t + [n.queue_ts])[-8:]
+                n.qtel = {k: msg.get(k) for k in ("q_wait", "q_slots", "q_mean", "q_peak", "q_arr", "q_done",
+                                                  "q_svc_ms", "q_err")}
             return True
 
     def truth(self, rec):
@@ -276,7 +282,7 @@ def main():
     extra = {k: v for k, v in extra.items() if v is not None}
     if args.policy_args:
         extra.update(json.loads(args.policy_args))
-    if args.policy == "paired_delay":
+    if args.policy in ("paired_delay", "llm_v2"):
         extra.setdefault("run_dir", args.outdir)
     if args.refresh != "none" and getattr(POLICIES[args.policy], "slow", False):
         raise SystemExit("selective refresh is not implemented for slow (LLM) deciders")

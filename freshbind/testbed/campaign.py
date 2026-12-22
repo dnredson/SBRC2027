@@ -249,6 +249,7 @@ def execute(run, inv, run_dir, dry=False):
             "--extra-delay-ms", float(run.get("extra_delay_ms", 0.0)) + float(n.get("telemetry_delay_ms", 0.0)),
             "--seed", exo,
             "--duration", total - 10] + (["--local-descriptor"] if run.get("local_descriptor") else [])
+            + (["--worker-port", n["port"]] if run.get("queue_telemetry") else [])
             + (["--probe-port", n["probe_port"], "--probe-delay-ms", run.get("probe_delay_ms", 0.0)]
                if run.get("refresh") and n.get("probe") and n.get("probe_port") else []),
             total), n, None))

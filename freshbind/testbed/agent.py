@@ -16,6 +16,15 @@ returns the most recent completed sample (value, sample_ts, sample_seq) on deman
 --probe-delay-ms holds each reply (emulated extra round-trip delay of the probe path).
 Every sample has a monotone sample_seq, also carried by the periodic messages, so the
 controller can detect repeated samples and never regress to an older measurement.
+
+Queue telemetry (optional, --worker-port): at every CPU sample the agent reads the co-located worker's
+`queue` control task over loopback TCP and attaches, to periodic messages and probe replies,
+  q_n       requests in the worker at the read instant (running + waiting)
+  q_wait    waiting for a pool slot;  q_slots
+  q_mean    time-averaged q_n since the previous read (from the worker's integral), q_peak its peak
+  q_arr, q_done  cumulative arrivals/completions; q_svc_ms  EWMA of measured execution time
+  q_ts      wall time of the queue read (may differ from sample_ts by up to the read latency)
+A failed read leaves the fields absent (never fabricated); `q_err` counts failures.
 """
 import argparse
 import heapq
@@ -30,7 +39,37 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.common import (CpuSampler, parse_cpus, process_cpu_seconds, read_freq_khz,  # noqa: E402
-                                      read_temperature_c, read_throttled, wall, parse_hostport)
+                                      read_temperature_c, read_throttled, wall, parse_hostport, send_request)
+
+
+class QueueReader(object):
+    """Reads the local worker's queue counters.  q_mean/q_peak cover the window since the last report
+    (mark_sent), computed from the worker's integral, so bursts between samples are not lost."""
+
+    def __init__(self, port, host="127.0.0.1", timeout=0.2, request=None):
+        self.errors = 0
+        self.request = request or (lambda: send_request(host, port, dict(task="queue"), timeout=timeout))
+        self.last = self.sent = None
+        self.peak = 0
+
+    def read(self):
+        try:
+            q = self.request()["queue"]
+        except Exception:              # worker absent/slow: no queue fields, never a fabricated value
+            self.errors += 1
+            return None
+        self.last = q
+        self.peak = max(self.peak, q["peak"])
+        base = self.sent
+        dt = None if base is None else q["mono"] - base["mono"]
+        mean = (q["area"] - base["area"]) / dt if dt and dt > 0 else float(q["n"])
+        return dict(q_n=q["n"], q_wait=q["waiting"], q_slots=q["slots"], q_mean=round(mean, 4), q_peak=self.peak,
+                    q_arr=q["arrivals"], q_done=q["completions"], q_svc_ms=q.get("svc_ewma_ms"), q_ts=wall())
+
+    def mark_sent(self):
+        """Start a new report window at the last read."""
+        if self.last is not None:
+            self.sent, self.peak = self.last, self.last["n"]
 
 
 def main():
@@ -50,7 +89,9 @@ def main():
     parser.add_argument("--aux-every", type=float, default=5.0, help="seconds between temp/freq/throttle reads")
     parser.add_argument("--probe-port", type=int, default=0, help="UDP probe endpoint (0 = disabled)")
     parser.add_argument("--probe-delay-ms", type=float, default=0.0, help="emulated extra probe round-trip delay")
+    parser.add_argument("--worker-port", type=int, default=0, help="co-located worker port for queue telemetry")
     args = parser.parse_args()
+    qreader = QueueReader(args.worker_port) if args.worker_port else None
 
     dest = parse_hostport(args.controller)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -61,7 +102,7 @@ def main():
         from freshbind.causal_features import LocalDescriptor
         local = LocalDescriptor(sample_s=1.0 / args.sample_hz)
     period = 1.0 / args.sample_hz
-    latest = [None]                     # (sample_ts, cpu, sample_seq); replaced atomically
+    latest = [None]                     # (sample_ts, cpu, sample_seq, queue fields or None); replaced atomically
     aux = dict(temp_c=None, freq_khz=None, throttled=None)
     last_aux = 0.0
     pending, cv = [], threading.Condition()
@@ -114,7 +155,7 @@ def main():
             reply = dict(node=args.node, probe_id=req.get("probe_id"), t_agent_recv=t_recv,
                          probe_delay_ms=args.probe_delay_ms)
             if cur is not None:
-                reply.update(sample_ts=cur[0], cpu=cur[1], sample_seq=cur[2])
+                reply.update(sample_ts=cur[0], cpu=cur[1], sample_seq=cur[2], **(cur[3] or {}))
             stats["probes"] += 1
             stats["probe_bytes_in"] += len(data)
 
@@ -136,7 +177,7 @@ def main():
             if now >= next_sample:
                 cpu = sampler.sample()
                 stats["samples"] += 1
-                latest[0] = (now, cpu, stats["samples"])
+                latest[0] = (now, cpu, stats["samples"], qreader.read() if qreader else None)
                 if local is not None:
                     local.update(now, cpu)
                 next_sample += period
@@ -149,6 +190,10 @@ def main():
                     stats["seq"] += 1
                     msg = dict(node=args.node, seq=stats["seq"], sample_ts=cur[0], cpu=cur[1], sample_seq=cur[2],
                                send_ts=now, interval_s=args.interval, agent_cpu_s=process_cpu_seconds(), **aux)
+                    msg.update(cur[3] or {})
+                    if qreader is not None:
+                        msg["q_err"] = qreader.errors
+                        qreader.mark_sent()
                     if local is not None:
                         msg["local"] = local.message()
                     if rnd.random() < args.loss:

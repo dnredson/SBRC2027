@@ -5,7 +5,9 @@ per request.  Requests are executed in a process pool (`--slots`, default = CPU
 count) so CPU-bound tasks use real cores.  Timestamps (wall clock) recorded per
 request: received, execution start, execution end, reply sent.
 
-Control tasks (not queued): `echo` (RTT), `clock` (NTP-style offset probe).
+Control tasks (not queued): `echo` (RTT), `clock` (NTP-style offset probe), `queue` (queue telemetry:
+requests in the worker -- admitted, not yet replied -- with arrival/completion counters, the time integral
+of that count and its peak since the previous `queue` read; read by the local agent, not by the controller).
 """
 import argparse
 import os
@@ -77,6 +79,50 @@ def set_affinity(server, cores):
     return dict(requested=sorted(target), pids={str(p): _allowed(p) for p in pids}, n_children=len(pids) - 1)
 
 
+class QueueStats(object):
+    """Requests in the worker (n), counted at receive and at reply; FIFO pool so running = min(n, slots).
+    The integral of n over time and its peak let a reader derive the time-averaged and peak queue over
+    the interval between two reads, so short bursts between agent samples are not lost."""
+
+    def __init__(self, slots):
+        self.slots, self.lock = slots, threading.Lock()
+        self.n = self.arrivals = self.completions = self.peak = 0
+        self.area = 0.0                         # integral of n dt (request-seconds), monotone
+        self.t_last = mono()
+        self.svc_ewma_ms, self.svc_n = None, 0
+
+    def _advance(self, now):
+        self.area += self.n * (now - self.t_last)
+        self.t_last = now
+
+    def arrive(self):
+        with self.lock:
+            self._advance(mono())
+            self.n += 1
+            self.arrivals += 1
+            self.peak = max(self.peak, self.n)
+            return self.n
+
+    def depart(self, exec_ms=None):
+        with self.lock:
+            self._advance(mono())
+            self.n -= 1
+            self.completions += 1
+            if exec_ms is not None:
+                self.svc_n += 1
+                self.svc_ewma_ms = exec_ms if self.svc_ewma_ms is None else 0.2 * exec_ms + 0.8 * self.svc_ewma_ms
+
+    def read(self):
+        with self.lock:
+            now = mono()
+            self._advance(now)
+            out = dict(n=self.n, running=min(self.n, self.slots), waiting=max(0, self.n - self.slots),
+                       slots=self.slots, arrivals=self.arrivals, completions=self.completions,
+                       area=self.area, peak=self.peak, mono=now, svc_ewma_ms=self.svc_ewma_ms, svc_n=self.svc_n)
+            self.peak = self.n                  # peak since this read
+            return out
+
+
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
         t_recv = wall()
@@ -89,6 +135,8 @@ class Handler(socketserver.BaseRequestHandler):
             reply = dict(t_recv=t_recv, t_send=wall())
         elif task == "clock":
             reply = dict(t2=t_recv, t3=wall())
+        elif task == "queue":
+            reply = dict(queue=self.server.qstats.read(), t_recv=t_recv)
         elif task == "info":
             reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid(),
                          affinity={str(p): _allowed(p) for p in [os.getpid()] + _child_pids(self.server)})
@@ -104,11 +152,14 @@ class Handler(socketserver.BaseRequestHandler):
             with self.server.lock:
                 self.server.inflight += 1
                 queued = self.server.inflight
+            self.server.qstats.arrive()
+            exec_ms = None
             try:
                 m_submit = mono()
                 fut = self.server.pool.submit(_execute, task, req.get("params"))
                 t_start, t_end, result, exec_ms, inst = fut.result()
                 reply = dict(ok=True, result=result, exec_mono_ms=exec_ms, **inst)
+                exec_ms = float(exec_ms)
                 # same clock domain (node CLOCK_MONOTONIC): receive -> child start, child end -> parent resumes
                 reply["queue_mono_ms"] = (inst["child_mono_start"] - m_recv) * 1000.0
                 reply["pool_submit_mono_ms"] = (inst["child_mono_start"] - m_submit) * 1000.0
@@ -119,6 +170,7 @@ class Handler(socketserver.BaseRequestHandler):
             finally:
                 with self.server.lock:
                     self.server.inflight -= 1
+                self.server.qstats.depart(exec_ms)
             reply.update(t_worker_recv=t_recv, t_exec_start=t_start, t_exec_end=t_end, inflight_at_arrival=queued)
         reply.update(node=self.server.node, req_id=req.get("req_id"), t_worker_send=wall())
         if "t_exec_start" in reply:
@@ -144,6 +196,7 @@ def main():
     server.node, server.slots, server.tag = args.node, args.slots, args.tag
     server.pool = ProcessPoolExecutor(args.slots)
     server.lock, server.inflight = threading.Lock(), 0
+    server.qstats = QueueStats(args.slots)
     server.base_affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
     # warm (and spawn) every pool child, so that affinity changes reach all of them
     futs = [server.pool.submit(_execute, "synthetic", dict(iterations=10)) for _ in range(4 * args.slots)]

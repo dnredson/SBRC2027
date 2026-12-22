@@ -12,7 +12,7 @@
    "fixed_node": "mist",
    "policy": "fixed"
   },
-  "llm_temp": {
+  "llmq_temp": {
    "policy": "llm_v2",
    "policy_args": {
     "backend": {
@@ -20,11 +20,13 @@
      "model": "qwen3.6:35b",
      "timeout_s": 2.0
     },
-    "llm_fallback": "last_value",
-    "llm_info": "temporal"
+    "cv2_fallback": "last_value",
+    "llm_fallback": "cv2_last_value",
+    "llm_info": "temporal",
+    "prompt_format": "snapshot"
    }
   },
-  "llm_unce": {
+  "llmq_unce": {
    "policy": "llm_v2",
    "policy_args": {
     "backend": {
@@ -32,22 +34,34 @@
      "model": "qwen3.6:35b",
      "timeout_s": 2.0
     },
-    "llm_fallback": "last_value",
-    "llm_info": "uncertainty"
+    "cv2_fallback": "last_value",
+    "llm_fallback": "cv2_last_value",
+    "llm_info": "uncertainty",
+    "prompt_format": "snapshot"
    }
   },
   "lv": {
    "policy": "last_value"
   },
-  "pd_lv_temp": {
+  "pd_qlv_temp": {
    "policy": "paired_delay",
    "policy_args": {
-    "base_policy": "last_value",
-    "paired_arm": "llm_temp"
+    "base_policy": "cv2_last_value",
+    "paired_arm": "llmq_temp"
    }
   },
-  "pred_unc": {
-   "policy": "cpu_unc_te_b"
+  "pd_qpu_temp": {
+   "policy": "paired_delay",
+   "policy_args": {
+    "base_policy": "cv2_pred_unc",
+    "paired_arm": "llmq_temp"
+   }
+  },
+  "q_lv": {
+   "policy": "cv2_last_value"
+  },
+  "q_pred_unc": {
+   "policy": "cv2_pred_unc"
   }
  },
  "blocks": [
@@ -57,11 +71,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -80,11 +96,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -103,11 +121,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -126,11 +146,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -149,11 +171,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -172,11 +196,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -195,11 +221,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -218,11 +246,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -241,11 +271,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -264,11 +296,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -287,11 +321,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -310,11 +346,13 @@
      "fixed_cloud",
      "fixed_fog",
      "fixed_mist",
-     "llm_temp",
-     "llm_unce",
+     "llmq_temp",
+     "llmq_unce",
      "lv",
-     "pd_lv_temp",
-     "pred_unc"
+     "pd_qlv_temp",
+     "pd_qpu_temp",
+     "q_lv",
+     "q_pred_unc"
     ]
    },
    "fixed": {
@@ -326,124 +364,23 @@
     "rho_edge": 0.9
    },
    "name": "B-mixed-r0.9-T5-b5"
-  },
-  {
-   "factors": {
-    "arm": [
-     "fixed_cloud",
-     "fixed_fog",
-     "fixed_mist",
-     "llm_temp",
-     "llm_unce",
-     "lv",
-     "pd_lv_temp",
-     "pred_unc"
-    ]
-   },
-   "fixed": {
-    "demand": "medium+high",
-    "exo_seed": 920013,
-    "interval_s": 5,
-    "mix": "mixed",
-    "rate": 3.116,
-    "rho_edge": 0.5
-   },
-   "name": "B-mixed-r0.5-T5-b6"
-  },
-  {
-   "factors": {
-    "arm": [
-     "fixed_cloud",
-     "fixed_fog",
-     "fixed_mist",
-     "llm_temp",
-     "llm_unce",
-     "lv",
-     "pd_lv_temp",
-     "pred_unc"
-    ]
-   },
-   "fixed": {
-    "demand": "medium+high",
-    "exo_seed": 920014,
-    "interval_s": 5,
-    "mix": "mixed",
-    "rate": 5.608,
-    "rho_edge": 0.9
-   },
-   "name": "B-mixed-r0.9-T5-b6"
-  },
-  {
-   "factors": {
-    "arm": [
-     "fixed_cloud",
-     "fixed_fog",
-     "fixed_mist",
-     "llm_temp",
-     "llm_unce",
-     "lv",
-     "pd_lv_temp",
-     "pred_unc"
-    ]
-   },
-   "fixed": {
-    "demand": "medium+high",
-    "exo_seed": 920015,
-    "interval_s": 5,
-    "mix": "mixed",
-    "rate": 3.116,
-    "rho_edge": 0.5
-   },
-   "name": "B-mixed-r0.5-T5-b7"
-  },
-  {
-   "factors": {
-    "arm": [
-     "fixed_cloud",
-     "fixed_fog",
-     "fixed_mist",
-     "llm_temp",
-     "llm_unce",
-     "lv",
-     "pd_lv_temp",
-     "pred_unc"
-    ]
-   },
-   "fixed": {
-    "demand": "medium+high",
-    "exo_seed": 920016,
-    "interval_s": 5,
-    "mix": "mixed",
-    "rate": 5.608,
-    "rho_edge": 0.9
-   },
-   "name": "B-mixed-r0.9-T5-b7"
   }
+ ],
+ "changes_from_v1": [
+  "queue telemetry on (fixed.queue_telemetry)",
+  "cv2_* heuristics replace the CPU-only pred_unc",
+  "LLM prompts = snapshot.render (same text as local benchmark and API characterisation)",
+  "paired controls against cv2_last_value AND cv2_pred_unc (best immediate heuristic)",
+  "8 -> 6 blocks per cell to keep the wall time (~15 h) of v1 until sizing"
  ],
  "explicit_order": [
   [
    "B-mixed-r0.5-T5-b0",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.5-T5-b0",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b0",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.5-T5-b0",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.5-T5-b0",
    "fixed_mist"
   ],
   [
    "B-mixed-r0.5-T5-b0",
-   "pd_lv_temp"
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.5-T5-b0",
@@ -451,15 +388,43 @@
   ],
   [
    "B-mixed-r0.5-T5-b0",
-   "pred_unc"
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "fixed_cloud"
   ],
   [
    "B-mixed-r0.9-T5-b0",
-   "llm_unce"
+   "fixed_cloud"
   ],
   [
    "B-mixed-r0.9-T5-b0",
-   "fixed_mist"
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "pd_qlv_temp"
   ],
   [
    "B-mixed-r0.9-T5-b0",
@@ -467,11 +432,11 @@
   ],
   [
    "B-mixed-r0.9-T5-b0",
-   "llm_temp"
+   "llmq_unce"
   ],
   [
    "B-mixed-r0.9-T5-b0",
-   "pred_unc"
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.9-T5-b0",
@@ -479,35 +444,43 @@
   ],
   [
    "B-mixed-r0.9-T5-b0",
-   "pd_lv_temp"
+   "fixed_mist"
   ],
   [
    "B-mixed-r0.9-T5-b0",
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
    "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.5-T5-b1",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b1",
-   "pred_unc"
   ],
   [
    "B-mixed-r0.5-T5-b1",
    "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b1",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.5-T5-b1",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b1",
-   "lv"
   ],
   [
    "B-mixed-r0.5-T5-b1",
@@ -515,31 +488,19 @@
   ],
   [
    "B-mixed-r0.5-T5-b1",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.9-T5-b1",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b1",
    "lv"
   ],
   [
-   "B-mixed-r0.9-T5-b1",
-   "llm_unce"
+   "B-mixed-r0.5-T5-b1",
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.9-T5-b1",
-   "pd_lv_temp"
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.9-T5-b1",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.9-T5-b1",
-   "fixed_cloud"
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.9-T5-b1",
@@ -547,31 +508,39 @@
   ],
   [
    "B-mixed-r0.9-T5-b1",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
    "fixed_mist"
   ],
   [
-   "B-mixed-r0.5-T5-b2",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b2",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.5-T5-b2",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b2",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b2",
-   "fixed_mist"
-  ],
-  [
-   "B-mixed-r0.5-T5-b2",
+   "B-mixed-r0.9-T5-b1",
    "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "llmq_unce"
   ],
   [
    "B-mixed-r0.5-T5-b2",
@@ -579,7 +548,63 @@
   ],
   [
    "B-mixed-r0.5-T5-b2",
-   "llm_unce"
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "fixed_fog"
   ],
   [
    "B-mixed-r0.9-T5-b2",
@@ -587,43 +612,19 @@
   ],
   [
    "B-mixed-r0.9-T5-b2",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.9-T5-b2",
-   "pd_lv_temp"
+   "pd_qpu_temp"
   ],
   [
    "B-mixed-r0.5-T5-b3",
-   "llm_unce"
+   "llmq_unce"
   ],
   [
    "B-mixed-r0.5-T5-b3",
-   "fixed_mist"
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.5-T5-b3",
-   "llm_temp"
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.5-T5-b3",
@@ -631,7 +632,19 @@
   ],
   [
    "B-mixed-r0.5-T5-b3",
-   "pred_unc"
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "pd_qlv_temp"
   ],
   [
    "B-mixed-r0.5-T5-b3",
@@ -639,15 +652,23 @@
   ],
   [
    "B-mixed-r0.5-T5-b3",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b3",
-   "pd_lv_temp"
+   "fixed_mist"
   ],
   [
    "B-mixed-r0.9-T5-b3",
-   "llm_temp"
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.9-T5-b3",
@@ -655,11 +676,15 @@
   ],
   [
    "B-mixed-r0.9-T5-b3",
-   "pd_lv_temp"
+   "llmq_unce"
   ],
   [
    "B-mixed-r0.9-T5-b3",
-   "llm_unce"
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "pd_qpu_temp"
   ],
   [
    "B-mixed-r0.9-T5-b3",
@@ -667,15 +692,15 @@
   ],
   [
    "B-mixed-r0.9-T5-b3",
-   "pred_unc"
+   "fixed_fog"
   ],
   [
-   "B-mixed-r0.9-T5-b3",
+   "B-mixed-r0.5-T5-b4",
    "fixed_mist"
   ],
   [
-   "B-mixed-r0.9-T5-b3",
-   "fixed_fog"
+   "B-mixed-r0.5-T5-b4",
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.5-T5-b4",
@@ -683,15 +708,7 @@
   ],
   [
    "B-mixed-r0.5-T5-b4",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b4",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.5-T5-b4",
-   "fixed_fog"
+   "llmq_unce"
   ],
   [
    "B-mixed-r0.5-T5-b4",
@@ -699,23 +716,23 @@
   ],
   [
    "B-mixed-r0.5-T5-b4",
-   "fixed_mist"
+   "q_lv"
   ],
   [
    "B-mixed-r0.5-T5-b4",
-   "llm_unce"
+   "pd_qpu_temp"
   ],
   [
    "B-mixed-r0.5-T5-b4",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b4",
    "fixed_fog"
   ],
   [
-   "B-mixed-r0.9-T5-b4",
-   "lv"
+   "B-mixed-r0.5-T5-b4",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "pd_qlv_temp"
   ],
   [
    "B-mixed-r0.9-T5-b4",
@@ -723,15 +740,15 @@
   ],
   [
    "B-mixed-r0.9-T5-b4",
-   "llm_temp"
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.9-T5-b4",
-   "llm_unce"
+   "q_pred_unc"
   ],
   [
    "B-mixed-r0.9-T5-b4",
-   "pred_unc"
+   "pd_qpu_temp"
   ],
   [
    "B-mixed-r0.9-T5-b4",
@@ -739,26 +756,22 @@
   ],
   [
    "B-mixed-r0.9-T5-b4",
-   "pd_lv_temp"
+   "llmq_unce"
   ],
   [
-   "B-mixed-r0.5-T5-b5",
-   "fixed_mist"
+   "B-mixed-r0.9-T5-b4",
+   "pd_qlv_temp"
   ],
   [
-   "B-mixed-r0.5-T5-b5",
-   "llm_temp"
+   "B-mixed-r0.9-T5-b4",
+   "fixed_fog"
   ],
   [
-   "B-mixed-r0.5-T5-b5",
-   "llm_unce"
+   "B-mixed-r0.9-T5-b4",
+   "q_lv"
   ],
   [
-   "B-mixed-r0.5-T5-b5",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b5",
+   "B-mixed-r0.9-T5-b4",
    "lv"
   ],
   [
@@ -767,31 +780,43 @@
   ],
   [
    "B-mixed-r0.5-T5-b5",
-   "pred_unc"
+   "fixed_fog"
   ],
   [
    "B-mixed-r0.5-T5-b5",
-   "fixed_fog"
+   "lv"
   ],
   [
-   "B-mixed-r0.9-T5-b5",
+   "B-mixed-r0.5-T5-b5",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "llmq_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
    "fixed_mist"
   ],
   [
    "B-mixed-r0.9-T5-b5",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b5",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.9-T5-b5",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b5",
-   "lv"
+   "llmq_temp"
   ],
   [
    "B-mixed-r0.9-T5-b5",
@@ -799,138 +824,34 @@
   ],
   [
    "B-mixed-r0.9-T5-b5",
+   "pd_qlv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "q_pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "q_lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "llmq_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "pd_qpu_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
    "fixed_cloud"
   ],
   [
    "B-mixed-r0.9-T5-b5",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "fixed_mist"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.5-T5-b6",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "fixed_mist"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.9-T5-b6",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.5-T5-b7",
-   "fixed_mist"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "llm_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "llm_unce"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "pred_unc"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "fixed_cloud"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "lv"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "pd_lv_temp"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
-   "fixed_fog"
-  ],
-  [
-   "B-mixed-r0.9-T5-b7",
    "fixed_mist"
   ]
  ],
@@ -959,10 +880,49 @@
   },
   "inflight_weight": 1.0,
   "load_generator": "e06b",
+  "queue_telemetry": true,
   "refresh": "none",
   "warmup_s": 60
  },
+ "hypotheses_dstar": [
+  "H-d1: the paired delay control pd_qpu_temp loses to q_pred_unc by the temporal cost predicted from the measured decision latency (replay: d* ~ 13 ms vs pred_unc)",
+  "H-d2: llmq_* minus pd_* (same delay) estimates the decision effect live; replay predicted it non-negative (no gain) at conventional/temporal levels"
+ ],
  "name": "continuum-v2-B",
- "note": "DRAFT. Provisional rates from historical CPU service times; recompute from session calibration before registration. Requires: cloud VM, queue telemetry (D1), deployed continuum code, approved remote decider for api_* arms.",
- "status": "draft"
+ "note": "DRAFT v2. Queue telemetry implemented (agent --worker-port, flag queue_telemetry), NOT yet deployed on the devices. Provisional rates from historical CPU service times; recompute from session calibration. Requires: cloud VM (D2), deployment of the continuum-v2 code with receipts (D3), calibration of us_per_point per site, blinded variance-based sizing (protocol 5.4) before the number of blocks is frozen. lv (CPU-only, legacy) is kept as the bridge to the historical results.",
+ "optional_arms": {
+  "api_q_temp": {
+   "policy": "llm_v2",
+   "policy_args": {
+    "backend": {
+     "allow_paid": true,
+     "effort": "low",
+     "key_env": "FRESHBIND_ANTHROPIC_API_KEY",
+     "kind": "anthropic",
+     "ledger_campaign": "matrixB-api",
+     "max_output_tokens": 32,
+     "model": "claude-haiku-5-5",
+     "price_in_per_mtok": 0.1,
+     "price_out_per_mtok": 0.5,
+     "structured": true,
+     "thinking": "disabled",
+     "timeout_s": 5.0
+    },
+    "cv2_fallback": "last_value",
+    "llm_fallback": "cv2_last_value",
+    "llm_info": "temporal",
+    "prompt_format": "snapshot"
+   }
+  },
+  "pd_qpu_api": {
+   "policy": "paired_delay",
+   "policy_args": {
+    "base_policy": "cv2_pred_unc",
+    "paired_arm": "api_q_temp"
+   }
+  },
+  "status": "not runnable: needs the API characterisation results, a separately approved ledger campaign 'matrixB-api' and explicit inclusion in `arms`"
+ },
+ "status": "draft",
+ "version": "B-v2 (2026-12-22)"
 }

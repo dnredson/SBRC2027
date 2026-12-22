@@ -41,7 +41,9 @@ class NodeView(object):
     __slots__ = ("name", "speed", "slots", "rtt_ms", "us_per_point", "last_cpu", "sample_ts", "recv_ts", "seq", "history", "ewma",
                  "inflight", "truth_cpu", "truth_ts", "hist8", "hist8_t", "interval", "local",
                  # observation store (selective refresh): provenance of (last_cpu, sample_ts)
-                 "sample_seq", "obs_source", "obs_id", "obs_uses", "probe_addr")
+                 "sample_seq", "obs_source", "obs_id", "obs_uses", "probe_addr",
+                 # continuum-v2 queue telemetry (worker-reported, via the agent push): None when not deployed
+                 "queue", "queue_ts", "hist_queue", "hist_queue_t", "qtel")
 
     def __init__(self, name, speed=1.0, slots=1, rtt_ms=0.0, us_per_point=None):
         self.name, self.speed, self.slots = name, float(speed), max(1, int(slots))
@@ -54,6 +56,8 @@ class NodeView(object):
         self.truth_cpu = self.truth_ts = None
         self.hist8, self.hist8_t, self.interval, self.local = [], [], None, None
         self.sample_seq, self.obs_source, self.obs_id, self.obs_uses, self.probe_addr = None, None, None, 0, None
+        self.queue = self.queue_ts = self.qtel = None
+        self.hist_queue, self.hist_queue_t = [], []
 
     def msg_features(self):
         h = self.history
@@ -97,7 +101,7 @@ class Policy(object):
                 cost = 1.0 / (n.speed * max(EPS, 1.0 - u / 100.0))
             detail[n.name] = dict(u_hat=round(u, 3), cost=round(cost, 5),
                                   age_s=None if n.sample_ts is None else round(now - n.sample_ts, 4),
-                                  last_cpu=n.last_cpu, inflight=n.inflight)
+                                  last_cpu=n.last_cpu, inflight=n.inflight, queue=n.queue)
             if best_cost is None or cost < best_cost - 1e-12:
                 best, best_cost = [n], cost
             elif abs(cost - best_cost) <= 1e-12:
@@ -253,7 +257,7 @@ class UncertaintyAware(Policy):
             cost = expected_cost(center, r, cost_fn=fn)
             detail[n.name] = dict(center=round(center, 3), r=round(r, 3), cost=round(cost, 5),
                                   age_s=None if n.sample_ts is None else round(now - n.sample_ts, 4),
-                                  last_cpu=n.last_cpu, inflight=n.inflight)
+                                  last_cpu=n.last_cpu, inflight=n.inflight, queue=n.queue)
             if best_cost is None or cost < best_cost - 1e-12:
                 best, best_cost = [n], cost
             elif abs(cost - best_cost) <= 1e-12:
