@@ -1,0 +1,38 @@
+{
+ "exploratory": true,
+ "finished": 1797955581.9011698,
+ "ledger": {
+  "budget": 0.5,
+  "calls": 0,
+  "max_calls": 681,
+  "outstanding_usd": 0,
+  "per_min": 60,
+  "remaining_usd": 0.5,
+  "spent_usd": 0,
+  "states": {
+   "released": 1
+  },
+  "status": "active",
+  "stop_reason": null
+ },
+ "mock": false,
+ "models": {
+  "claude-haiku-5-5": {
+   "api_version": "2026-10-21",
+   "budget_usd": 0.0,
+   "effort": "low",
+   "enabled": true,
+   "kind": "anthropic",
+   "max_output_tokens": 32,
+   "model": "claude-haiku-5-5",
+   "price_in_per_mtok": 0.1,
+   "price_out_per_mtok": 0.5,
+   "structured": true,
+   "thinking": "disabled"
+  }
+ },
+ "ollama_version": null,
+ "provider": "anthropic",
+ "session": "probe",
+ "snapshots": "data/continuum_v2/snapshots/bench.json"
+}

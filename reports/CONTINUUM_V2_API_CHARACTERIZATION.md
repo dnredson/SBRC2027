@@ -82,3 +82,66 @@ Também houve uma execução simulada via CLI no scratchpad: 370 chamadas confir
 - A latência vale para o caminho LuffyUB → `api.anthropic.com` naquele horário e rede. A variação por horário é amostrada em H-slot, mas não por região.
 - Prompts curtos (~300–600 tokens): o cache de prompt (mínimo de 512 tokens no Haiku 5.5) não entra no desenho.
 - Os snapshots formam um conjunto de **caracterização** balanceado e selecionado, não uma carga representativa, como no benchmark local.
+
+## Terceira etapa (22/12/2026): chamada real de integração e pré-registro
+
+### Chamada de integração autorizada
+
+- **Execução:** `FRESHBIND_ALLOW_PAID_API=1 python3 experiments/continuum_v2/api_campaign.py probe --live`, que agora passa pelo
+  ledger persistente. A campanha `api-char-v1` tem teto de US$ 0,50 **incluindo esta chamada** e no máximo 681 chamadas
+  (680 + 1 sonda).
+- **Credencial:** veio exclusivamente de `key_store`. Não houve leitura direta do arquivo nem impressão de variáveis.
+- **Requisição:**
+  - modelo `claude-haiku-5-5`, `anthropic-version: 2026-10-21` (a versão atual);
+  - `thinking: disabled`, `output_config.effort: low`, `output_config.format` (json_schema), `max_tokens` 32;
+  - prompt sintético `s0000/temporal` do benchmark.
+- **Resultado: HTTP 400 `invalid_request_error`**, "Your credit balance is too low to access the Anthropic API".
+  - Latência da resposta: 399 ms.
+  - Por ser HTTP 400, o ledger classificou a chamada como **não cobrada** e liberou a reserva: gasto US$ 0, 0 chamadas
+    contabilizadas, estado `released`.
+  - Registro: `data/continuum_v2/api_char/probe/` (sem segredos; `request-id` ausente nessa resposta).
+
+**O que foi e o que não foi verificado:**
+
+| Item | Situação |
+|---|---|
+| Autenticação | **Provável, não comprovada.** Uma chave inválida resulta em 401 `authentication_error`. Aqui a recusa foi por saldo, o que indica chave reconhecida. Não tratamos isso como prova de que o corpo seria aceito. |
+| Validade da resposta, tokens, latência de inferência | **não verificados** (sem resposta de modelo) |
+| Contabilização financeira | **verificada no caminho de falha:** reserva → HTTP 400 → liberação, gasto 0. O caminho de sucesso (commit com `usage`) segue verificado apenas com transporte simulado. |
+| Compatibilidade de `output_config` e `thinking` com 2026-10-21 | **não verificada**: a recusa por saldo pode ocorrer antes da validação do corpo |
+| Limite de gasto do workspace e recarga automática | **não confirmados.** Não há como consultá-los sem chave de administrador. Exige confirmação no Console. |
+
+**Consequência:** a condição autorizada ("se o teste passar e o limite do workspace estiver confirmado") **não foi
+satisfeita**. **A campanha de 680 chamadas não foi iniciada.** Nenhuma nova chamada paga foi tentada.
+
+Para destravar, cabe ao pesquisador:
+1. adicionar crédito à organização da API (o Console indica mínimo de US$ 5);
+2. fixar no Console um limite de gasto do workspace ≤ US$ 0,50, se possível;
+3. manter a recarga automática desligada.
+
+Depois disso, uma nova sonda (1 chamada, dentro do mesmo teto) decide se a campanha roda.
+
+### Pré-registro
+
+- `configs/continuum_v2/api_campaign.draft.json` está com status `preregistered` desde 22/12/2026,
+  SHA-256 `c6812eff69c7114dd62926f8686c37ddbbda60cafb7d88c605a84a8779a8171d`.
+- O comando `plan` se recusa a regenerar um plano que não esteja em rascunho, e `run` exige status `approved`. Assim, o
+  pré-registro congela o desenho sem autorizar a execução.
+- Conteúdo congelado: células, prompts (idênticos ao benchmark local), ordem, limites, versão da API, teto de US$ 0,50 e
+  agenda proposta.
+- A análise é a mesma de `analyze_bench.py`: latência ponta a ponta e TTFT por célula, decomposição warm/conc, taxa de
+  rótulos válidos, custo por chamada a partir de `usage` e confronto com o ledger.
+
+### Agenda proposta para variabilidade temporal (H-slot, 60 chamadas por sessão)
+
+Horários em BRT (UTC−3), em dias distintos, com pelo menos 4 h de intervalo:
+
+| Sessão | Horário (BRT) | Horário (UTC) | Contexto esperado | Células |
+|---|---|---|---|---|
+| S1 | 20:00–21:00 | 23:00 | tarde nos EUA | todas as obrigatórias |
+| S2 | 11:00–12:00 do dia útil seguinte | 14:00 | manhã na costa leste dos EUA e tarde na Europa (provável pico) | H-slot |
+| S3 | 03:00–04:00 do dia seguinte | 06:00 | madrugada nos EUA (provável vale) | H-slot |
+
+- Evitar 24–26/12 e 31/12–01/01. Se não for possível, registrar o feriado como covariável.
+- Com três janelas de um dia cada, o resultado é **descritivo**: mostra a amplitude da variação, mas não permite
+  afirmar periodicidade diária.

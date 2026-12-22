@@ -78,6 +78,7 @@ class PersistentHTTPS(object):
         import http.client
         self._http = http.client
         self.host, self.conn, self.last_new_connection, self.connections = host, None, None, 0
+        self.last_request_id = None          # provider request id (for billing reconciliation; not a secret)
         self._lock = threading.Lock()
 
     def __call__(self, url, body, headers, timeout, stream=False):
@@ -103,10 +104,17 @@ class PersistentHTTPS(object):
                 self.conn = None
                 raise
             self.last_new_connection = new
+            self.last_request_id = resp.getheader("request-id")
             wall = _now() - t0
         if resp.status >= 300:
             import io
-            raise urllib.error.HTTPError(url, resp.status, resp.reason, resp.headers, io.BytesIO(b""))
+            err = urllib.error.HTTPError(url, resp.status, resp.reason, resp.headers, io.BytesIO(b""))
+            try:                              # provider error type/message only (never echoes credentials)
+                e = json.loads(payload.decode()).get("error") or {}
+                err.api_error = "%s: %s" % (e.get("type"), str(e.get("message"))[:160])
+            except Exception:
+                err.api_error = None
+            raise err
         return [], None, json.loads(payload.decode()), wall
 
     def close(self):
@@ -255,7 +263,10 @@ class RemoteBackend(object):
                 label, reason = None, "incomplete_or_refused"
             res.update(label=label, reason=reason, wall_ms=wall * 1e3, ttft_ms=None,
                        prompt_tokens=tin, output_tokens=tout, cost_usd=c,
-                       new_connection=getattr(self.transport, "last_new_connection", None))
+                       new_connection=getattr(self.transport, "last_new_connection", None),
+                       request_id=getattr(self.transport, "last_request_id", None),
+                       stop_reason=final.get("stop_reason"), served_model=final.get("model"),
+                       usage_raw=final.get("usage"))
             if label is None:
                 res["raw"] = (text or "")[:200]          # synthetic routing answer, kept to audit invalid output
         except Exception as exc:
@@ -264,6 +275,7 @@ class RemoteBackend(object):
             billed = "unknown"
             if isinstance(exc, urllib.error.HTTPError):
                 error = "http_%d" % exc.code
+                res["api_error"] = getattr(exc, "api_error", None)
                 billed = "no" if exc.code in _ledger.NOT_BILLED_HTTP else "unknown"
                 exc.close()
             elif isinstance(getattr(exc, "reason", exc), (ConnectionRefusedError, socket.gaierror)):
@@ -298,17 +310,17 @@ class AnthropicBackend(RemoteBackend):
     THINKING = ("auto", "disabled", "adaptive", "omit")
     EFFORT = (None, "low", "medium", "high", "xhigh", "max")
 
-    def __init__(self, model, key_env, thinking="auto", effort=None, **kw):
+    def __init__(self, model, key_env, thinking="auto", effort=None, api_version="2023-06-01", **kw):
         """thinking: 'auto' keeps the original rule (Haiku 5.5: disabled; others: field omitted), 'disabled',
         'adaptive' or 'omit'.  Sonnet/Opus 5.6 reject 'disabled' (400) and think by default, so they need a
         max_output_tokens large enough for thinking + answer.  effort: output_config.effort (None = default)."""
         if thinking not in self.THINKING or effort not in self.EFFORT:
             raise ValueError("thinking/effort")
         RemoteBackend.__init__(self, model, key_env, **kw)
-        self.thinking, self.effort = thinking, effort
+        self.thinking, self.effort, self.api_version = thinking, effort, api_version
 
     def describe(self):
-        return dict(RemoteBackend.describe(self), thinking=self.thinking, effort=self.effort,
+        return dict(RemoteBackend.describe(self), thinking=self.thinking, effort=self.effort, api_version=self.api_version,
                     structured=self.structured, max_output_tokens=self.max_out)
 
     def request(self, prompt, key):
@@ -326,7 +338,7 @@ class AnthropicBackend(RemoteBackend):
             oc["effort"] = self.effort
         if oc:
             body["output_config"] = oc
-        return self.URL, body, {"x-api-key": key, "anthropic-version": "2023-06-01"}
+        return self.URL, body, {"x-api-key": key, "anthropic-version": self.api_version}
 
     @staticmethod
     def parse(final):

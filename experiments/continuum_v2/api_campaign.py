@@ -48,6 +48,9 @@ EXPECTED_THINK_OUT = 400          # assumption for the expected (not bound) cost
 # USD per MTok, standard API, prompts < 100k tokens, checked 22/12/2026 on the official pricing page.
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.00, 10.00)}
 
+API_VERSION = "2026-10-21"        # current API version; no sampling parameters are sent (removed in it)
+BUDGET_CAP_USD = 0.50             # researcher's cap for the whole campaign INCLUDING the integration probe
+PROBE_CALLS = 1
 HAIKU = dict(model="claude-haiku-5-5", thinking="disabled", effort="low", structured=True, max_out=32)
 CELLS = [
     dict(HAIKU, cell="H-cold", phase="cold", infos=["conventional"], n=10, conn="new", pace_s=20.0,
@@ -97,6 +100,7 @@ def backend_for(cell, transport=None, ledger=None, campaign=None, allow_paid=Fal
     pin, pout = PRICES[cell["model"]]
     return deciders.AnthropicBackend(
         cell["model"], key_env="FRESHBIND_ANTHROPIC_API_KEY", thinking=cell["thinking"], effort=cell["effort"],
+        api_version=API_VERSION,
         structured=cell["structured"], max_output_tokens=cell["max_out"], price_in_per_mtok=pin,
         price_out_per_mtok=pout, timeout_s=30.0, allow_paid=allow_paid,
         transport=transport, ledger=ledger, campaign=campaign)
@@ -149,19 +153,21 @@ def build_plan():
             total_exp += exp
             total_calls += n
     opt = [c for c in cells if c.get("optional")]
-    budget = math.ceil(1.5 * total_bound * 20) / 20.0            # 50 % over the bound, rounded up to $0.05
+    budget = BUDGET_CAP_USD                                       # set by the researcher (22/12/2026)
+    assert total_bound <= budget
     return dict(
         name=CAMPAIGN, status="draft", exploratory=True, confirmatory=False,
         created="2026-12-22", snapshots=SNAPS, snapshots_sha256=digest, snapshot_seed=data["seed"],
         prompt_levels=list(S.INFO_LEVELS), schema=deciders.SCHEMA, endpoint="https://%s/v1/messages" % HOST,
-        anthropic_version="2023-06-01", prices_usd_per_mtok=PRICES,
+        anthropic_version=API_VERSION, prices_usd_per_mtok=PRICES,
         prices_checked="2026-12-22 https://platform.claude.com/docs/en/about-claude/pricing",
         cells=cells,
         totals=dict(calls_required=total_calls, bound_usd_required=round(total_bound, 4),
                     expected_usd_required=round(total_exp, 4),
                     calls_optional=sum(c["calls"] for c in opt),
                     bound_usd_optional=round(sum(c["bound_usd"] for c in opt), 4)),
-        ledger=dict(campaign=CAMPAIGN, budget_usd=budget, max_calls=total_calls, max_calls_per_min=60,
+        ledger=dict(campaign=CAMPAIGN, budget_usd=budget, max_calls=total_calls + PROBE_CALLS, max_calls_per_min=60,
+                    probe_calls=PROBE_CALLS, no_auto_recharge=True,
                     note="optional cells need ledger.resume() with a higher, separately approved limit"),
         estimate_method=("bound: UTF-8 bytes + 512 input tokens and the full max_tokens output per call "
                          "(RemoteBackend.estimate, what the ledger reserves); expected: Qwen token counts "
@@ -170,6 +176,17 @@ def build_plan():
                                 "Console workspace spend limit set at or below the ledger budget",
                                 "one probe (claude_access probe --live) answered mode=live, reason=ok"],
                       approved_by=None, approved_at=None),
+        schedule=dict(
+            note="proposed 22/12/2026; times in America/Sao_Paulo (UTC-3); S1/S2/S3 on distinct days, >= 4 h apart",
+            S1=dict(when="first business day after the gates pass, 20:00-21:00 BRT (23:00 UTC: US afternoon)",
+                    cells=["H-cold", "H-warm", "H-free", "H-conc4", "H-think", "H-slot"]),
+            S2=dict(when="next business day, 11:00-12:00 BRT (14:00 UTC: US-East morning + EU afternoon, likely peak)",
+                    cells=["H-slot"]),
+            S3=dict(when="following day, 03:00-04:00 BRT (06:00 UTC: US night, likely off-peak)", cells=["H-slot"]),
+            avoid="24-26/12 and 31/12-01/01 (holiday traffic is atypical); if unavoidable, record it as a covariate",
+            analysis="H-slot latency by session: median and p95 with bootstrap CI; Kruskal-Wallis across S1-S3 "
+                     "is descriptive only (3 slots, 1 day each: no claim about daily periodicity)"),
+        analysis_plan="reports/CONTINUUM_V2_API_CHARACTERIZATION.md (sections 'Análise' and 'Pré-registro')",
         free_preflight=("optional and also gated: /v1/messages/count_tokens (free, rate-limited) on every prompt "
                         "to replace the bound by exact input counts; it still sends the synthetic prompts out"))
 
@@ -294,12 +311,51 @@ def run(plan, session, cells, out, ledger, mock=False, mock_fail_every=0, log=pr
     return sess_meta
 
 
+def probe(plan, a):
+    """One real call (authorised 22/12/2026): Haiku 5.5, bench snapshot s0000 at the temporal level, the
+    H-warm request shape, current API version, through the persistent ledger (counts toward the cap)."""
+    if os.environ.get("FRESHBIND_ALLOW_PAID_API") != "1":
+        raise SystemExit("BLOCKED: FRESHBIND_ALLOW_PAID_API=1 not set in this process")
+    L = plan["ledger"]
+    led = Ledger(a.ledger) if a.ledger else Ledger()
+    led.open(L["campaign"], L["budget_usd"], L["max_calls"], L["max_calls_per_min"], meta=dict(plan=PLAN))
+    led.recover(L["campaign"])
+    data, _ = load_snapshots()
+    snap = data["snapshots"][0]
+    prompt = prompt_for(snap, "temporal")
+    cell = dict(CELLS[1])
+    t = deciders.PersistentHTTPS(HOST)
+    be = backend_for(cell, t, led, L["campaign"], allow_paid=True)
+    t0 = time.perf_counter()
+    res = be.decide(prompt, request_key="probe/integration-1")
+    total_ms = (time.perf_counter() - t0) * 1e3
+    t.close()
+    rec = dict(res, model=cell["model"], phase="probe", info="temporal", snap=snap["id"], rep=0, cell="probe",
+               session="probe", key="probe/integration-1", window={}, provider="anthropic", total_call_ms=total_ms,
+               expected_label_lv=ST.last_value(snap)[0], oracle_label=S.oracle_label(snap),
+               prompt_chars=len(prompt), api_version=API_VERSION)
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, "calls.jsonl"), "a") as f:
+        f.write(json.dumps(rec, sort_keys=True) + "\n")
+    st = led.status(L["campaign"])
+    with open(os.path.join(a.out, "session.json"), "w") as f:
+        json.dump(dict(provider="anthropic", ollama_version=None, snapshots=SNAPS, models={cell["model"]: be.describe()},
+                       session="probe", exploratory=True, mock=False, ledger=st, finished=time.time()), f, indent=1,
+                  sort_keys=True)
+    print(json.dumps(dict(result=rec, ledger=st), indent=1, sort_keys=True))
+    return 0 if res.get("label") and res.get("cost_usd") is not None else 4
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("plan")
     ol = sub.add_parser("open-ledger")
     ol.add_argument("--ledger", default=None)
+    pr = sub.add_parser("probe", help="ONE authorised integration call through the persistent ledger")
+    pr.add_argument("--live", action="store_true", required=True)
+    pr.add_argument("--ledger", default=None)
+    pr.add_argument("--out", default=os.path.join(ROOT, "data/continuum_v2/api_char/probe"))
     for name in ("status", "stop"):
         sp = sub.add_parser(name)
         sp.add_argument("--ledger", default=None)
@@ -331,6 +387,8 @@ def main():
         return 0
     with open(PLAN) as f:
         plan = json.load(f)
+    if a.cmd == "probe":
+        return probe(plan, a)
     if a.cmd == "open-ledger":
         if plan["status"] != "approved":
             raise SystemExit("plan is %s: approval required" % plan["status"])

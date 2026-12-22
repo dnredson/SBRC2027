@@ -1,8 +1,14 @@
 {
- "anthropic_version": "2023-06-01",
+ "analysis_plan": "reports/CONTINUUM_V2_API_CHARACTERIZATION.md (sections 'An\u00e1lise' and 'Pr\u00e9-registro')",
+ "anthropic_version": "2026-10-21",
  "approval": {
   "approved_at": null,
   "approved_by": null,
+  "gate_status": {
+   "auto_recharge": "must stay disabled",
+   "probe": "FAILED 22/12/2026: HTTP 400 invalid_request_error 'credit balance too low' (not billed, ledger released)",
+   "workspace_limit": "NOT CONFIRMED"
+  },
   "required": [
    "researcher approval of this plan (status -> approved)",
    "Console workspace spend limit set at or below the ledger budget",
@@ -177,13 +183,16 @@
  "exploratory": true,
  "free_preflight": "optional and also gated: /v1/messages/count_tokens (free, rate-limited) on every prompt to replace the bound by exact input counts; it still sends the synthetic prompts out",
  "ledger": {
-  "budget_usd": 0.2,
+  "budget_usd": 0.5,
   "campaign": "api-char-v1",
-  "max_calls": 680,
+  "max_calls": 681,
   "max_calls_per_min": 60,
-  "note": "optional cells need ledger.resume() with a higher, separately approved limit"
+  "no_auto_recharge": true,
+  "note": "optional cells need ledger.resume() with a higher, separately approved limit",
+  "probe_calls": 1
  },
  "name": "api-char-v1",
+ "preregistered_at": "2026-12-22",
  "prices_checked": "2026-12-22 https://platform.claude.com/docs/en/about-claude/pricing",
  "prices_usd_per_mtok": {
   "claude-haiku-5-5": [
@@ -200,6 +209,34 @@
   "temporal",
   "uncertainty"
  ],
+ "schedule": {
+  "S1": {
+   "cells": [
+    "H-cold",
+    "H-warm",
+    "H-free",
+    "H-conc4",
+    "H-think",
+    "H-slot"
+   ],
+   "when": "first business day after the gates pass, 20:00-21:00 BRT (23:00 UTC: US afternoon)"
+  },
+  "S2": {
+   "cells": [
+    "H-slot"
+   ],
+   "when": "next business day, 11:00-12:00 BRT (14:00 UTC: US-East morning + EU afternoon, likely peak)"
+  },
+  "S3": {
+   "cells": [
+    "H-slot"
+   ],
+   "when": "following day, 03:00-04:00 BRT (06:00 UTC: US night, likely off-peak)"
+  },
+  "analysis": "H-slot latency by session: median and p95 with bootstrap CI; Kruskal-Wallis across S1-S3 is descriptive only (3 slots, 1 day each: no claim about daily periodicity)",
+  "avoid": "24-26/12 and 31/12-01/01 (holiday traffic is atypical); if unavoidable, record it as a covariate",
+  "note": "proposed 22/12/2026; times in America/Sao_Paulo (UTC-3); S1/S2/S3 on distinct days, >= 4 h apart"
+ },
  "schema": {
   "additionalProperties": false,
   "properties": {
@@ -220,7 +257,7 @@
  "snapshot_seed": 1,
  "snapshots": "data/continuum_v2/snapshots/bench.json",
  "snapshots_sha256": "6465f1d5f19b16a959d3762d64f7f73d371163ebb1785542468b8d2719a39e1e",
- "status": "draft",
+ "status": "preregistered",
  "totals": {
   "bound_usd_optional": 0.7904,
   "bound_usd_required": 0.1245,
