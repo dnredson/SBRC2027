@@ -6,15 +6,20 @@ provider-reported token counts and timings, and whether the fallback decided.
 
 Remote APIs are OFF by default.  A RemoteBackend refuses to send anything unless all three hold:
   allow_paid=True in code, FRESHBIND_ALLOW_PAID_API=1 in the environment, and a positive budget;
-the API key is read from the named environment variable only at that point and is never logged.
+only then may Anthropic read the project key from a private file if its dedicated variable is absent.
 Tests use an injected transport and never open a socket.
 """
 import json
 import os
+import math
+import socket
+import threading
+import urllib.error
 import time
 import urllib.request
 
 from freshbind.continuum.snapshot import parse_choice
+from freshbind.continuum import key_store
 
 SCHEMA = {"type": "object", "properties": {"site": {"type": "string", "enum": ["A", "B", "C"]}},
           "required": ["site"], "additionalProperties": False}
@@ -28,13 +33,22 @@ def _now():
     return time.perf_counter()
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def http_json(url, body, headers, timeout, stream=False):
     """Default transport.  Returns (text_chunks, ttft_s or None, final_obj, wall_s)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=dict(headers, **{
         "Content-Type": "application/json"}))
     t0 = _now()
     ttft, chunks, final, thinking = None, [], None, 0
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    # Do not forward provider credentials to redirect destinations.
+    opener = (urllib.request.build_opener(_NoRedirect()).open
+              if any(h.lower() in ("x-api-key", "authorization") for h in headers)
+              else urllib.request.urlopen)
+    with opener(req, timeout=timeout) as resp:
         if not stream:
             final = json.loads(resp.read().decode())
         else:
@@ -110,10 +124,14 @@ class RemoteBackend(object):
         self.price_in, self.price_out = price_in_per_mtok, price_out_per_mtok
         self.transport, self.max_out = transport, max_output_tokens
         self.spent = 0.0
+        self.reserved = 0.0
+        self._budget_lock = threading.Lock()
 
     def _enabled(self):
-        return (self.allow_paid and os.environ.get("FRESHBIND_ALLOW_PAID_API") == "1" and self.budget > 0
-                and self.price_in is not None and self.price_out is not None)
+        return (self.allow_paid and os.environ.get("FRESHBIND_ALLOW_PAID_API") == "1" and all(
+            type(v) in (int, float) and math.isfinite(v) and v > 0
+            for v in (self.budget, self.price_in, self.price_out))
+            and type(self.max_out) is int and self.max_out > 0)
 
     def describe(self):
         return dict(kind=self.kind, model=self.model, enabled=self._enabled(), budget_usd=self.budget,
@@ -125,6 +143,11 @@ class RemoteBackend(object):
         if not self._enabled():
             raise PaidAPIDisabled("paid API disabled (needs allow_paid, FRESHBIND_ALLOW_PAID_API=1, budget, prices)")
         key = os.environ.get(self.key_env)
+        if self.kind == "anthropic" and self.key_env == key_store.ENV:
+            try:
+                return key_store.load_file() if key is None else key_store.valid(key)
+            except (key_store.KeyProblem, OSError):
+                raise PaidAPIDisabled("run python3 -m experiments.continuum_v2.claude_access check") from None
         if not key:
             raise PaidAPIDisabled("missing key in %s" % self.key_env)
         return key
@@ -135,26 +158,41 @@ class RemoteBackend(object):
         return (tin * self.price_in + tout * self.price_out) / 1e6
 
     def decide(self, prompt):
+        key = self._key()
         res = DecisionResult(backend=self.kind, model=self.model, timeout=False, error=None)
+        mock = getattr(self.transport, "is_mock", False)
+        # Conservative per-instance estimate for small ASCII routing prompts, not a billing cap.
+        # Failed/ambiguous calls retain their reservation. Never retry or share a key via logs.
+        reserve = 0.0 if mock else self.cost(len(prompt.encode("utf8")) + 512, self.max_out)
+        with self._budget_lock:
+            if not mock and self.spent + self.reserved + reserve > self.budget:
+                raise PaidAPIDisabled("insufficient estimated budget for next request")
+            self.reserved += reserve
+        start = _now()
         try:
-            key = self._key()
-            if not getattr(self.transport, "is_mock", False) and self.spent >= self.budget:
-                raise PaidAPIDisabled("budget exhausted")
             url, body, headers = self.request(prompt, key)
             _, _, final, wall = self.transport(url, body, headers, self.timeout, False)
-        except PaidAPIDisabled:
-            raise
+            text, tin, tout = self.parse(final)
+            if not all(type(n) is int and n >= 0 for n in (tin, tout)):
+                raise ValueError("missing usage")
+            c = self.cost(tin, tout)
+            with self._budget_lock:
+                self.reserved -= reserve
+                if c is not None:
+                    self.spent += c
+            label, reason = parse_choice(text)
+            if self.kind == "anthropic" and final.get("stop_reason") not in (None, "end_turn"):
+                label, reason = None, "incomplete_or_refused"
+            res.update(label=label, reason=reason, wall_ms=wall * 1e3, ttft_ms=None,
+                       prompt_tokens=tin, output_tokens=tout, cost_usd=c)
         except Exception as exc:
-            res.update(label=None, reason="timeout" if "timed out" in repr(exc).lower() else "transport_error",
-                       timeout="timed out" in repr(exc).lower(), error=repr(exc)[:200])
-            return res
-        text, tin, tout = self.parse(final)
-        label, reason = parse_choice(text)
-        c = self.cost(tin, tout)
-        if c is not None:
-            self.spent += c
-        res.update(label=label, reason=reason, raw=(text or "")[:200], wall_ms=wall * 1e3, ttft_ms=None,
-                   prompt_tokens=tin, output_tokens=tout, cost_usd=c)
+            timed_out = isinstance(getattr(exc, "reason", exc), (TimeoutError, socket.timeout))
+            error = "timeout" if timed_out else "transport_or_response_error"
+            if isinstance(exc, urllib.error.HTTPError):
+                error = "http_%d" % exc.code
+                exc.close()
+            res.update(label=None, reason=error, timeout=timed_out, error=error,
+                       wall_ms=(_now() - start) * 1e3)
         return res
 
 
@@ -180,8 +218,10 @@ class AnthropicBackend(RemoteBackend):
     URL = "https://api.anthropic.com/v1/messages"
 
     def request(self, prompt, key):
-        body = dict(model=self.model, max_tokens=self.max_out, temperature=0,
+        body = dict(model=self.model, max_tokens=self.max_out,
                     messages=[dict(role="user", content=prompt)])
+        if self.model == "claude-haiku-5-5":
+            body["thinking"] = {"type": "disabled"}
         return self.URL, body, {"x-api-key": key, "anthropic-version": "2023-06-01"}
 
     @staticmethod
