@@ -1,6 +1,8 @@
 # FreshBind — SBRC 2027
 
-**Working title:** Volatility-Aware Service Binding under Stale Telemetry in the IoT Computing Continuum.
+> **Revisão de escopo de 22/12.** [Resultados recalculados, inventário das campanhas afetadas e plano de repetição](reports/SITE_REPLICATION.md). O identificador histórico `cloud-luffyub` corresponde à CPU do desktop local com atraso artificial nas rotas fixas. A GPU R9700 foi usada em testes separados do decisor. Não há medida de execução do serviço agrícola em nuvem. As recomendações históricas de avanço ficam suspensas até validar o ambiente novo.
+
+**Working title** — Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum.
 
 Research project initiated 2026-12-03. Target: SBRC 2027; results and novelty are not yet established.
 
@@ -17,4 +19,4 @@ E0: single-node telemetry pilot; E1: binding characterization; E2: risk modeling
 - `experiments/e0/`: pilot protocol, collector and offline analysis.
 - Future manuscript and experimental campaigns will be separated.
 
-No experimental results yet. See protocol for assumptions and limitations.
+See [project state](PROJECT_STATE.md) for completed experiments and scope limitations.
