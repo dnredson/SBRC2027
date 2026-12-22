@@ -1,55 +1,51 @@
-\section{Uncertainty-Aware Service Binding}
+\section{From Queue Estimates to Binding Cost}
 \label{sec:freshbind}
 
-\subsection{System Architecture}
-\label{subsec:architecture}
-The proposed approach separates resource monitoring, uncertainty estimation, and request dispatching. Monitoring agents periodically report timestamped resource observations to a controller. The controller maintains the latest received observation for each worker and, where available, a bounded history of previous observations. A lightweight estimator quantifies the expected discrepancy between the reported utilization and the utilization at the intended dispatch time. The binding mechanism combines this estimate with information about worker capacity, outstanding requests, and communication costs. Workers expose preinstalled instances of the same application service; binding selects an instance for an individual request rather than migrating a running service.
+\subsection{Objective and one-step reference}
 
-Figure~\ref{fig:architecture} illustrates the separation between the monitoring and request-dispatch paths. The uncertainty estimator operates at the controller and does not require an additional remote inference service.
-
-\begin{figure}[ht]
-\centering
-\resizebox{\linewidth}{!}{\input{figures/architecture}}
-\caption{Conceptual binding architecture. The cloud tier illustrates a possible deployment beyond the local testbed. Dashed arrows represent telemetry updates, and solid arrows represent request dispatch or internal processing.}
-\label{fig:architecture}
-\end{figure}
-
-\subsection{System and Problem Model}
-\label{subsec:system-model}
-Let $\mathcal{N}_s$ denote the set of workers eligible to execute service $s$. At decision time $t_d$, the controller has access to the most recent received utilization observation $u_i(s_i)$ of worker $i$, generated at time $s_i$, and its available observation history $\mathcal{H}_i(t_d)$. CPU utilization is expressed on a scale from 0 to 100. Let $\widehat{t}_a$ denote the estimated application time of the decision. The anticipated effective age is
+For a request with deadline $D$, let $L_i$ be the end-to-end time if the controller immediately dispatches to site $i$. It includes transport, waiting and execution. We use milliseconds throughout and charge each millisecond beyond the deadline twice in total,
 \begin{equation}
- \widehat{a}_i=\max(0,\widehat{t}_a-s_i).
- \label{eq:anticipated-age}
+ J_i=g_D(L_i)=L_i+\max(0,L_i-D).
+ \label{eq:cost}
 \end{equation}
-Unlike the realized effective age in Eq.~\ref{eq:effective-age}, this quantity must be estimated using only information available at decision time.
+For blocking decisions, the request's elapsed time includes the controller delay and the service conditions at the later dispatch time. The cost function is increasing. The worker with the shortest realized completion time therefore minimizes realized cost for a given request.
 
-The resource state is not assumed to be known instantaneously. Moreover, equal utilization percentages on different workers do not imply equal processing capacities. Service-specific capacity estimates obtained during calibration are therefore required to translate resource observations into comparable execution-cost estimates.
+The one-step oracle has cost $O=\mathbb{E}[\min_i J_i]$. It knows the realized outcome of each immediate choice on a given history. The best fixed site in hindsight has cost $F=\min_i\mathbb{E}[J_i]$. The gap $G=F-O$ quantifies the retrospective opportunity to switch sites. Even an unpredictable fluctuation can increase $G$. An operator can exploit only the part that can be predicted from the available reports.
 
-\subsection{Telemetry Risk Estimation}
-\label{subsec:risk-estimation}
-The target of the estimator is the conditional expected absolute error of a held resource observation:
+For example, suppose two workers would finish in 20 and 80\,ms, with a 200\,ms deadline. Predictions of 70 and 130\,ms give a mean absolute error of 50\,ms and select the faster site. Predictions of 51 and 49\,ms reduce the error to 31\,ms but reverse the ranking, costing the request an additional 60\,ms.
+
+\subsection{Separating information from prediction}
+
+Fix a distribution of requests, system histories and immediate outcomes. Let $\mathcal I_k(\ell)$ represent the information available under reporting scheme $k$ at context age $\ell$. This information includes the request attributes known to the rule. Define the best attainable one-step cost under that information by
 \begin{equation}
- r_i=\mathbb{E}\left[
- |u_i(t_a)-u_i(s_i)| \mid \mathcal{I}_i(t_d)
- \right],
- \label{eq:expected-risk}
+ B_k(\ell)=\mathbb{E}\!\left[\min_i
+     \mathbb{E}[J_i\mid\mathcal I_k(\ell)]\right].
+ \label{eq:bayes}
 \end{equation}
-where $\mathcal{I}_i(t_d)$ denotes the information available to the controller at decision time. A supervised estimator approximates this quantity using the anticipated age, the last observed utilization, and optionally causal descriptors of the observation history.
+The conditional expectation applies to the penalized cost. Applying the deadline penalty to a mean response time may underestimate expected cost when response times cross the deadline.
 
-The candidate learning-based estimator uses gradient-boosted regression trees. Its current compact configuration takes age and the last observed CPU utilization as inputs. Historical features are investigated separately through ablation rather than assumed to improve prediction. A statistical lookup estimator provides a lightweight alternative, while an age-only estimator isolates the contribution of additional resource information. The models are trained using exploratory traces and must be evaluated on independent physical campaigns before claims of generalization can be made.
+Suppose scheme 1 retains the information of scheme 0 and adds fields at the same age $\ell_0$. An optimal rule can ignore those fields, so their value is $V=B_0(\ell_0)-B_1(\ell_0)\geq 0$. This argument requires nested information. If a larger message forces a lower update frequency, the two streams need not satisfy that requirement.
 
-The predicted error is a nonnegative estimate of expected absolute deviation, not a confidence interval, a signed prediction of future utilization, or a guaranteed upper bound. In particular, the estimator does not identify the direction of a future workload change. This distinction is relevant when incorporating uncertainty into resource selection.
-
-\subsection{Risk-Aware Service Binding}
-\label{subsec:risk-aware-binding}
-We formulate a candidate decision rule as
+Let $h$ be an immediate baseline using scheme 0 at age $\ell_0$. Rule $r$ uses scheme 1 at age $\ell$. Write $C_h$ and $C_r^0$ for the expected costs of applying their choices immediately on the same histories, with the indicated ages. Their excess costs over the respective conditional optima are $P_h=C_h-B_0(\ell_0)$ and $P_r=C_r^0-B_1(\ell)$. Both are nonnegative for rules restricted to the specified information. Define the age effect $A=B_1(\ell)-B_1(\ell_0)$ and the cost of holding the chosen action for $d$ additional milliseconds as $K(d)=C_r^d-C_r^0$. Adding and subtracting the conditional optima yields
 \begin{equation}
- i^*=\arg\min_{i\in\mathcal{N}_s}
- \left[\widehat{C}_{s,i}(t_d)+\lambda_i\widehat{r}_i\right],
- \label{eq:binding-objective}
+ \underbrace{C_h-C_r^d}_{\text{net gain}} =
+ \underbrace{V}_{\text{information}} -
+ \underbrace{A}_{\text{aging}} +
+ \underbrace{P_h-P_r}_{\text{rule quality}} -
+ \underbrace{K(d)}_{\text{blocking}} .
+ \label{eq:decomp}
 \end{equation}
-where $\widehat{C}_{s,i}$ denotes an estimated service completion cost in time units, $\widehat{r}_i$ denotes the predicted telemetry error in percentage points, and $\lambda_i$ converts the uncertainty penalty into compatible time units. Worker-specific calibration is necessary to determine how the same utilization uncertainty translates into execution cost on heterogeneous hardware.
+Age here refers to the context used for an immediate action. $K(d)$ accounts for subsequent waiting and state evolution during a blocking computation. This convention avoids charging the same delay twice.
 
-The controller should additionally account for requests already dispatched but not yet completed, preventing repeated assignments based on an unchanged resource observation. This mechanism must be shared across comparable load-sensitive policies so that its effect is not incorrectly attributed to uncertainty estimation.
+The identity explains how a richer policy can lose despite $V\geq 0$. Even at equal age and zero delay, its excess cost can exceed $P_h+V$. A measured contrast between dispatchers combines the value of information and how well each rule uses it. In particular, estimating waiting time more accurately does not by itself establish that $P_r$ is smaller.
 
-Equation~\ref{eq:binding-objective} describes the intended decision principle rather than a validated implementation. The operational cost function, penalty parameters, and treatment of outstanding requests will be specified from the implemented controller and frozen experimental protocol. Evaluation will compare uncertainty-aware policies against conventional and age-aware alternatives under comparable monitoring budgets.
+\subsection{A latency budget for a blocking decision}
+
+Suppose older context cannot lower the optimal expected cost ($A\geq 0$), and the expected cost of delaying the same action increases by at least $d$ ($K(d)\geq d$). The second condition holds, for example, when the post-dispatch response time is unchanged and only the added delay and deadline penalty vary. Under these assumptions, a strict gain requires
+\begin{equation}
+ d < V+P_h = C_h-B_1(\ell_0) \leq C_h-O = R_h .
+ \label{eq:budget}
+\end{equation}
+Indeed, dropping $A$ and $P_r$ from Equation~\ref{eq:decomp} gives the upper bound on the gain, and $B_1(\ell_0)\geq O$ gives the last inequality. If these assumptions hold throughout the delay range, the first break-even delay $d^*=\inf\{d\geq0:C_r^d\geq C_h\}$ is at most $R_h$. Waiting can allow a queue to drain and violate $K(d)\geq d$. The bound also does not compare different routing histories without an additional term for their effects on subsequent queues.
+
+For advance computation, a usable cached answer has zero blocking cost. Its context may be older than the immediate rule's. We therefore compare it with a lightweight rule that computes on the same contexts and makes its answers available on the same schedule. A worker that was fastest at context acquisition provides no general bound on the best prediction for a later request.
