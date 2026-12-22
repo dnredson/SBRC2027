@@ -202,3 +202,141 @@ Além da tabela:
   - ou seja, **nem a antecipação perfeita compensou**: ℓ é maior que ℓ\*;
   - ver `CONTINUUM_V2_E1_RESULTS.md`.
 - Proposta, não executada: estimar a curva S(ℓ) com o Oracle antecipado de idade fixa, como foi feito para J\*(d).
+
+---
+
+# Revisão (fase 2, após a auditoria independente da Aira)
+
+Os números desta parte vêm de `analysis/continuum_v2/dstar_revision.json`, produzido por
+`experiments/continuum_v2/dstar_revision_checks.py` com cálculo exato. A auditoria cruzada está em
+`CONTINUUM_V2_E1_CROSSAUDIT.md`.
+
+## 8. Errata das seções 1–7
+
+| Onde | Texto original | Correção |
+|---|---|---|
+| §2, igualdade | "J\*(d) = J\*(0) + d **se e somente se Γ(d) = 0 e Δ(d) = 0**" | **Falso fora de A2.** Pela identidade (I), J\*(d) = J\*(0) + d se e somente se **Γ(d) = Δ(d)**, e d\* = R_h se e somente se Γ(d\*) = Δ(d\*). Só sob A2 isso se reduz a Γ = 0. Contraexemplo verificado da revisão: um sítio determinístico, prazo 100, w = 1, serviço 120 − 0,5d. Resulta J\*(0) = 140, E[J_h] = 150 e Γ(10) = Δ(10) = 10, logo d\* = R_h = 10 com as duas parcelas positivas. |
+| §3, Lema 2 | "Logo κ₊ ≤ 1" | **Falso com penalidade.** O tempo de conclusão cai no máximo 1 ms por ms, mas φ = min g(c) pode cair a taxa até sup g′ = 1 + w. Exemplo: c = 120 − s, prazo 100, w = 1 ⇒ φ cai a 2 ms/ms, enquanto J\*(d) = g(d + c) permanece **constante** (esperar é grátis durante a drenagem). Continua válido, e é o conteúdo útil do lema: d + c_a(X_d) ≥ c_a(X_0) pontualmente, logo J\*(d) ≥ J\*(0) pontualmente. |
+| §3, Teorema 2 | κ₊ como supremo de derivadas | Exige regularidade (m diferenciável). Substituído pela versão por **cordas** (§9), que não exige derivadas. Os κ₊ numéricos de §4 eram máximos de inclinações entre pontos de uma malha. São ≥ a inclinação da corda a partir de 0, então o limite numérico permanece conservador **na malha**. |
+| §3 e §6, Δ no E1 | Δ apresentado como "deriva do estado durante a espera" | No E1, Δ compara a chegada na execução **instantânea** com o despacho na execução **atrasada**, duas trajetórias diferentes. Logo inclui o **histórico de roteamento**. Ver §10. |
+| §7, antecipação | "o Oracle antecipado decide sobre X_{t−ℓ}; seu regret S(ℓ) é o custo **mínimo** da antecipação" | **Falso.** O vencedor do estado anterior não é limite inferior para decisões antecipadas. Ver §11. |
+| §6, d\* | d\* definido como "o ponto em que empata" | Esse ponto pode não existir ou não ser único. Ver §12. |
+
+## 9. Limite por cordas (sem derivadas)
+
+Seja m(s) := E[φ(X_s)] e suponha A1 e A3.
+
+**Proposição 3.** Se existem κ < 1 e d₁ := R_h/(1 − κ) tais que Δ(d₁) = m(0) − m(d₁) ≤ κ·d₁, então o **primeiro
+cruzamento** d\* := inf{d ≥ 0 : J\*(d) ≥ E[J_h]} satisfaz d\* ≤ d₁.
+
+*Prova.* Por (I) e Γ ≥ 0: J\*(d₁) ≥ J\*(0) + d₁ − Δ(d₁) ≥ J\*(0) + (1 − κ)d₁ = J\*(0) + R_h = E[J_h]. ∎
+
+**Consequências:**
+- Basta controlar Δ **em um único ponto** (d₁), não em todo o intervalo, e não se exige diferenciabilidade.
+- Com κ = 0, isto é, A2 apenas em d₁ = R_h, a Proposição 1 vale na forma "primeiro cruzamento ≤ R_h".
+- Com penalidade (w > 0), a queda de φ não é limitada por 1, porque a cota natural é 1 + w. Logo **o limite é vazio quando
+  κ ≥ 1**, e em filas FIFO com prazo isso pode ocorrer. O que permanece é a cota pontual J\*(d) ≥ J\*(0) (§8): esperar
+  nunca vence o Oracle instantâneo, mas **pode empatar com ele**.
+
+## 10. Evolução temporal × histórico de roteamento
+
+Em malha fechada, atrasar **todas** as decisões muda a trajetória inteira. Sejam:
+- B = E[φ(chegada)] na execução **instantânea**;
+- A = E[φ(chegada)] na execução **atrasada**;
+- F = E[φ(despacho)] na execução **atrasada**.
+
+Então:
+
+  Δ_publicado = B − F = (B − A) + (A − F) = **histórico de roteamento** + **deriva durante a espera**.
+
+| Comparação | Termo relevante | Interpretação |
+|---|---|---|
+| desvio de um único pedido (os demais inalterados), em avaliação *open loop* | A − F | Só a deriva. É a A2 da Proposição 1. |
+| política inteira atrasada (*closed loop*) | B − F | Inclui o efeito acumulado das decisões sobre as filas. |
+
+A identidade de sistema fica
+
+  J\*_sist(d) − J\*_sist(0) = d + Γ − (B − A) − (A − F).
+
+**E1** (`e1_crossaudit.json`): na semente 203, com 200 ms, 0,799 = −0,873 (histórico) + 1,673 (deriva). Os dois termos
+têm magnitude comparável e sinais opostos. Portanto o "Δ pequeno e positivo" de §6 **não identifica** deriva do estado:
+os componentes foram registrados, mas o mecanismo continua não identificado.
+
+## 11. Referencial preditivo
+
+Seja I_s a informação **disponível ao controlador** no instante s: a telemetria recebida, o histórico de decisões e as
+respostas. Um pedido usa a decisão no instante t. Defina:
+- **Oracle instantâneo (clarividente):** O(t) := E[min_a g(c_a(X_t))]. Conhece o estado verdadeiro no uso e, no
+  simulador, também as chegadas exógenas até o pedido alcançar o sítio.
+- **Vencedor do estado anterior:** a_v(t − ℓ) := argmin_a g(c_a(X_{t−ℓ})). É uma regra **particular**, mensurável em
+  σ(X_{t−ℓ}).
+- **Decisor preditivo ótimo (Bayes) com a informação 𝓘:** a_B(𝓘) := argmin_a E[g(c_a(X_t)) | 𝓘], com valor
+  B(𝓘) := E[min_a E[g(c_a(X_t)) | 𝓘]].
+
+**Proposição 4 (hierarquia, avaliação por desvio de um pedido).**
+1. Para toda regra 𝓘-mensurável r: E[J_r] ≥ B(𝓘).
+2. Se 𝓘 ⊆ 𝓘′, então B(𝓘) ≥ B(𝓘′) ≥ O(t). As duas desigualdades vêm de E[min] ≤ min E e da propriedade da torre.
+3. Em particular, E[J_vencedor(ℓ)] ≥ B(σ(X_{t−ℓ})). A desigualdade pode ser **estrita e grande**, de modo que o fracasso
+   do vencedor anterior **não** limita as demais regras antecipadas.
+
+Exemplo da revisão: custos A = 10, B = 100 no contexto, e uma transição conhecida para A = 100, B = 10 no uso. O vencedor
+paga 100 e Bayes paga 10.
+
+**Proposição 5 (quando a antecipação pode vencer).** Seja h uma regra imediata baseada em I_t e uma regra antecipada
+baseada em I_{t−ℓ}. Defina:
+- **lacuna de modelo de h:** M_h := E[J_h] − B(I_t) ≥ 0;
+- **custo de envelhecimento da informação:** 𝒜(ℓ) := B(I_{t−ℓ}) − B(I_t) ≥ 0.
+
+Então E[J_ant] − E[J_h] ≥ 𝒜(ℓ) − M_h. Portanto **uma decisão antecipada só pode superar uma heurística imediata com a
+mesma fonte de informação se a heurística estiver longe do ótimo preditivo (M_h > 𝒜(ℓ))**.
+- A antecipação nunca ganha **por informação**, porque I_{t−ℓ} ⊆ I_t. Só pode ganhar **por modelo**.
+- É o análogo preditivo de d\* ≤ R_h: R_h (regret contra o clarividente) dá lugar a M_h (regret contra Bayes com a mesma
+  informação), e d dá lugar a 𝒜(ℓ).
+- Como M_h ≤ R_h, a cota preditiva é **mais apertada**.
+- Para um decisor bloqueante com latência d, sob estacionariedade e A3: E[J_dec] − E[J_h] ≥ d + 𝒜(d) − M_h.
+
+**Horizonte fundamental:** ℓ\*\*(h) := inf{ℓ : B(I_{t−ℓ}) ≥ E[J_h]}.
+- Nenhuma regra antecipada de idade ≥ ℓ\*\* vence h, no sentido do desvio de um pedido.
+- Se B(σ(X_{t−ℓ})), com o estado verdadeiro, é usado no lugar de I, obtém-se uma cota inferior válida para toda regra
+  baseada em telemetria, porque a telemetria é uma função do passado e X é de Markov.
+
+**Exemplo exato** (duas filas M/M/1, §4). A heurística é *last value* com telemetria de idade τ.
+
+| Idade ℓ (s) | 0 | 0,05 | 0,1 | 0,25 | 0,5 | 1 | 2 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Vencedor do estado em t − ℓ (ms) | 125,45 | 135,30 | 142,17 | 154,84 | 165,79 | 175,98 | 183,37 |
+| Bayes com X_{t−ℓ} (ms) | 125,45 | 135,00 | 138,28 | 139,88 | 140,00 | 140,00 | 140,00 |
+
+- *Last value* com τ = 0,25/0,5/1 s custa 154,8/165,8/176,0 ms. Esse é exatamente o vencedor na idade τ.
+- Bayes **satura em 140 ms**, o custo do melhor destino constante. Por isso ℓ\*\* = ∞: aqui uma decisão antecipada
+  ótima vence a heurística em **qualquer** idade.
+- O motivo é que a heurística é pior que uma constante (M_h ≥ 15 ms), e não qualquer benefício intrínseco da
+  antecipação.
+- **Consequência para os experimentos:** a referência imediata precisa incluir o melhor destino constante e um preditor
+  causal razoável. Comparar só com *last value* inflaria artificialmente o espaço para a antecipação.
+
+**Ressalvas:**
+- As Proposições 4 e 5 tratam do **custo por pedido**, com os demais pedidos inalterados.
+- Com reúso de uma decisão por k pedidos, o alvo passa a ser argmin_a E[Σ_j g(c_a(X_{t_j})) | I].
+- Com filas endógenas, a regra míope não é a ótima do sistema: um MDP pode preferir espalhar carga. Logo B(·) **não**
+  limita o desempenho de sistema em malha fechada. O E2 mede essa diferença em separado.
+
+## 12. Existência e unicidade de d\*
+
+- **Definição adotada:** primeiro cruzamento, d\* := inf{d ≥ 0 : J\*(d) ≥ E[J_h]}.
+- **Existência:** sob A3, g(e) ≥ g(0) + e, logo J\*(d) ≥ d + g(0) → ∞. O conjunto é não vazio e d\* < ∞.
+- **Atingimento:** se X tem trajetórias càdlàg, g e c são contínuas e há dominação, J\* é contínua à direita e
+  J\*(d\*) ≥ E[J_h].
+- **Saltos:** J\* pode saltar à esquerda; o estado oculto em degrau do benchmark sintético dá um salto em 50 ms. Nesse
+  caso pode não existir d com igualdade.
+- **Monotonicidade em filas FIFO** com serviço independente do estado: d + c_a(X_d) é não decrescente em d pontualmente.
+  Logo J\* é não decrescente e o conjunto de cruzamento é um intervalo, o que dá unicidade do primeiro cruzamento.
+  J\* pode ser **constante** em trechos (esperar grátis), então a igualdade pode valer num intervalo inteiro.
+- **Sob estacionariedade forte** (lei de X_t invariante) e A3: J\*(d) − d é não decrescente, J\* é estritamente
+  crescente e o cruzamento é único.
+- **Sem essas hipóteses** (serviço dependente do estado, como a CPU em `snapshot.py` e no E1), J\* pode não ser
+  monótona. Exemplo exato: serviço 200 ms até s = 50 ms e 60 ms depois, com E[J_h] = 230. Há cruzamentos em
+  d = 30, 50 e 170 ms. O primeiro cruzamento (30 = R_h) obedece ao limite, mas o Oracle esperando **50 ms** volta a
+  vencer h.
+- **Correção de linguagem:** o relatório deve dizer "primeiro cruzamento". Esperar deliberadamente é uma ação distinta,
+  fora do espaço de ações da Proposição 1.

@@ -144,3 +144,30 @@ Validade por idade da decisão no momento do uso (concordância com o Oracle no 
 - Uma única classe de requisição, um único modelo LLM e uma execução por semente.
 - O Oracle antecipado só limita a antecipação **com o mesmo cronograma**.
 - O desvio descrito acima.
+
+---
+
+## Errata (22/12/2026, após a auditoria independente e a auditoria cruzada)
+
+Detalhes em `CONTINUUM_V2_E1_CROSSAUDIT.md`. O texto acima é mantido como foi publicado.
+
+1. **Frequência de atualização, chamadas/pedido e "GPU-s/pedido" estavam errados.** O agregador dividia as chamadas
+   somadas das 3 sementes por 330 s e incluía aquecimento e encerramento.
+   - Valores corretos, em inícios/s na janela: síncrono 0,937; TTL 1,000; CTX 0,669; UNC 1,348.
+   - Inícios por pedido: 1,000; 1,068; 0,714; 1,439.
+   - A coluna "GPU-s/pedido" é **tempo de parede do decisor**. A ocupação da GPU não foi registrada.
+2. **"Mesma sequência de latências" não implica mesmo cronograma.** Só no TTL os cronogramas coincidiram. Em CTX e
+   UNC os controles A_O_ctx e A_O_unc tiveram cronogramas próprios, de modo que as decomposições "antecipação ×
+   qualidade" publicadas para esses gatilhos são inválidas. A análise substituta, com cronograma fixado, é condicional
+   ao cronograma do LLM.
+3. **"Nem o Oracle antecipado vence" foi retirado.** O controle era o vencedor no instante do contexto, que não é limite
+   inferior para decisões antecipadas. Com cronograma fixado:
+   - a EWMA antecipada ficou 3,9–5,2 ms abaixo desse controle;
+   - e apenas +0,6 a +2,0 ms acima da EWMA imediata, com IC95 contendo 0.
+   O custo de **antecipar** uma boa heurística foi pequeno, e o "custo da obsolescência de 18–21 ms" refletia sobretudo a
+   regra do vencedor.
+4. **Mantido:** o LLM (qwen3.6:35b, prompt *uncertainty*) foi pior que H_imm em todos os gatilhos e pior que a EWMA
+   antecipada com o mesmo cronograma (−11 a −15 ms, IC < 0).
+5. **Limitação:** o RTT está confundido com a semente (uma por RTT).
+6. **Artefato do gatilho CTX:** o refresh por idade máxima (5 s, múltiplo do intervalo de 1 s) coincide com entregas e
+   roda antes delas. Afetou 45 de 692 refreshes.
