@@ -1,50 +1,18 @@
 \section{Background and Related Work}
 \label{sec:related-work}
 
-\subsection{Service Binding in the Computing Continuum}
-\label{subsec:service-binding}
-Resource orchestration in distributed computing infrastructures requires decisions regarding where application services should be executed. In heterogeneous environments, these decisions depend on computational capacity, communication conditions, and current workload. Maintaining an accurate representation of distributed resources, however, introduces monitoring and communication overhead.
+\subsection{Dispatch under partial information}
 
-\cite{vargaftik2020lsq} introduced Local Shortest Queue (LSQ) algorithms for heterogeneous systems with multiple dispatchers. Each dispatcher maintains potentially outdated local queue estimates. The authors establish stability guarantees under conditions on estimation errors. More recently, \cite{zhang2026offloading} investigated energy-aware task offloading in Mobile Edge Computing (MEC) under incomplete edge information. Both studies address allocation under imperfect resource knowledge.
+Placement determines which sites host an instance. Binding operates over the resulting candidate set, often at a much shorter timescale. In Local Shortest Queue (LSQ) algorithms, dispatchers maintain local estimates of worker queues. Under suitable error conditions, these estimates suffice for stability in heterogeneous systems \cite{vargaftik2020lsq}. Stability leaves open how much a particular update reduces latency for a request with a deadline. Beraldi et al.\ study how stale information affects distributed online load balancing in edge systems \cite{beraldi2022stale}. We focus on two decisions that an operator makes about the dispatcher itself, namely which queue statistic to send and when to compute the next choice.
 
-\subsection{Telemetry Freshness and Resource Dynamics}
-\label{subsec:telemetry-freshness}
-Age of Information (AoI) characterizes the elapsed time since the generation of the latest received status update \cite{yates2021aoi}. \cite{ferguson2023stale} investigated the trade-off between information staleness and update costs. In edge computing, \cite{beraldi2022stale} examined the impact of stale information on online load balancing, including changes in system state between decision and actuation.
+A closely related approach, Predictive Distributed Asynchronous Server Selection (PDASS), lets agents predict loads from server broadcasts and asynchronously evaluate migrations \cite{hamid2026staleness}. In that setting, stale views can help dampen synchronized moves. Our controller binds each new request once, leaving running jobs at their original sites. This distinction changes the relevant cost. A migration policy can benefit from avoiding churn, whereas a blocking dispatcher charges its computation time to the arriving request. We therefore evaluate the destination selected and the time at which the controller can use it.
 
-Information age does not necessarily characterize the magnitude of state estimation error. The Age of Incorrect Information (AoII) explicitly incorporates information incorrectness into the assessment of status updates \cite{maatouk2020aoii}. Related remote-estimation results provide a more precise qualification: \cite{sun2020remote} show that, for a Wiener source and random channel delay, minimizing estimation error is equivalent to minimizing AoI under signal-independent sampling, but that signal-aware sampling can improve estimation. These results concern a specific stochastic source and sampling model; they motivate examining whether age adequately characterizes error for empirical computational workloads.
+\subsection{Freshness, estimation and action}
 
-\subsection{Machine Learning for Resource Orchestration}
-\label{subsec:ml-orchestration}
-\cite{pittala2024crisp} proposed CRISP (reConstructing Resource Information for Service Placement), combining monitoring data reconstruction with service placement in the Edge-to-Cloud Continuum. CRISP uses convolutional and recurrent neural models to reconstruct missing monitoring information for a heuristic placement algorithm.
+Age of Information measures elapsed time since generation of the most recent delivered update \cite{yates2021aoi}. Update policies can trade freshness against communication cost \cite{ferguson2023stale}. Age of Incorrect Information incorporates whether the receiver's state estimate is wrong \cite{maatouk2020aoii}. For a Wiener process observed through a channel with random delay, the relation between age and estimation error depends on whether sampling uses the source signal \cite{sun2020remote}. A queue introduces a further distinction. A small error near a tie can change a routing decision, while a large error at a worker that is already much slower may leave the decision unchanged.
 
-A particularly close approach is the distributed asynchronous server-selection framework of \cite{hamid2026staleness}, which uses lightweight load predictors, including exponential smoothing, autoregression, and Kalman filtering, to compensate for stale server-state broadcasts. Its numerical evaluation also indicates that stale views can mitigate synchronized migration behavior. In contrast to predicting the current load for decentralized offloading, our study examines estimation of the absolute discrepancy of held telemetry and its utility in centralized per-request binding. Both approaches address decision-making with imperfect load information.
+In the edge-to-cloud continuum, CRISP reconstructs missing monitoring data for placement \cite{pittala2024crisp}. Here, even a complete report can be stale at dispatch. A worker may attach an estimate of unfinished service, and a controller may extrapolate from that estimate. These interventions affect different parts of the decision. We compare rules that share a report but interpret it differently, as well as rules that receive different queue statistics.
 
-Learning-based approaches may mitigate incomplete monitoring, but the computational cost of decision-making must also be considered. Additional inference latency may increase the discrepancy between observed and actual resource states before an allocation decision is applied. For example, \cite{giedra2026benchmarking} benchmark compact and mid-scale language models and report trade-offs between response quality, inference throughput, and energy efficiency on resource-constrained hardware. These measurements motivate considering inference cost, but do not establish the latency of an LLM-based binding policy. The present study therefore evaluates lightweight estimators and isolates additional decision delay as a controlled factor.
+\subsection{The cost of using an observation}
 
-\subsection{Research Gap}
-\label{subsec:research-gap}
-Table~\ref{tab:related-work} summarizes the complementary approaches considered in this preliminary review. The proposed approach investigates whether lightweight learning models can estimate the expected error of the latest available telemetry and exploit that estimate in service binding decisions. Rather than treating information age as a direct measure of accuracy, the proposed approach investigates the incremental predictive value of historical resource dynamics. Its evaluation considers prediction accuracy, decision latency, application performance, and monitoring costs. Prior work already establishes that freshness and estimation accuracy can diverge, and that lightweight load prediction can improve offloading under stale information. The specific question here is whether estimating telemetry error rather than reconstructing resource state offers measurable benefits for per-request service binding under matched monitoring budgets. The incremental value of historical features and the comparative effectiveness of the proposed policy remain empirical questions.
-
-\begin{table}[ht]
-\centering
-\caption{Comparison of related approaches.}
-\label{tab:related-work}
-\small
-\begin{tabular}{@{}p{0.34\linewidth}p{0.26\linewidth}p{0.32\linewidth}@{}}
-\hline
-\textbf{Work} & \textbf{Main problem} & \textbf{Approach} \\
-\hline
-\cite{vargaftik2020lsq} & Outdated queue estimates & Distributed load balancing \\
-\cite{beraldi2022stale} & Stale resource information & Theoretical modeling and simulation \\
-\cite{ferguson2023stale} & Staleness versus update costs & Optimization of update times \\
-\cite{pittala2024crisp} & Missing monitoring data & Learning-based data reconstruction \\
-\cite{zhang2026offloading} & Incomplete edge information & Energy-aware task offloading \\
-\cite{maatouk2020aoii} & Incorrect status information & Information incorrectness metric \\
-\hline
-\cite{sun2020remote} & Remote estimation error & Signal-aware sampling optimization \\
-\cite{hamid2026staleness} & Stale server broadcasts & Predictive asynchronous offloading \\
-\hline
-Proposed approach & Telemetry uncertainty & Learning-based risk estimation and binding \\
-\hline
-\end{tabular}
-\end{table}
+The comparison of information structures in statistical decision theory formalizes how additional observations can improve an optimal decision \cite{blackwell1953}. A practical dispatcher may use its extra fields poorly. Inference also takes time, particularly for language models running on resource-constrained hardware \cite{giedra2026benchmarking}. A useful comparison must account for this interval. We evaluate blocking inference, advance computation with reuse, and a lightweight rule subject to the same refresh opportunities as the model. This last comparison controls when an answer becomes available.
