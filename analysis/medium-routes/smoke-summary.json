@@ -1,0 +1,101 @@
+{
+  "G_equal_weight_ms": 0.2958126777045038,
+  "blocks": 1,
+  "complete_pairs_only": false,
+  "overlap_detected": false,
+  "paired": {
+    "S85190": {
+      "all": {
+        "G_ms": 0.2958126777045038,
+        "fixed_best_ms": 86.90339664314968,
+        "hindsight_ms": 86.60758396544517,
+        "margin_ms": 4.345169832157484,
+        "mean_ms": {
+          "cloud-luffyub": 86.90339664314968,
+          "fog-jetson": 291.7106281196446,
+          "mist-ros": 101.97570030473891
+        },
+        "n": 59,
+        "ties": 0,
+        "wins": {
+          "cloud-luffyub": 56,
+          "fog-jetson": 0,
+          "mist-ros": 3
+        }
+      },
+      "high": {
+        "G_ms": 0.0,
+        "fixed_best_ms": 86.99106825640358,
+        "hindsight_ms": 86.99106825640358,
+        "margin_ms": 4.349553412820179,
+        "mean_ms": {
+          "cloud-luffyub": 86.99106825640358,
+          "fog-jetson": 292.94738637316703,
+          "mist-ros": 104.5431692560669
+        },
+        "n": 35,
+        "ties": 0,
+        "wins": {
+          "cloud-luffyub": 35,
+          "fog-jetson": 0,
+          "mist-ros": 0
+        }
+      },
+      "low": {
+        "G_ms": 0.7272061660235778,
+        "fixed_best_ms": 86.7755422071544,
+        "hindsight_ms": 86.04833604113082,
+        "margin_ms": 4.338777110357721,
+        "mean_ms": {
+          "cloud-luffyub": 86.7755422071544,
+          "fog-jetson": 289.90702233325766,
+          "mist-ros": 98.23147475071892
+        },
+        "n": 24,
+        "ties": 0,
+        "wins": {
+          "cloud-luffyub": 21,
+          "fog-jetson": 0,
+          "mist-ros": 3
+        }
+      }
+    }
+  },
+  "routes": {
+    "S85190": {
+      "cloud-luffyub": {
+        "deadline_misses": 0,
+        "failures": 0,
+        "mean_ms": 86.90339664314968,
+        "overlaps": 0,
+        "p95_ms": 90.80532939988188,
+        "queue_and_startup_ms": 0.28927851531465176,
+        "service_ms": 5.0847519830883465,
+        "successes": 59,
+        "violation_rate": 0.0
+      },
+      "fog-jetson": {
+        "deadline_misses": 0,
+        "failures": 0,
+        "mean_ms": 291.7106281196446,
+        "overlaps": 0,
+        "p95_ms": 315.9450977007509,
+        "queue_and_startup_ms": 2.8076050645214017,
+        "service_ms": 282.61007332110825,
+        "successes": 59,
+        "violation_rate": 0.0
+      },
+      "mist-ros": {
+        "deadline_misses": 0,
+        "failures": 0,
+        "mean_ms": 101.97570030473891,
+        "overlaps": 0,
+        "p95_ms": 113.94226509146391,
+        "queue_and_startup_ms": 1.6684330115884036,
+        "service_ms": 86.25990637332414,
+        "successes": 59,
+        "violation_rate": 0.0
+      }
+    }
+  }
+}

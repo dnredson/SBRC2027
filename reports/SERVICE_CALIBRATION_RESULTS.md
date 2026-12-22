@@ -70,7 +70,7 @@
 
 ## 3. Comparação dos modelos (análise registrada)
 
-Erro absoluto médio sobre medianas de passo, em ms. A sessão é a réplica.
+Média, entre dobras, do erro absoluto das medianas de passo, em ms (redação corrigida em 22/12 após a revisão da Aira; os números não mudam). A sessão é a réplica.
 
 ### LOSO (deixa uma sessão inteira de fora; 3 dobras)
 

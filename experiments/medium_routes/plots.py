@@ -90,7 +90,7 @@ def fig_gain(s, outdir):
     ax.plot(range(len(blocks)), M, "_", color=INK, markersize=22, markeredgewidth=2,
             label="reference max(3 ms, 5%)")
     for i, g in enumerate(G):
-        ax.text(i, g, "%.1f" % g, ha="center", va="bottom", fontsize=7, color=INK)
+        ax.text(i, g, "%.2f" % g, ha="center", va="bottom", fontsize=7, color=INK)
     ax.set_xticks(range(len(blocks)))
     ax.set_xticklabels(blocks, fontsize=8)
     ax.set_ylabel("retrospective saving G (ms)", fontsize=9, color=INK)

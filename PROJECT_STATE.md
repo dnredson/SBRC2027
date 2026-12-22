@@ -1,4 +1,4 @@
-# Estado do projeto em 22/12/2026 (após a E0.6b, o piloto de atualização seletiva, o diagnóstico de rotas fixas e a calibração física do serviço)
+# Estado do projeto em 22/12/2026 (após a E0.6b, o piloto de atualização seletiva, o diagnóstico de rotas fixas a calibração física do serviço e a triagem de rotas em demanda média)
 
 **Artigo:** *Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum* (título revisado em 21/12). FreshBind é só o identificador interno do projeto.
 
@@ -30,6 +30,7 @@
 | **Diagnóstico de rotas fixas** (exploratório, pré-registrado, 16 execuções) | **coletado em 21/12, 16/16 válidas, 0 falhas, todas as verificações ok** (`reports/FIXED_ROUTES_RESULTS.md`; dados em `data/fixed-routes/`). O Pi fixo é o melhor destino em 299/299 requisições nos 4 blocos e nos dois regimes, então pela regra registrada o cenário é **controle de dominância**. C = LV − Pi fixo: −0,08 / +23,9 / +21,1 / +25,6 ms (média +17,6). Sem viés de seleção, a execução no Pi vai de ~18–20 ms (CPU 42–55%) para ~21–22 ms (CPU 75–87%), contra 67–163 ms do modelo v2. Próximo passo recomendado: calibração física do modelo de serviço (`reports/SERVICE_CALIBRATION_PROTOCOL.md`, **não autorizada**). Desenho frescor × fidelidade em `reports/FRESHNESS_FIDELITY_DESIGN.md`, condicionado a uma regra de seleção de cenário. |
 | Sensibilidade de relógio das rotas fixas (exploratória) | 22/12: a comparação entre `t_exec_start` e `truth.ts` misturava domínios de relógio (achado da Aira). Refeita no mesmo domínio em `analysis/fixed-routes/sensitivity_same_clock.json`: **0/3.588** requisições mudam de amostra de referência, então os resultados congelados não mudam. |
 | **Calibração física do serviço (E-S)** (pré-registrada em `2e6e99c`, 108 configurações) | **coletada em 22/12 (00:15–05:53), 108/108, 0 falhas, 0 paradas de segurança, todas as verificações ok** (`reports/SERVICE_CALIBRATION_RESULTS.md`; dados em `data/service-calibration/`; modelos em `models/service-v1/`). O v2 é inelegível em todas as células (LOSO 9–441 ms). A dobradiça é elegível no Pi e no Jetson (M1 e M2); na nuvem fica a constante, com **evidência de ausência** de efeito da carga. No Pi, o DVFS domina: 600 MHz e ~39,5 ms ocioso, contra 1.500 MHz e 16–24 ms com carga. O rótulo registrado é "inconclusivo" (desvio R1). Com 1.300 pontos, constante e dobradiça acertam 100% do melhor destino (o Pi domina), contra 64% do v2. Reanálises exploratórias: com o custo calibrado, a atualização seletiva não tem objeto nesse cenário, e a E0.6b confirmatória não muda. Piloto frescor × fidelidade proposto e **não recomendado com 1.300 pontos** (`reports/FRESHNESS_FIDELITY_PILOT_PROPOSAL.md`). |
+| **Triagem de rotas em demanda média** (protocolo da Aira, `e25bba5`; revisão em `reports/MEDIUM_ROUTES_REVIEW.md`; 18 execuções) | **coletada em 22/12 (08:14–10:20), 18/18, 0 falhas, 0 sobreposições, 0 violações de prazo, 0 paradas de segurança. Negativa:** a nuvem domina em 6/6 blocos e nos dois regimes; G_b de 0,05–0,38 ms contra uma referência de ~4,3 ms; critério 0/6 (`reports/MEDIUM_ROUTES_RESULTS.md`; dados em `data/medium-routes/`). A calibração de 5.100 pontos **não é recomendada** por este critério e não foi proposta. |
 | E1–E4 | matriz v5 proposta (`reports/E1_E4_PROTOCOL.md`), **precisa de revisão final à luz da E0.6b**. **Não autorizada.** |
 
 ## E0.6a em uma linha por achado
@@ -85,5 +86,7 @@ O smoke integrado a 10 req/s saturou o decisor de 35B, então a E4-LLM foi fixad
 6. **Bancada liberada após o diagnóstico de rotas fixas (21/12, 22:48):** nenhum processo do FreshBind nos 3 dispositivos e nenhum modelo carregado no Ollama. A E1 não começa sem a aprovação da nova matriz.
 
 7. Revisar `reports/FIXED_ROUTES_RESULTS.md`, `reports/SERVICE_CALIBRATION_REVIEW.md` e decidir sobre a calibração (`reports/SERVICE_CALIBRATION_PROTOCOL.md`).
+
+8. Revisar `reports/MEDIUM_ROUTES_REVIEW.md` e `reports/MEDIUM_ROUTES_RESULTS.md`, e decidir sobre o próximo cenário. Qualquer cenário alternativo precisa de um novo desenho pré-registrado. **Bancada liberada em 22/12, depois da triagem.**
 
 Uso de IA registrado em `reports/AI_USAGE.md`.

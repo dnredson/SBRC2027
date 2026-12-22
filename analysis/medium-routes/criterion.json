@@ -1,0 +1,91 @@
+{
+  "best_pair": null,
+  "best_pair_blocks": 0,
+  "blocks": {
+    "S85101": {
+      "G_meets_margin": false,
+      "G_ms": 0.12889829772620942,
+      "change": null,
+      "margin_ms": 4.321144707016682,
+      "missing_regime": false,
+      "n_high": 122,
+      "n_low": 177,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    },
+    "S85102": {
+      "G_meets_margin": false,
+      "G_ms": 0.13123173232581564,
+      "change": null,
+      "margin_ms": 4.333273323565639,
+      "missing_regime": false,
+      "n_high": 150,
+      "n_low": 149,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    },
+    "S85103": {
+      "G_meets_margin": false,
+      "G_ms": 0.37695155165587835,
+      "change": null,
+      "margin_ms": 4.337492854808739,
+      "missing_regime": false,
+      "n_high": 119,
+      "n_low": 180,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    },
+    "S85104": {
+      "G_meets_margin": false,
+      "G_ms": 0.05179224423883966,
+      "change": null,
+      "margin_ms": 4.337816015551202,
+      "missing_regime": false,
+      "n_high": 163,
+      "n_low": 136,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    },
+    "S85105": {
+      "G_meets_margin": false,
+      "G_ms": 0.2652543983254816,
+      "change": null,
+      "margin_ms": 4.340222297001936,
+      "missing_regime": false,
+      "n_high": 158,
+      "n_low": 141,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    },
+    "S85106": {
+      "G_meets_margin": false,
+      "G_ms": 0.10951822084362561,
+      "change": null,
+      "margin_ms": 4.3520233050058055,
+      "missing_regime": false,
+      "n_high": 166,
+      "n_low": 133,
+      "no_unique_winner": [],
+      "winner_all": "cloud-luffyub",
+      "winner_high": "cloud-luffyub",
+      "winner_low": "cloud-luffyub"
+    }
+  },
+  "blocks_G_meets_margin": 0,
+  "failures": 0,
+  "min_blocks": 4,
+  "overlaps": 0,
+  "qualifying_pairs": {},
+  "reading": "criterion not met: report dominance or heterogeneity, no scenario adjustment",
+  "recommend_new_calibration": false
+}
