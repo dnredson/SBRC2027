@@ -107,22 +107,42 @@ def estimate(waiting, running, slots, model):
 
 
 class QueueDetail(object):
-    """Live request table of a worker: admission (FIFO ticket), start, completion.  Thread-safe through the
-    caller's lock.  `snapshot(now)` returns only what is known at `now`."""
+    """Live request table of a worker: admission, start, end of execution, completion (reply).  Thread-safe
+    through the caller's lock.  `snapshot(now)` returns only what is known at `now`.  A job is WAITING until its
+    start is observed, RUNNING until its end is observed, then ENDED until the reply leaves (finish)."""
 
     def __init__(self, slots, model=None, clock=None):
         self.slots = slots
         self.model = model or ServiceModel()
         self.clock = clock or time.monotonic
-        self.jobs = collections.OrderedDict()     # rid -> [klass, t_adm, t_start or None]
+        self.jobs = collections.OrderedDict()     # rid -> [klass, t_adm, t_start or None, ended]
         self.started_total = 0
 
     def admit(self, rid, klass, now=None):
-        self.jobs[rid] = [klass, self.clock() if now is None else now, None]
+        self.jobs[rid] = [klass, self.clock() if now is None else now, None, False]
 
     def start(self, rid, now=None):
-        self.jobs[rid][2] = self.clock() if now is None else now
-        self.started_total += 1
+        j = self.jobs.get(rid)
+        if j is not None and j[2] is None:
+            j[2] = self.clock() if now is None else now
+            self.started_total += 1
+
+    def end(self, rid):
+        j = self.jobs.get(rid)
+        if j is not None:
+            j[3] = True
+
+    def observe(self, records):
+        """records: {rid: (state 'S'|'E', start_or_end_mono, child)} as last written by each pool child.  A child
+        record shows the job it is running (S) or has just finished (E); a child's previous job is finished."""
+        for rid, (state, t, _child) in records.items():
+            j = self.jobs.get(rid)
+            if j is None:
+                continue
+            if j[2] is None:
+                self.start(rid, t if state == "S" else None)
+            if state == "E":
+                j[3] = True
 
     def finish(self, rid, service_ms, now=None):
         klass = self.jobs.pop(rid)[0]
@@ -132,11 +152,13 @@ class QueueDetail(object):
     def snapshot(self, now=None):
         now = self.clock() if now is None else now
         waiting = [j[0] for j in self.jobs.values() if j[2] is None]
-        running = [(j[0], (now - j[2]) * 1000.0) for j in self.jobs.values() if j[2] is not None]
+        running = [(j[0], max(0.0, (now - j[2]) * 1000.0)) for j in self.jobs.values()
+                   if j[2] is not None and not j[3]]
         est = estimate(waiting, running, self.slots, self.model)
         cls = collections.Counter(j[0] for j in self.jobs.values())
         oldest_wait = max([(now - j[1]) * 1000.0 for j in self.jobs.values() if j[2] is None] or [0.0])
-        est.update(n_wait=len(waiting), n_run=len(running), classes=dict(cls), oldest_wait_ms=oldest_wait,
+        est.update(n_wait=len(waiting), n_run=len(running), n_end=sum(1 for j in self.jobs.values() if j[3]),
+                   classes=dict(cls), oldest_wait_ms=oldest_wait,
                    run_elapsed_ms=[round(e, 1) for _, e in running], model_n={k: self.model.n(k) for k in cls},
                    model_bytes=self.model.size_bytes())
         return est

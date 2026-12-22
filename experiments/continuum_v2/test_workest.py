@@ -170,6 +170,7 @@ class LiveWorker(unittest.TestCase):
                 self.assertEqual(d["n_wait"], 4 - min(4, slots))
                 self.assertEqual(d["classes"], {"syn": 4})
                 self.assertEqual((q["running"], q["waiting"]), (d["n_run"], d["n_wait"]))
+                self.assertEqual(d["n_run"] + d["n_wait"] + d["n_end"], q["n"])          # exact invariant
                 self.assertEqual(d["rules"].get("unknown", 0) + d["rules"].get("wait_unknown", 0), 4)  # no sample yet
                 for t in th:
                     t.join(60)
@@ -185,6 +186,46 @@ class LiveWorker(unittest.TestCase):
             finally:
                 p.terminate()
                 p.wait(10)
+
+    def test_invariant_under_load_and_cleanup(self):
+        """Many concurrent short jobs; every read must satisfy n_run <= slots and n_run + n_wait + n_end = n;
+        the worker's private tmpfs record directory disappears on SIGTERM."""
+        info_dirs = set(os.listdir("/dev/shm")) if os.path.isdir("/dev/shm") else set()
+        p, port = self.run_worker(2)
+        try:
+            stop = [False]
+
+            def load():
+                i = 0
+                while not stop[0]:
+                    threading.Thread(target=send_request, args=("127.0.0.1", port, dict(
+                        task="synthetic", params=dict(iterations=200000), klass="s"))).start()
+                    i += 1
+                    time.sleep(0.004)
+            th = threading.Thread(target=load)
+            th.start()
+            reads = []
+            for _ in range(150):
+                reads.append(send_request("127.0.0.1", port, dict(task="queue"))["queue"])
+                time.sleep(0.01)
+            stop[0] = True
+            th.join()
+            for q in reads:
+                d = q["detail"]
+                self.assertLessEqual(d["n_run"], 2)
+                self.assertEqual(d["n_run"] + d["n_wait"] + d["n_end"], q["n"])
+            self.assertTrue(any(q["detail"]["n_run"] == 2 for q in reads))
+            self.assertTrue(any(q["detail"]["n_wait"] > 0 for q in reads))
+            time.sleep(1.0)
+            mine = [x for x in os.listdir("/dev/shm") if x.startswith("freshbind-track-")] \
+                if os.path.isdir("/dev/shm") else []
+            self.assertTrue(mine)
+        finally:
+            p.terminate()
+            p.wait(10)
+        new = [x for x in mine if x not in info_dirs]
+        self.assertTrue(new)
+        self.assertFalse([x for x in new if os.path.exists(os.path.join("/dev/shm", x))])   # removed on SIGTERM
 
     def test_default_worker_unchanged(self):
         s = socket.socket()

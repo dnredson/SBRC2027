@@ -115,7 +115,7 @@ cenários **são mantidos e relatados**. Neles, a hipótese é de equivalência 
 - (a) o custo da instrumentação (bloco I) na latência do cliente é < 3 ms, ou a mitigação de §4.2 do relatório de
   telemetria foi implementada e testada;
 - (b) existe pelo menos uma condição com G ≥ 5 ms, ou seja, há oportunidade de troca;
-- (c) a triagem estima C1 ou C2 ≤ −1 ms (vantagem do trabalho) em pelo menos uma condição;
+- (c) a triagem estima C1 ou C2 **≥ +1 ms** (vantagem do trabalho; ver a correção 10.1) em pelo menos uma condição;
 - (d) o n calculado é ≤ 10.
 
 Sem (b) em nenhuma condição, o resultado é registrado como "sem oportunidade de troca na bancada" e a campanha B v3 não
@@ -124,7 +124,7 @@ Sem (b) em nenhuma condição, o resultado é registrado como "sem oportunidade 
 **Interrupção:**
 - temperatura acima de 80 °C ou *throttling*;
 - mais de 1% de pedidos com falha;
-- violação de invariante (`n_run > slots` ou `n_run + n_wait ≠ q_n`);
+- violação de invariante (`n_run > slots` ou `n_run + n_wait + n_end ≠ q_n`; ver a correção 10.3);
 - diferença de relógio inconsistente;
 - outro projeto usando a CPU do controlador.
 
@@ -153,3 +153,74 @@ Sem (b) em nenhuma condição, o resultado é registrado como "sem oportunidade 
 - **Tamanho:** 6 blocos por condição (a confirmar pelo piloto), cerca de 12–13 h.
 - **Contraste do LLM:** `llmq_unce − fs_ewma`, que isola o valor da previsão VoP do envelhecimento 𝒜 (teoria §13.4).
 - **GPU:** usada **somente** com a guarda e sem concorrência com outros projetos.
+
+## 10. Registro de correções antes da coleta (22/12/2026, congelado antes da primeira execução)
+
+Todas as correções abaixo foram feitas **antes** de qualquer dado do piloto existir. Nenhuma altera fatores, níveis,
+hipóteses, contrastes ou o número de execuções.
+
+### 10.1 Sinal de C1/C2 no critério (c) (apontado pela Aira)
+
+- **Definição:** todo contraste é J[a] − J[b] em ms. C1 = `count_mix@0,25 − work_age@0,25` e
+  C2 = `count_mix@1 − work_age@1`.
+- **Interpretação:** se a telemetria de trabalho dá custo **menor**, então J[work_age] < J[count_mix] e o contraste é
+  **positivo**.
+- **O que estava errado:** §7(c) dizia "C1 ou C2 ≤ −1 ms (vantagem do trabalho)". Agora diz **C1 ou C2 ≥ +1 ms**.
+- **Partes já corretas, conferidas:**
+  - H1 ("`count_mix − work_age` > 0");
+  - H3 (vantagem que não diminui com T ⇔ C2 ≥ C1 ⇔ C3 = C1 − C2 ≤ 0);
+  - H5 (`work_age@1 − count_mix@T_eq` ≤ 0).
+- **Código e testes alinhados:**
+  - `pcqs2_analyze.py` documenta a convenção e usa `C ≥ +ADV_MS`;
+  - `test_pcqs2_pipeline.AnalysisSign` constrói um caso em que o trabalho escolhe o destino certo e exige C1 > 0, e o
+    caso inverso, em que exige C1 ≤ 0.
+
+### 10.2 Idade da informação (erro meu, encontrado na implementação)
+
+- **Antes:** `evaluate` calculava a idade como t_sonda − `send_ts`, misturando o relógio do controlador com o do
+  dispositivo e usando o envio, não a leitura.
+- **Agora:** idade = t_sonda − (`q_ts` − offset). O offset (dispositivo − controlador) é medido antes de cada execução
+  por trocas NTP-like com o worker, usando a mediana de 15.
+- O RTT usado pelas regras é a mediana dessas mesmas trocas. É causal, porque é medido antes da execução.
+
+### 10.3 Mitigação da porta FIFO (aprovada)
+
+- **Problema:** a porta explícita do v1 da instrumentação custava +4–8 ms no smoke test.
+- **Nova instrumentação:**
+  - os pedidos vão direto à **fila interna do pool**, que fica preservada;
+  - cada processo filho grava, num arquivo próprio em um diretório tmpfs privado do worker, o registro de início e de
+    fim do job que executa (uma `pwrite` de 64 bytes, com o token repetido para descartar leituras rasgadas);
+  - o worker lê esses registros a cada leitura de fila.
+- **Estados observados:** aguardando, executando e **encerrado** (execução terminada, resposta em trânsito).
+- **Invariante exato:** `n_run + n_wait + n_end = q_n`. A tabela de pedidos é atualizada sob o mesmo lock do contador.
+- **Testes:** `test_workest` com carga concorrente (150 leituras, invariante em todas) e remoção do diretório no
+  SIGTERM.
+- **Validação física do custo:** o **bloco I** mede o custo desta versão, e o critério (a) se aplica a ela.
+
+### 10.4 Calibração das taxas de chegada
+
+- ρ é convertido em taxa com as médias de execução por classe medidas no smoke test `QD-S20261222`, anterior a este
+  protocolo:
+  - Pi: baixa 16,1 / média 64,8 ms;
+  - Jetson: 54,3 / 205,0 ms.
+- **Modelos de serviço das regras:**
+  - execuções **dev**: a mesma calibração prévia (mistura = média das classes);
+  - execuções **screen**: as médias medidas nas execuções dev (causal em relação ao screen).
+- **Prazos:** baixa 400 ms e média 900 ms; w = 1.
+
+### 10.5 Seleções de desenvolvimento
+
+- **Melhor imediata convencional:** entre `count_cls@0,25` e `count_mix@0,25`.
+- **Melhor fixo:** entre `fixed:mist` e `fixed:fog`.
+- Ambas são escolhidas pelo menor J médio nas sondas das execuções **dev**. C4 continua definido com `count_cls`, como
+  pré-registrado.
+
+### 10.6 H6 fora do alcance do plano aprovado
+
+Todas as 28 execuções usam 1 slot. H6 (vários slots) **não é testável** neste piloto e será relatada apenas com a
+evidência descritiva do smoke test. Não foi acrescentada nenhuma execução.
+
+### 10.7 Artefatos congelados para a coleta
+
+Os hashes (`pcqs2.py`, `pcqs2_run.py`, `pcqs2_analyze.py`, `workest.py`, `worker.py`, `agent.py` e o plano) estão no
+commit que publica esta seção. A sessão é `PCQS2-S20261222`.

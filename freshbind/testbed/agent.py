@@ -25,7 +25,7 @@ Queue telemetry (optional, --worker-port): at every CPU sample the agent reads t
   q_arr, q_done  cumulative arrivals/completions; q_svc_ms  EWMA of measured execution time
   q_ts      wall time of the queue read (may differ from sample_ts by up to the read latency)
   with a worker started with --queue-detail, also (continuum-v2 remaining-work telemetry):
-  q_run (observed running), q_work_ms (conditional-residual estimate), q_work_naive_ms, q_wnext_ms (FIFO wait of
+  q_run (observed running), q_end (finished, reply in transit), q_work_ms (conditional-residual estimate), q_work_naive_ms, q_wnext_ms (FIFO wait of
   a new arrival), q_oldest_wait_ms, q_cls (class counts), q_rules, q_est_us / q_read_us (estimation cost),
   q_model_bytes.  Periodic message bytes are counted in agent_summary.bytes_out.
 A failed read leaves the fields absent (never fabricated); `q_err` counts failures.
@@ -71,7 +71,7 @@ class QueueReader(object):
                    q_arr=q["arrivals"], q_done=q["completions"], q_svc_ms=q.get("svc_ewma_ms"), q_ts=wall())
         d = q.get("detail")
         if d is not None:              # remaining-work telemetry (worker --queue-detail); absent otherwise
-            out.update(q_run=d["n_run"], q_work_ms=round(d["work_ms"], 2), q_work_naive_ms=round(d["work_naive_ms"], 2),
+            out.update(q_run=d["n_run"], q_end=d.get("n_end", 0), q_work_ms=round(d["work_ms"], 2), q_work_naive_ms=round(d["work_naive_ms"], 2),
                        q_wnext_ms=round(d["wait_next_ms"], 2), q_oldest_wait_ms=round(d["oldest_wait_ms"], 1),
                        q_cls=d["classes"], q_rules=d["rules"], q_est_us=round(d["est_us"], 1),
                        q_read_us=round(d.get("read_us", 0.0), 1), q_model_bytes=d["model_bytes"])

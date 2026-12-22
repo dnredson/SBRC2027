@@ -143,10 +143,13 @@ def estimates(m, klass, svc_cls, svc_mix, age_s):
     return out
 
 
-def evaluate(probes, streams, rtt_ms, svc, rates=(0.25, 1.0)):
+def evaluate(probes, streams, rtt_ms, svc, rates=(0.25, 1.0), offset=None):
     """probes: [dict(t_ctl, klass, J={site: realised J})]; streams: {site: [msgs]} (4 Hz, with recv_ts_ctl, q_ts);
-    rtt_ms: {site: causal RTT estimate}; svc: {site: {klass: causal service estimate}}.
+    rtt_ms: {site: causal RTT estimate}; svc: {site: {klass: causal service estimate}};
+    offset: {site: device clock - controller clock (s)}, measured before the run (NTP-style `clock` probes).
+    Information age = probe send instant - queue read instant (q_ts, device clock, mapped to the controller clock).
     Returns per probe the J of every rule x rate (rate phases averaged).  Probes lacking telemetry are counted."""
+    offset = offset or {}
     rows, missing = [], 0
     subs = {s: {r: thin(streams[s], r) for r in rates} for s in streams}
     for p in probes:
@@ -164,7 +167,7 @@ def evaluate(probes, streams, rtt_ms, svc, rates=(0.25, 1.0)):
                     if m is None:
                         ok = False
                         break
-                    age = p["t_ctl"] - m["recv_ts_ctl"] + (m["recv_ts_ctl"] - m["send_ts"])
+                    age = p["t_ctl"] - (m["q_ts"] - offset.get(site, 0.0))
                     mix = svc[site]["mix"]
                     e = estimates(m, p["klass"], svc[site][p["klass"]], mix, max(0.0, age))
                     est[site] = {k: J(rtt_ms[site] + svc[site][p["klass"]] + v, p["klass"]) for k, v in e.items()}

@@ -1,0 +1,16 @@
+{
+ "deploy_tag": "20261222-pcqs2",
+ "files": {
+  "configs/continuum_v2/pcqs2.plan.json": "b10f64a58745c5b60c3a2b041b178562996e62eaf4ae91d2549ef26ca2ea4afe",
+  "experiments/continuum_v2/pcqs2.py": "78b2c1531c41f141e8edf5e4e683bc3d24591b12d43d08a2584759796aea89e9",
+  "experiments/continuum_v2/pcqs2_analyze.py": "7bb155c7e6abfc1d1ce9372a7428968422fc5c50cd4ca84ae5a58dce721eda4f",
+  "experiments/continuum_v2/pcqs2_run.py": "22c695747e9f6c2ab5f8c040add291d0704bf9534ac4a2bb18851dc60234d0fe",
+  "freshbind/continuum/workest.py": "97dee952180a46896878f23bcc42a69cf2557b4155ae7d96d16cca2591ceed03",
+  "freshbind/testbed/agent.py": "3f2d389a6c0bc6f3255819c626f4a38d872793c75bbcf32b9b664f7d583c25f0",
+  "freshbind/testbed/worker.py": "0b8a0a2c65f75205d21ea9c8304d8ee59e76538f6b094f5bce6cb3257649bf52",
+  "reports/CONTINUUM_V2_PCQS2_PROTOCOL.md": "9a5e4d069a457e3d9064fcf4f73cec51dfc6a1343f98ae1ea59b0a475e7330d8"
+ },
+ "plan_sha256": "c891b5f2fd62c6d827d5d0ec66a94e4ac4d4dcde0720cfee1dae621641305840",
+ "session": "PCQS2-S20261222",
+ "status": "frozen-before-collection"
+}

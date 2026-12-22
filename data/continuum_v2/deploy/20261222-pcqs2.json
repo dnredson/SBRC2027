@@ -1,0 +1,53 @@
+{
+ "local_hashes": {
+  "freshbind/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "freshbind/continuum/__init__.py": "73cdb4c81505f54cbe5651f021fb5c5364453d80a6a7764db6186f4c137fb492",
+  "freshbind/continuum/deciders.py": "bd590df2e37857f08a30acd3a0b586ce0c72062cd0aed1ec6dfd6999ffc22566",
+  "freshbind/continuum/guards.py": "ad84bc52eda5bea3f84fc70de8bf4b87c264311644f6663e3f2ed8354a52a7ed",
+  "freshbind/continuum/key_store.py": "a1b6a91870c865f8e9d1e97f8852f38a1e2a4da227ce942d0f1393ae73413a11",
+  "freshbind/continuum/ledger.py": "e7b7b82efea0ed6e31c90c224fbf6ab2e9244dfa5a2af05cccc674e5d836ea18",
+  "freshbind/continuum/live.py": "b34c66e3a9e19ddc0983359a2c4964d8086ea3b09b5f01ed9e551b933b83da1c",
+  "freshbind/continuum/receipt_cli.py": "914107fa2bc1f6f8ce1f59bc19c9c5fb2d8d308dacacd63f1d078ed28beb0566",
+  "freshbind/continuum/roles.py": "993eeb28cfc155e0c561378fb0da6c21efe3155625373f8364bb1bd5faa0082d",
+  "freshbind/continuum/snapshot.py": "870f20f3c8514dc1a9a84c0c3aee37b1797fdb77b5b5e05acb89d09c82991c1d",
+  "freshbind/continuum/strategies.py": "038f09d56d80a78f489245192a611b1e4e7f1e53cbca09e4f2c34720720f1dbe",
+  "freshbind/continuum/workest.py": "97dee952180a46896878f23bcc42a69cf2557b4155ae7d96d16cca2591ceed03",
+  "freshbind/testbed/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "freshbind/testbed/agent.py": "3f2d389a6c0bc6f3255819c626f4a38d872793c75bbcf32b9b664f7d583c25f0",
+  "freshbind/testbed/analyze_runs.py": "49b72993db35a216fbb16f4bf3e8a975083242c68f49d595a59ad3ec18002b00",
+  "freshbind/testbed/apps.py": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+  "freshbind/testbed/calibrate.py": "bf363d1d6fb00fa5b6c69d55744fdfac55957f03aa2fe727014f8e52d7bf8843",
+  "freshbind/testbed/campaign.py": "194b58f3156c6a5ac6cd27ade96875ef45f29cd84644046f66e0775aa0cfb28b",
+  "freshbind/testbed/common.py": "b049884f4c1999d27a91a15c22c9ca76cf672441ca400f612096fdc93f19ef6b",
+  "freshbind/testbed/controller.py": "828b2fe1c3cb7959f566042d4db7189eef17ce33e4ec19b8a30332f2537ca9b3",
+  "freshbind/testbed/e05_collect.py": "e036deed12681f9fea41d27c38eec3cd3cc162c83e1a01d86a18d825f64557ef",
+  "freshbind/testbed/e05_profiles.py": "fe626de91144d8d7ef89c2d4ec52e8f873cb29a7e22f53011fd82d677c03653c",
+  "freshbind/testbed/e06b_profiles.py": "1dda7a216d37f8a3cf744bba2a3877c4d42c9eb3fd0daaae456e123fe8dec827",
+  "freshbind/testbed/llm_decider.py": "fc7f5256bda5df8d8e513baabc0d0f317d6c6a4601ce9eda395b8140ef6031e2",
+  "freshbind/testbed/loadgen.py": "7300c1677b61c8c8637aaacca5373be1107f7e36aa6f2d632ba1951a7893e70b",
+  "freshbind/testbed/policies.py": "d02aa8883add5eee66a920378e29116db9bb17ddbaf1de237371c887298d1074",
+  "freshbind/testbed/refresh.py": "ec713d797486c8a811ffcb052ef41036e846e622dfca5d8ac2f124fbc8e8e4e7",
+  "freshbind/testbed/reqgen.py": "05e91c69c66775abca4da3d0b7e215bb4696f3a1b1759a6e8434c59df32b77ea",
+  "freshbind/testbed/truth.py": "c2cdf9fd235c026ad01db789c5d1bffdf56a9c1cbdbd5f97a868e4b2e31440e6",
+  "freshbind/testbed/worker.py": "0b8a0a2c65f75205d21ea9c8304d8ee59e76538f6b094f5bce6cb3257649bf52"
+ },
+ "sites": {
+  "fog-jetson": {
+   "all_hashes_match": true,
+   "apps_sha256": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+   "files": 30,
+   "python": "3.6.9",
+   "rollback_dir_suffix": ".rollback-20261222-pcqs2",
+   "rollback_py_tree_sha256": "d46106e6be99a7a61acd02c890d709403ff507833323440baf2f6aa0f0e5fe9a"
+  },
+  "mist-ros": {
+   "all_hashes_match": true,
+   "apps_sha256": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+   "files": 30,
+   "python": "3.13.5",
+   "rollback_dir_suffix": ".rollback-20261222-pcqs2",
+   "rollback_py_tree_sha256": "d46106e6be99a7a61acd02c890d709403ff507833323440baf2f6aa0f0e5fe9a"
+  }
+ },
+ "tag": "20261222-pcqs2"
+}
