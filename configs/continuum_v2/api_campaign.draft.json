@@ -1,0 +1,231 @@
+{
+ "anthropic_version": "2023-06-01",
+ "approval": {
+  "approved_at": null,
+  "approved_by": null,
+  "required": [
+   "researcher approval of this plan (status -> approved)",
+   "Console workspace spend limit set at or below the ledger budget",
+   "one probe (claude_access probe --live) answered mode=live, reason=ok"
+  ]
+ },
+ "cells": [
+  {
+   "bound_usd": 0.0013,
+   "calls": 10,
+   "cell": "H-cold",
+   "conn": "new",
+   "effort": "low",
+   "expected_usd": 0.0003,
+   "infos": [
+    "conventional"
+   ],
+   "max_out": 32,
+   "model": "claude-haiku-5-5",
+   "n": 10,
+   "note": "new TCP+TLS connection per call; the first call also pays schema-grammar compilation",
+   "pace_s": 20.0,
+   "phase": "cold",
+   "sessions": [
+    "S1"
+   ],
+   "structured": true,
+   "thinking": "disabled"
+  },
+  {
+   "bound_usd": 0.0578,
+   "calls": 360,
+   "cell": "H-warm",
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.0168,
+   "infos": [
+    "conventional",
+    "temporal",
+    "uncertainty"
+   ],
+   "max_out": 32,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "note": "main cell: 120 snapshots x 3 levels, randomised order, one connection",
+   "pace_s": 1.0,
+   "phase": "warm",
+   "sessions": [
+    "S1"
+   ],
+   "structured": true,
+   "thinking": "disabled"
+  },
+  {
+   "bound_usd": 0.0195,
+   "calls": 120,
+   "cell": "H-free",
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.006,
+   "infos": [
+    "temporal"
+   ],
+   "max_out": 32,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "note": "no output schema: validity of free-text JSON (Aira's probe configuration)",
+   "pace_s": 1.0,
+   "phase": "warm_free",
+   "sessions": [
+    "S1"
+   ],
+   "structured": false,
+   "thinking": "disabled"
+  },
+  {
+   "bound_usd": 0.0065,
+   "calls": 40,
+   "cell": "H-conc4",
+   "concurrency": 4,
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.002,
+   "infos": [
+    "temporal"
+   ],
+   "max_out": 32,
+   "model": "claude-haiku-5-5",
+   "n": 40,
+   "note": "4 simultaneous calls on 4 connections (local benchmark: limited batching)",
+   "pace_s": 1.0,
+   "phase": "conc4",
+   "sessions": [
+    "S1"
+   ],
+   "structured": true,
+   "thinking": "disabled"
+  },
+  {
+   "bound_usd": 0.0198,
+   "calls": 30,
+   "cell": "H-think",
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.0074,
+   "infos": [
+    "temporal"
+   ],
+   "max_out": 1024,
+   "model": "claude-haiku-5-5",
+   "n": 30,
+   "note": "adaptive thinking at low effort (local: think on)",
+   "pace_s": 1.0,
+   "phase": "think",
+   "sessions": [
+    "S1"
+   ],
+   "structured": true,
+   "thinking": "adaptive"
+  },
+  {
+   "bound_usd": 0.0195,
+   "calls": 120,
+   "cell": "H-slot",
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.006,
+   "infos": [
+    "temporal"
+   ],
+   "max_out": 32,
+   "model": "claude-haiku-5-5",
+   "n": 60,
+   "note": "repeat in sessions >= 4 h apart: time-of-day variability of d",
+   "pace_s": 1.0,
+   "phase": "warm_slot",
+   "sessions": [
+    "S2",
+    "S3"
+   ],
+   "structured": true,
+   "thinking": "disabled"
+  },
+  {
+   "bound_usd": 0.7904,
+   "calls": 60,
+   "cell": "S-warm",
+   "conn": "keepalive",
+   "effort": "low",
+   "expected_usd": 0.2948,
+   "infos": [
+    "temporal"
+   ],
+   "max_out": 1024,
+   "model": "claude-sonnet-5-6",
+   "n": 60,
+   "note": "optional: larger model; Sonnet 5.6 rejects thinking=disabled, so room for thinking is left",
+   "optional": true,
+   "pace_s": 1.0,
+   "phase": "warm",
+   "sessions": [
+    "S1"
+   ],
+   "structured": true,
+   "thinking": "omit"
+  }
+ ],
+ "confirmatory": false,
+ "created": "2026-12-22",
+ "endpoint": "https://api.anthropic.com/v1/messages",
+ "estimate_method": "bound: UTF-8 bytes + 512 input tokens and the full max_tokens output per call (RemoteBackend.estimate, what the ledger reserves); expected: Qwen token counts x 1.30, 8 output tokens (400 for thinking cells)",
+ "exploratory": true,
+ "free_preflight": "optional and also gated: /v1/messages/count_tokens (free, rate-limited) on every prompt to replace the bound by exact input counts; it still sends the synthetic prompts out",
+ "ledger": {
+  "budget_usd": 0.2,
+  "campaign": "api-char-v1",
+  "max_calls": 680,
+  "max_calls_per_min": 60,
+  "note": "optional cells need ledger.resume() with a higher, separately approved limit"
+ },
+ "name": "api-char-v1",
+ "prices_checked": "2026-12-22 https://platform.claude.com/docs/en/about-claude/pricing",
+ "prices_usd_per_mtok": {
+  "claude-haiku-5-5": [
+   0.1,
+   0.5
+  ],
+  "claude-sonnet-5-6": [
+   2.0,
+   10.0
+  ]
+ },
+ "prompt_levels": [
+  "conventional",
+  "temporal",
+  "uncertainty"
+ ],
+ "schema": {
+  "additionalProperties": false,
+  "properties": {
+   "site": {
+    "enum": [
+     "A",
+     "B",
+     "C"
+    ],
+    "type": "string"
+   }
+  },
+  "required": [
+   "site"
+  ],
+  "type": "object"
+ },
+ "snapshot_seed": 1,
+ "snapshots": "data/continuum_v2/snapshots/bench.json",
+ "snapshots_sha256": "6465f1d5f19b16a959d3762d64f7f73d371163ebb1785542468b8d2719a39e1e",
+ "status": "draft",
+ "totals": {
+  "bound_usd_optional": 0.7904,
+  "bound_usd_required": 0.1245,
+  "calls_optional": 60,
+  "calls_required": 680,
+  "expected_usd_required": 0.0384
+ }
+}

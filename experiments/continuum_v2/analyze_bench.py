@@ -55,7 +55,8 @@ def main(sess):
     calls = [json.loads(l) for l in open(os.path.join(sess, "calls.jsonl"))]
     meta = json.load(open(os.path.join(sess, "session.json")))
     snaps = {s["id"]: s for s in json.load(open(meta["snapshots"]))["snapshots"]}
-    out = dict(session=os.path.basename(sess), exploratory=True, ollama_version=meta["ollama_version"],
+    out = dict(session=os.path.basename(sess), exploratory=True, ollama_version=meta.get("ollama_version"),
+               provider=meta.get("provider", "ollama"), mock=meta.get("mock", False),
                snapshot_set=meta["snapshots"], models={})
     groups = defaultdict(list)
     for c in calls:
@@ -82,7 +83,7 @@ def main(sess):
                    power_w_mean=mean([c["window"].get("power_w_mean") for c in cs]),
                    ollama_cpu_s_per_call=mean([c["window"].get("ollama_cpu_s") for c in cs]),
                    label_share=dict(Counter(str(c.get("label")) for c in cs)))
-        if phase in ("warm", "think") or phase.startswith("conc"):
+        if phase == "think" or phase.startswith(("warm", "conc")):
             agree = defaultdict(int)
             dec = defaultdict(list)
             per_class = defaultdict(lambda: defaultdict(list))
