@@ -1,0 +1,85 @@
+{
+ "name": "medium-routes-smoke",
+ "status": "Exploratory fixed routes for agri_ts medium. See experiments/medium_routes/PROTOCOL.md.",
+ "explicit_order": [
+  [
+   "S85190",
+   "fixed_jetson"
+  ],
+  [
+   "S85190",
+   "fixed_cloud"
+  ],
+  [
+   "S85190",
+   "fixed_pi"
+  ]
+ ],
+ "arms": {
+  "fixed_pi": {
+   "policy": "fixed",
+   "fixed_node": "mist-ros"
+  },
+  "fixed_jetson": {
+   "policy": "fixed",
+   "fixed_node": "fog-jetson"
+  },
+  "fixed_cloud": {
+   "policy": "fixed",
+   "fixed_node": "cloud-luffyub"
+  }
+ },
+ "fixed": {
+  "warmup_s": 20,
+  "duration_s": 60,
+  "cooldown_s": 5,
+  "rate": 1.0,
+  "arrivals": "periodic",
+  "demand": "medium",
+  "deadlines": "configs/testbed/deadlines.e1.json",
+  "inflight_weight": 1.0,
+  "loss": 0.0,
+  "extra_delay_ms": 0,
+  "decision_delay_s": 0.0,
+  "compensate_delay": false,
+  "local_descriptor": false,
+  "interval_s": 30,
+  "refresh": "none",
+  "probe_delay_ms": 0,
+  "load_generator": "e06b",
+  "align_start_s": 60,
+  "e06b_load": {
+   "mist-ros": [
+    "regime_switch",
+    65,
+    18
+   ],
+   "fog-jetson": [
+    "regime_switch",
+    45,
+    18
+   ],
+   "cloud-luffyub": [
+    "triangle",
+    30,
+    8
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "name": "S85190",
+   "fixed": {
+    "exo_seed": 85190
+   },
+   "factors": {
+    "arm": [
+     "fixed_pi",
+     "fixed_jetson",
+     "fixed_cloud"
+    ]
+   }
+  }
+ ],
+ "order_seed": 22122026
+}
