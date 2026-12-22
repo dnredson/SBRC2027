@@ -102,7 +102,7 @@ def main():
     args = ap.parse_args()
     blocks = read_runs(args.archive)
     require(hashlib.sha256(args.models.read_bytes()).hexdigest() ==
-            '3f902054074a8f082ce09c568a0388819d717c44ec164ce9e601bc38ad765274',
+            '451c7c861d4a2e2f635a1d46618f52dd14aa8c52bab985216d3afef4ada5f80d',
             'Model artifact mismatch')
     models = json.loads(args.models.read_bytes())['frozen']
     results = {}
