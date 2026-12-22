@@ -1,60 +1,79 @@
 \section{Experimental Methodology}
 \label{sec:methodology}
 
-\subsection{Experimental Testbed}
-\label{subsec:testbed}
-The physical testbed comprised a Raspberry Pi 4, a Jetson Nano in 5\,W mode, and a local desktop. All three workers ran the same Python time-series service (\texttt{agri\_ts}) on CPUs. In the fixed-route experiments the desktop hosted the client, the controller and a single-slot worker pinned to logical CPU~7. The controller added 40\,ms in each direction to desktop requests, and the desktop agent delayed telemetry by 40\,ms. These delays were experimental settings. The service used neither the desktop GPU nor a remote cloud endpoint.
+We used a physical pilot to study the queue information available to a controller (RQ1) and two simulations to study the timing of decisions (RQ2). The pilot measured both candidate outcomes for the same probe. Simulation allowed each policy to change subsequent queue states and enabled controlled comparisons with privileged information. Table~\ref{tab:studies} distinguishes the sources of evidence.
 
-We report local CPU telemetry separately from application latency. For a retrospective comparison of the two embedded workers, we matched requests by block, identifier, scheduled offset and task parameters across fixed-route runs. We measured end-to-end latency on the client and execution time on each worker using monotonic clocks. We averaged within each run and gave each matched block equal weight. The original desktop processes remained active during these runs.
-
-\subsection{Workloads and Application Scenarios}
-\label{subsec:workloads}
-The evaluation separates application requests from exogenous background workloads. The application workload is intended to represent the execution of a sensor-data analysis service, whereas synthetic background loads control the temporal behavior of resource utilization. Four profiles are considered: stable, periodic, bursty, and random. Background load intensity and application arrival rate are treated as distinct experimental variables.
-
-New physical traces are used to evaluate the generalization of the frozen uncertainty estimators across devices, utilization levels, and workload dynamics. These traces are kept separate from the exploratory campaigns used for model development. The same exogenous workload schedules and request arrival sequences are reused across comparable binding policies, with independent experimental repetitions.
-% TODO: Specify final task implementation, input size, workload parameters,
-% request generation process, deadlines and warm-up after calibration.
-
-\subsection{Factors and Levels}
-\label{subsec:factors-levels}
-Table~\ref{tab:factors-levels} summarizes the candidate experimental factors. The evaluation is organized into complementary campaigns rather than a complete factorial combination of all factors. The proposed distributed campaign would investigate binding policy, telemetry update interval, and workload dynamics. Additional campaigns investigate sensitivity to background load intensity, request demand, telemetry delivery conditions, and decision latency. The final levels and execution counts are established after hardware calibration and pilot validation.
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption{Candidate factors and levels for distributed evaluation.}
-\label{tab:factors-levels}
+\caption{Evaluation settings and scope of the measurements.}
+\label{tab:studies}
 \small
-\begin{tabular}{@{}p{0.37\linewidth}p{0.58\linewidth}@{}}
+\begin{tabular}{@{}p{.19\linewidth}p{.34\linewidth}p{.38\linewidth}@{}}
 \toprule
-\textbf{Factor} & \textbf{Candidate levels} \\
+Study & Observed or controlled input & Scope of comparison \\
 \midrule
-Binding policy & RR; Last Value; EWMA; AoI-Aware; Statistical; ML-based; privileged reference \\
-Telemetry update interval & 1, 5, 15, 30\,s \\
-Background workload dynamics & Stable, periodic, bursty, random \\
-Nominal background utilization & 20, 50, 75\% \\
-Application request demand & 1,300 or 5,100 points \\
-Telemetry loss probability & 0, 10, 30\% \\
-Additional telemetry delay & 0, 50, 200\,ms \\
-Additional decision delay & 0, 0.1, 1, 5, 15\,s \\
+Physical pilot & Two embedded workers, paired probes and queue reports & One-step choices on a common measured trajectory, 28 runs \\
+Inference replay & Actual local model responses and inference times & Three simulated sites, 843 requests per policy across three seeds \\
+Predictor study & Synthetic arrivals, service and network delay & One-step and closed-loop choices in 24 cells, 805 seed--cell pairs \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The injected decision delay is a controlled sensitivity factor, not a measurement of the latency of a particular large language model. It is intended to investigate the effect of information aging during computation without coupling the experiment to a specific inference system. Actual controller latency is measured separately.
+\subsection{Physical workers and requests}
+\label{subsec:testbed}
 
-\subsection{Baseline Strategies}
-\label{subsec:baselines}
-The comparison includes conventional binding policies, uncertainty-aware variants, and a privileged current-state reference. Round Robin (RR) assigns requests cyclically without relying on resource telemetry. Last Value uses the latest received resource observation. EWMA applies exponential smoothing to available resource observations. AoI-Aware incorporates information age into the selection criterion. The statistical and ML-based variants estimate the expected telemetry error using the approaches introduced in Section~\ref{sec:freshbind}. The privileged reference receives current resource measurements unavailable to operational policies; it is a comparison reference, not a guarantee of counterfactual optimality.
+A Raspberry Pi~4 connected over Wi-Fi and a Jetson Nano in 5\,W mode connected over Ethernet each ran one first-in, first-out (FIFO) service slot. A separate desktop generated traffic, collected reports and timed requests. Only the two embedded devices processed the physical workload. We used the local network without injecting delay. Before each run, the controller estimated each worker's round-trip time (RTT) and clock offset from the medians of 15 exchanges. End-to-end times used the controller clock at both endpoints of the measurement.
 
-Comparable load-sensitive policies account for outstanding dispatched requests using a common mechanism. This control is intended to avoid concentrating requests on a single worker between successive telemetry updates and to isolate the contribution of uncertainty estimation.
-% TODO: Document exact implemented cost functions, EWMA coefficient,
-% risk penalties and privileged information access after code review.
+Both workers executed the same CPU-based agricultural time-series application. From synthetic hourly sensor readings it computes rolling statistics, flags anomalies and extrapolates soil moisture. Light and medium requests process 1,300 and 5,100 observations with windows of 24 and 48 samples. Their deadlines are 400 and 900\,ms, respectively. Development runs yielded mean service times of 16.1 and 65.3\,ms on the Pi and 53.2 and 204.3\,ms on the Jetson. This service asymmetry lets the Pi handle a longer queue and still complete a request first.
 
-\subsection{Evaluation Metrics and Experimental Design}
-\label{subsec:evaluation-metrics}
-The predictive evaluation reports MAE, root mean squared error (RMSE), coefficient of determination ($R^2$), and calibration of the predicted absolute error. Model size and single-request inference latency characterize the computational cost of the estimators. Exploratory model comparisons use leave-one-seed-out partitions, keeping all derived observations from the same physical campaign together. Independent campaigns are reserved for evaluation of the frozen models.
+A two-state modulated Poisson process generated independent background streams at the workers. The busy state tripled the arrival rate. Mean quiet and busy periods lasted 8 and 3\,s. Each request had equal probability of belonging to either class. We set the nominal load $\rho$ by multiplying the mean arrival rate by the calibrated mean service time, before adding probes. We crossed $\rho\in\{0.5,0.8\}$ with two allocations. In the balanced allocation both workers had load $\rho$. In the Pi-heavy allocation the Pi retained $\rho$ and the Jetson received $0.3\rho$. Common seeds paired the exogenous workload across conditions.
 
-For distributed binding, the primary application metrics are the 95th-percentile end-to-end request latency and the fraction of requests that violate an application deadline. Secondary metrics include median and 99th-percentile latency, throughput, completion rate, and controller decision latency. Failed and timed-out requests are reported separately and included in deadline violation accounting. Monitoring overhead is evaluated in bytes per second, accounting for the actual message representation and consistently defining the protocol layers included in the measurement. The CPU and memory overhead of monitoring and decision-making are also measured.
+\subsection{Reports and binding rules}
 
-For policy contrasts, each independent seed block contributes one paired observation. The execution order is randomized within experimental blocks, and comparisons between policies use matched workload and arrival seeds. Statistics are first computed at the execution level, avoiding treatment of temporally correlated samples or individual requests as independent physical repetitions. Effect sizes and uncertainty across runs are reported alongside aggregate performance. The final protocol records execution duration, warm-up, repetitions, exclusion criteria, and failure-handling procedures before the confirmatory campaign.
-% TODO: Replace candidate wording with the frozen protocol and actual run counts.
+Every 250\,ms the agent reported a timestamp, the outstanding request count $q_i$, and an estimate $W_i$ of the time until the next service slot became available. The worker tracked job starts and finishes in the child process while retaining the pool's internal queue. For each waiting job, the worker estimated service from completed jobs of the same class. For a running job of class $k$ with elapsed service $e$, it used the empirical mean of $S_k-e$ over completed service times $S_k>e$. If the observed tail was empty, it assigned zero residual time. This convention can underestimate unusually long jobs. Only completed jobs updated the service model.
+
+For a request of class $k$, each rule chose a worker by minimizing the estimated cost
+\begin{equation}
+ \widehat J_{ik} = g_{D_k}\bigl(\widehat{\mathrm{RTT}}_i+\bar S_{ik}+\widehat W_i\bigr),
+ \label{eq:rank}
+\end{equation}
+where $\bar S_{ik}$ is the worker's mean service time for the incoming class. The following four choices of $\widehat W_i$ distinguish queue composition, remaining work and extrapolation.
+\begin{itemize}
+ \item \textbf{Class count} uses $q_i\bar S_{ik}$, assigning each job the incoming class.
+ \item \textbf{Mix count} uses $q_i\bar S_i$, where $\bar S_i$ averages over the observed background mix at worker $i$.
+ \item \textbf{Work} uses the reported $W_i$ directly.
+ \item \textbf{Age-adjusted work} uses $\max(0,W_i-A_i)$, with age in milliseconds at probe dispatch. This model allows the queue to drain and omits new arrivals.
+\end{itemize}
+
+We calibrated service times and selected the best fixed worker and best immediate count rule on eight development runs. For screening, the controller used only messages delivered before the earliest send time of each probe pair. For each slower reporting period, we retained every $m$th message from the 4\,Hz stream and averaged the costs across all $m$ phases. These reconstructions share one physical trajectory. They estimate the effect of less frequent information with the instrumentation held constant.
+
+\subsection{Paired probes and statistical analysis}
+
+Every two seconds, with a uniform offset of up to 500\,ms, the controller launched a pair of same-class requests, one to each worker. We scored a rule using the observed completion cost at the worker it would have selected. For each pair, the difference between rules cancels the common retrospective minimum. The probes themselves consumed capacity and affected later outcomes. The comparison describes single decisions under that traffic, without feedback from alternative routes.
+
+We froze the protocol, code and analysis before collecting the pilot. Each main run lasted 300\,s after a 60\,s warm-up. The four conditions each had two development and three screening runs. Eight additional runs compared instrumentation on and off in a balanced sequence under high load. The screening data comprise 1,800 probe pairs across 12 runs. We averaged paired differences within each run and treated the run as the unit of replication.
+
+At reporting period $T$, define the contrast
+\begin{equation}
+ C_T = \overline{J}_{\mathrm{mix},T}-\overline{J}_{\mathrm{adjusted},T}.
+ \label{eq:contrast}
+\end{equation}
+Positive values favor age-adjusted work. The four primary contrasts were $C_{0.25}$, $C_1$, their difference, and class count minus age-adjusted work at 250\,ms. We report two-sided 95\% Student intervals over the three screening means and apply Holm correction to the four tests within each condition. The intervals are marginal. Secondary comparisons include unadjusted work, estimation error and telemetry volume. The pilot also specified a 1\,ms equivalence margin at the lower balanced load.
+
+Advancement required a tested instrumentation mitigation or measured overhead below 3\,ms, $G\geq5$\,ms in at least one condition, at least one $C_T\geq1$\,ms, and a projected requirement of at most ten independent runs per condition. The sizing rule used the largest between-run standard deviation $s$ of the first three contrasts across conditions, pooling development and screening runs within each condition. For a 2\,ms target difference, the protocol used $\lceil[(z_{0.975}+z_{0.8})s/2]^2\rceil+1$. This approximate sizing rule determines feasibility, not statistical significance.
+
+\subsection{Inference replay and simulated decision timing}
+
+The first simulation placed a single FIFO slot at each of three modeled sites representing mist, fog and cloud. Medium requests arrived at one per second on average for 300\,s after a 30\,s warm-up, with a 500\,ms deadline. A two-state process drove background arrivals. Reports arrived every second with 5\% loss and a 2\,ms delivery delay. The controller retained eight observations per worker. Its decisions changed subsequent queue states.
+
+The immediate reference was an exponentially weighted moving average (EWMA) selected on a separate development seed. We ran a local large language model (LLM), \texttt{qwen3.6:35b}, through Ollama on a Radeon AI PRO R9700. Each prompt supplied anonymized worker statistics and uncertainty hints. We used temperature zero, structured output, a limit of 32 generated tokens and disabled thinking. The simulator advanced by the measured duration of each call. Only inference ran on the GPU.
+
+We compared synchronous inference with cached decisions refreshed periodically, on changes in context, or according to uncertainty. Periodic refresh used a one-second interval and a two-second maximum context age. The context trigger reacted to changes in the immediate choice or a change of at least two jobs. The uncertainty trigger used the predicted cost margin between the best two sites relative to estimated queue variation. A cache miss fell back to the immediate rule. We also evaluated EWMA at the LLM's refresh opportunities. For state-dependent triggers this additional comparison is conditional on the recorded LLM schedule.
+
+Each of three evaluation seeds used a different simulated cloud RTT (60, 90 or 120\,ms). Consequently, this replay cannot isolate an RTT effect. We repeated runs affected by concurrent CPU activity, together with their timing controls, and retained the affected originals. A context-trigger timer coincided with report delivery on 45 of 692 refreshes and ran first.
+
+\subsection{Lightweight prediction across scenarios}
+
+The second simulation crossed a resolution-IV half fraction of four binary factors with the same three cloud RTTs, giving 24 cells. The factors were arrival intensity (1 or 2 application requests per second with matching background regimes), variability (busy-to-quiet rate ratios of 1.5 or 4), reporting interval (250\,ms or 1\,s) and request class (light or medium). Each RTT shared workload seeds with the other two. The design yielded 805 seed--cell combinations, with a separate development set. We used the implemented penalty weight of one in Equation~\ref{eq:cost}. The original simulation protocol specified three. This discrepancy applies to the second simulation only.
+
+For each cell, development data selected an immediate reference from seven rules and three fixed sites. We compared EWMA, two autoregressive queue predictors with and without horizon projection, and a completion predictor updated from completed requests. In one-step evaluation, the reference determined the trajectory. In closed loop, each rule generated its own trajectory. A cell qualified only if the same rule and lead time (0.25, 0.5 or 1\,s) yielded 95\% intervals strictly favoring anticipation in both evaluations. We also computed a privileged predictive reference using 16 Monte Carlo continuations of the true state. It omitted future dispatches by the controller and approximated the conditional optimum.
