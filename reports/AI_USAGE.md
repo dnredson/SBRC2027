@@ -116,3 +116,25 @@ exclusão de arquivos. A *worktree* temporária usada na reprodução foi removi
 (`git worktree remove`), sem afetar o repositório.
 
 Resultados e textos aguardam revisão dos autores.
+
+
+## Sexta etapa (22/12/2026): mitigação FIFO e piloto físico P-CQS v2
+
+**O que o assistente (Claude Opus 5.5, Claude Code) fez, de forma autônoma e dentro da autorização:**
+
+- implementou a mitigação da porta FIFO, preservando a fila interna do pool, com os testes correspondentes;
+- corrigiu o sinal de C1/C2 no critério (c), apontado pela Aira, alinhando código e testes;
+- registrou a correção da idade da informação, que foi erro dele;
+- escreveu o orquestrador `pcqs2_run.py` e a análise `pcqs2_analyze.py`, congelados e publicados antes da coleta;
+- implantou nos dispositivos com rollback;
+- executou as 28 execuções aprovadas e a análise pré-definida;
+- verificou a reprodutibilidade e redigiu `CONTINUUM_V2_PCQS2_RESULTS.md`.
+
+**Limites respeitados:**
+
+- Nenhum experimento, hipótese, fator ou nível foi acrescentado.
+- A leitura descritiva usa apenas níveis já produzidos pela análise congelada.
+- Os resultados negativos foram relatados integralmente.
+
+**Não houve:** sudo, netem, atraso artificial, API, VM, uso de GPU, envio de dados a terceiros nem alteração de `main`
+ou `paper/testbed-scope`. Os resultados aguardam revisão dos autores.

@@ -1,4 +1,26 @@
-# Estado do projeto em 22/12/2026 • continuum-v2 (quinta etapa)
+# Estado do projeto em 22/12/2026 • continuum-v2 (sexta etapa: piloto P-CQS v2 executado)
+
+> **Escopo científico congelado** desde 22/12. Branch `freshbind/continuum-v2`; `main` e `paper/testbed-scope`
+> intocadas. Sem sudo, netem, atraso artificial, API, VM ou GPU. Implantação com rollback `20261222-pcqs2`.
+> Protocolo congelado e publicado antes da coleta (`df4f1c2`).
+
+## Sexta etapa em uma tela
+
+| Frente | Resultado |
+|---|---|
+| Mitigação da porta FIFO | Fila interna do pool preservada. O início e o fim de cada job são registrados pelo processo filho em tmpfs. Invariante exato `n_run + n_wait + n_end = q_n`. Validada em teste e nos dois dispositivos. |
+| Correção de sinal (Aira) | O §7(c) agora diz **C1 ou C2 ≥ +1 ms** (era ≤ −1). Código e testes alinhados. Registrado no §10 do protocolo antes da coleta, junto com a idade por `q_ts` + offset de relógio. |
+| [Piloto P-CQS v2](reports/CONTINUUM_V2_PCQS2_RESULTS.md) | **28/28 execuções**, 0 falhas, 0 violações de invariante, no máximo 48 °C. A reanálise é idêntica byte a byte. **Avanço REPROVADO:** (a) passa formalmente; (b) passa, G = 40–2 114 ms; (c) passa só por um ponto frágil (+3,1, IC cruzando 0); **(d) reprovado** (n = 452 por condição). H1, H2 e H4 não sustentadas; H3 e H5 refutadas no sentido oposto; H6 não testável. O trabalho melhora a estimativa da espera (MAE −31 a −66%) sem melhorar a decisão. A correção de idade piora 17–50 ms a 1 s. Custo: +57% de bytes; nenhum custo detectável na execução. |
+
+**Testes:** 111 nas suítes do continuum-v2, todos passando.
+
+**Recomendação consolidada:** encerrar a linha de telemetria de trabalho como melhoria de decisão. Não executar a
+confirmação nem a matriz B v3 condicionadas a este piloto. Relatar o P-CQS v2 como resultado negativo pré-registrado.
+
+---
+
+# Registro anterior: quinta etapa do continuum-v2
+
 
 > Branch `freshbind/continuum-v2`, que inclui por *fast-forward* a revisão P-CQS da Aira (`1cd31fe`…`3f4012d`). `main` e `paper/testbed-scope` intocadas. Sem `sudo`, `netem`, API, VM, limpeza de disco ou deduplicação. Nenhuma campanha confirmatória. Uma implantação com rollback e um smoke test físico de 15,4 min.
 
@@ -11,7 +33,7 @@
 | [P-CQS v2](reports/CONTINUUM_V2_PCQS2_PROTOCOL.md) | Corrige os 9 problemas apontados pela Aira. Fatores: fidelidade (4 regras) × intervalo (0,25 / 1 s / orçamento de bytes) × classe (dentro da execução) × ρ (0,5 / 0,8) × heterogeneidade (balanced / pi_heavy). A unidade é a execução, com sondas pareadas, controles de destino fixo, heurística imediata, instrumentação e orçamento. Piloto de 28 execuções (~2,7 h); confirmação ≤ 4,5 h; B v3 ≈ 12–13 h, com o braço LLM secundário contra a EWMA no mesmo cronograma. **Não executado.** |
 | [Teoria §13](reports/CONTINUUM_V2_DSTAR_THEORY.md) | Definições formais de **VoI**, **envelhecimento**, **perda/valor da previsão** e **custo da decisão**. Decomposição exata J_h − J_r = VoI − Δ𝒜 + (P_h − P_r) − C_dec; cota bloqueante d\*\* = VoI + P_h ≤ R_h; condição suficiente com erro de estimação 2(1+w)ε. Exemplo exato (cadeia de Markov, 39/39 verificações) reproduz "o trabalho perde a idades longas" **com VoI ≥ 0**. |
 
-**Testes:** 107 nas suítes do continuum-v2 (80 anteriores + 8 da revisão + 10 `test_workest` + 9 `test_pcqs2`), todos passando.
+**Testes (na época):** 107 nas suítes do continuum-v2 (80 anteriores + 8 da revisão + 10 `test_workest` + 9 `test_pcqs2`), todos passando.
 
 **Decisões do pesquisador:**
 
