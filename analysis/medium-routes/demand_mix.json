@@ -1,0 +1,306 @@
+{
+  "fixed_pi_cloud_tie_medium_fraction": 0.78359669105087,
+  "input_sha256": {
+    "low": "3b7cad877f0dc4878051cafac2ba0bd13afe0a7e76591c999ef8e14a5ac090ef",
+    "medium": "b7d74ead1b9f07d5d29d2ebb1a15fe0adeb118fbbdf84c47a011a9844c88d4d3"
+  },
+  "low": {
+    "blocks": {
+      "S83101": {
+        "G_ms": 0.0,
+        "fixed_ms": {
+          "cloud-luffyub": 83.44962360842752,
+          "fog-jetson": 73.0761478865386,
+          "mist-ros": 32.15767263549101
+        },
+        "heldout_choice": "mist-ros",
+        "heldout_ms": 32.15767263549101,
+        "per_id_min_ms": 32.15767263549101,
+        "wins": {
+          "cloud-luffyub": 0,
+          "fog-jetson": 0,
+          "mist-ros": 299
+        }
+      },
+      "S83102": {
+        "G_ms": 0.0,
+        "fixed_ms": {
+          "cloud-luffyub": 83.47651888310257,
+          "fog-jetson": 77.1978571776168,
+          "mist-ros": 31.331247865956513
+        },
+        "heldout_choice": "mist-ros",
+        "heldout_ms": 31.331247865956513,
+        "per_id_min_ms": 31.331247865956513,
+        "wins": {
+          "cloud-luffyub": 0,
+          "fog-jetson": 0,
+          "mist-ros": 299
+        }
+      },
+      "S83103": {
+        "G_ms": 0.0,
+        "fixed_ms": {
+          "cloud-luffyub": 83.00799485314019,
+          "fog-jetson": 75.6406422642065,
+          "mist-ros": 31.911096655639874
+        },
+        "heldout_choice": "mist-ros",
+        "heldout_ms": 31.911096655639874,
+        "per_id_min_ms": 31.911096655639874,
+        "wins": {
+          "cloud-luffyub": 0,
+          "fog-jetson": 0,
+          "mist-ros": 299
+        }
+      },
+      "S83104": {
+        "G_ms": 0.0,
+        "fixed_ms": {
+          "cloud-luffyub": 83.41128702015467,
+          "fog-jetson": 74.71371378282294,
+          "mist-ros": 34.065878387985606
+        },
+        "heldout_choice": "mist-ros",
+        "heldout_ms": 34.065878387985606,
+        "per_id_min_ms": 34.065878387985606,
+        "wins": {
+          "cloud-luffyub": 0,
+          "fog-jetson": 0,
+          "mist-ros": 299
+        }
+      }
+    },
+    "fixed_ms": {
+      "cloud-luffyub": 83.33635609120624,
+      "fog-jetson": 75.15709027779621,
+      "mist-ros": 32.36647388626825
+    },
+    "heldout_ms": 32.36647388626825,
+    "per_id_min_ms": 32.36647388626825,
+    "versions": {
+      "9d4a6ec604232d2a6a39b0f0edd1f7634ba9719d": 12
+    },
+    "wins": {
+      "cloud-luffyub": 0,
+      "fog-jetson": 0,
+      "mist-ros": 1196
+    }
+  },
+  "medium": {
+    "blocks": {
+      "S85101": {
+        "G_ms": 0.12889829772620942,
+        "fixed_ms": {
+          "cloud-luffyub": 86.42289414033364,
+          "fog-jetson": 268.7947715584533,
+          "mist-ros": 100.90049644515547
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 86.42289414033364,
+        "per_id_min_ms": 86.29399584260743,
+        "wins": {
+          "cloud-luffyub": 285,
+          "fog-jetson": 0,
+          "mist-ros": 14
+        }
+      },
+      "S85102": {
+        "G_ms": 0.13123173232581564,
+        "fixed_ms": {
+          "cloud-luffyub": 86.66546647131278,
+          "fog-jetson": 273.9554820564263,
+          "mist-ros": 102.06613930765334
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 86.66546647131278,
+        "per_id_min_ms": 86.53423473898697,
+        "wins": {
+          "cloud-luffyub": 283,
+          "fog-jetson": 0,
+          "mist-ros": 16
+        }
+      },
+      "S85103": {
+        "G_ms": 0.37695155165587835,
+        "fixed_ms": {
+          "cloud-luffyub": 86.74985709617476,
+          "fog-jetson": 285.21815606029463,
+          "mist-ros": 98.40073148506993
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 86.74985709617476,
+        "per_id_min_ms": 86.37290554451889,
+        "wins": {
+          "cloud-luffyub": 276,
+          "fog-jetson": 0,
+          "mist-ros": 23
+        }
+      },
+      "S85104": {
+        "G_ms": 0.05179224423883966,
+        "fixed_ms": {
+          "cloud-luffyub": 86.75632031102404,
+          "fog-jetson": 275.0974919364311,
+          "mist-ros": 102.7919810504655
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 86.75632031102404,
+        "per_id_min_ms": 86.7045280667852,
+        "wins": {
+          "cloud-luffyub": 290,
+          "fog-jetson": 0,
+          "mist-ros": 9
+        }
+      },
+      "S85105": {
+        "G_ms": 0.2652543983254816,
+        "fixed_ms": {
+          "cloud-luffyub": 86.8044459400387,
+          "fog-jetson": 282.15377006397887,
+          "mist-ros": 98.60125777198128
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 86.8044459400387,
+        "per_id_min_ms": 86.53919154171322,
+        "wins": {
+          "cloud-luffyub": 271,
+          "fog-jetson": 0,
+          "mist-ros": 28
+        }
+      },
+      "S85106": {
+        "G_ms": 0.10951822084362561,
+        "fixed_ms": {
+          "cloud-luffyub": 87.0404661001161,
+          "fog-jetson": 278.0099738962375,
+          "mist-ros": 102.13594769907728
+        },
+        "heldout_choice": "cloud-luffyub",
+        "heldout_ms": 87.0404661001161,
+        "per_id_min_ms": 86.93094787927248,
+        "wins": {
+          "cloud-luffyub": 285,
+          "fog-jetson": 0,
+          "mist-ros": 14
+        }
+      }
+    },
+    "fixed_ms": {
+      "cloud-luffyub": 86.73990834316668,
+      "fog-jetson": 277.204940928637,
+      "mist-ros": 100.8160922932338
+    },
+    "heldout_ms": 86.73990834316668,
+    "per_id_min_ms": 86.56263393564737,
+    "versions": {
+      "8b3ffa6e41780243df6b6a45b0ab17364ca6555f": 1,
+      "b13827d94c6fa6009a85b04bcd745ba16adb4a0f": 17
+    },
+    "wins": {
+      "cloud-luffyub": 1690,
+      "fog-jetson": 0,
+      "mist-ros": 104
+    }
+  },
+  "standardized": [
+    {
+      "best_fixed": "mist-ros",
+      "class_rule_ms": 32.36647388626825,
+      "delta_vs_fixed_ms": 0.0,
+      "fixed_ms": {
+        "cloud-luffyub": 83.33635609120624,
+        "fog-jetson": 75.15709027779621,
+        "mist-ros": 32.36647388626825
+      },
+      "medium_share": 0,
+      "per_id_min_ms": 32.36647388626825,
+      "reduction_pct": 0.0,
+      "remaining_to_min_ms": 0.0
+    },
+    {
+      "best_fixed": "mist-ros",
+      "class_rule_ms": 37.80381733195809,
+      "delta_vs_fixed_ms": 1.4076183950067147,
+      "fixed_ms": {
+        "cloud-luffyub": 83.67671131640229,
+        "fog-jetson": 95.3618753428803,
+        "mist-ros": 39.21143572696481
+      },
+      "medium_share": 0.1,
+      "per_id_min_ms": 37.78608989120617,
+      "reduction_pct": 3.589816003698961,
+      "remaining_to_min_ms": 0.017727440751926338
+    },
+    {
+      "best_fixed": "mist-ros",
+      "class_rule_ms": 45.95983250049286,
+      "delta_vs_fixed_ms": 3.519045987516783,
+      "fixed_ms": {
+        "cloud-luffyub": 84.18724415419635,
+        "fog-jetson": 125.6690529405064,
+        "mist-ros": 49.47887848800964
+      },
+      "medium_share": 0.25,
+      "per_id_min_ms": 45.91551389861303,
+      "reduction_pct": 7.112218577002638,
+      "remaining_to_min_ms": 0.044318601879830055
+    },
+    {
+      "best_fixed": "mist-ros",
+      "class_rule_ms": 59.553191114717464,
+      "delta_vs_fixed_ms": 7.038091975033552,
+      "fixed_ms": {
+        "cloud-luffyub": 85.03813221718646,
+        "fog-jetson": 176.1810156032166,
+        "mist-ros": 66.59128308975102
+      },
+      "medium_share": 0.5,
+      "per_id_min_ms": 59.46455391095781,
+      "reduction_pct": 10.56908899855209,
+      "remaining_to_min_ms": 0.088637203759653
+    },
+    {
+      "best_fixed": "mist-ros",
+      "class_rule_ms": 73.14654972894206,
+      "delta_vs_fixed_ms": 10.557137962550343,
+      "fixed_ms": {
+        "cloud-luffyub": 85.88902028017657,
+        "fog-jetson": 226.6929782659268,
+        "mist-ros": 83.7036876914924
+      },
+      "medium_share": 0.75,
+      "per_id_min_ms": 73.0135939233026,
+      "reduction_pct": 12.612512367986582,
+      "remaining_to_min_ms": 0.13295580563946885
+    },
+    {
+      "best_fixed": "cloud-luffyub",
+      "class_rule_ms": 81.30256489747683,
+      "delta_vs_fixed_ms": 5.096988220493799,
+      "fixed_ms": {
+        "cloud-luffyub": 86.39955311797063,
+        "fog-jetson": 257.0001558635529,
+        "mist-ros": 93.97113045253724
+      },
+      "medium_share": 0.9,
+      "per_id_min_ms": 81.14301793070946,
+      "reduction_pct": 5.899322434612979,
+      "remaining_to_min_ms": 0.15954696676736546
+    },
+    {
+      "best_fixed": "cloud-luffyub",
+      "class_rule_ms": 86.73990834316668,
+      "delta_vs_fixed_ms": 0.0,
+      "fixed_ms": {
+        "cloud-luffyub": 86.73990834316668,
+        "fog-jetson": 277.204940928637,
+        "mist-ros": 100.8160922932338
+      },
+      "medium_share": 1,
+      "per_id_min_ms": 86.56263393564737,
+      "reduction_pct": 0.0,
+      "remaining_to_min_ms": 0.177274407519306
+    }
+  ]
+}
