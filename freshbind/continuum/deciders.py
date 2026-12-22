@@ -20,6 +20,7 @@ import urllib.request
 
 from freshbind.continuum.snapshot import parse_choice
 from freshbind.continuum import key_store
+from freshbind.continuum import ledger as _ledger
 
 SCHEMA = {"type": "object", "properties": {"site": {"type": "string", "enum": ["A", "B", "C"]}},
           "required": ["site"], "additionalProperties": False}
@@ -65,6 +66,53 @@ def http_json(url, body, headers, timeout, stream=False):
                 if obj.get("done"):
                     final = dict(obj, _streamed_thinking_chars=thinking)
     return chunks, ttft, final, _now() - t0
+
+
+class PersistentHTTPS(object):
+    """Keep-alive transport for one HTTPS host (no redirects, no proxies).  Each call reports whether it
+    opened a new connection, so TCP+TLS set-up can be separated from inference latency.
+    Same signature as http_json (non-streaming only)."""
+    is_mock = False
+
+    def __init__(self, host):
+        import http.client
+        self._http = http.client
+        self.host, self.conn, self.last_new_connection, self.connections = host, None, None, 0
+        self._lock = threading.Lock()
+
+    def __call__(self, url, body, headers, timeout, stream=False):
+        if stream:
+            raise ValueError("PersistentHTTPS is non-streaming")
+        prefix = "https://" + self.host
+        if not url.startswith(prefix + "/"):
+            raise ValueError("transport bound to another host")
+        data = json.dumps(body).encode()
+        with self._lock:                         # one request at a time per connection
+            t0 = _now()
+            new = self.conn is None
+            if new:
+                self.conn = self._http.HTTPSConnection(self.host, timeout=timeout)
+                self.connections += 1
+            try:
+                self.conn.request("POST", url[len(prefix):], body=data,
+                                  headers=dict(headers, **{"Content-Type": "application/json"}))
+                resp = self.conn.getresponse()
+                payload = resp.read()
+            except Exception:
+                self.conn.close()
+                self.conn = None
+                raise
+            self.last_new_connection = new
+            wall = _now() - t0
+        if resp.status >= 300:
+            import io
+            raise urllib.error.HTTPError(url, resp.status, resp.reason, resp.headers, io.BytesIO(b""))
+        return [], None, json.loads(payload.decode()), wall
+
+    def close(self):
+        if self.conn is not None:
+            self.conn.close()
+            self.conn = None
 
 
 class OllamaBackend(object):
@@ -118,7 +166,13 @@ class RemoteBackend(object):
     site = "public-api"
 
     def __init__(self, model, key_env, timeout_s=10.0, allow_paid=False, budget_usd=0.0, price_in_per_mtok=None,
-                 price_out_per_mtok=None, transport=http_json, max_output_tokens=16):
+                 price_out_per_mtok=None, transport=http_json, max_output_tokens=16, ledger=None, campaign=None,
+                 structured=False):
+        """ledger/campaign: persistent cross-process account (freshbind.continuum.ledger); when given, it
+        is authoritative and the per-instance budget is not used.  structured: provider-side JSON schema."""
+        if (ledger is None) != (campaign is None):
+            raise ValueError("ledger and campaign go together")
+        self.ledger, self.campaign, self.structured = ledger, campaign, structured
         self.model, self.key_env, self.timeout = model, key_env, timeout_s
         self.allow_paid, self.budget = allow_paid, float(budget_usd)
         self.price_in, self.price_out = price_in_per_mtok, price_out_per_mtok
@@ -128,9 +182,11 @@ class RemoteBackend(object):
         self._budget_lock = threading.Lock()
 
     def _enabled(self):
+        # with a persistent ledger the ledger campaign is the budget authority; prices are still required
+        budgets = (self.price_in, self.price_out) if self.ledger is not None else (
+            self.budget, self.price_in, self.price_out)
         return (self.allow_paid and os.environ.get("FRESHBIND_ALLOW_PAID_API") == "1" and all(
-            type(v) in (int, float) and math.isfinite(v) and v > 0
-            for v in (self.budget, self.price_in, self.price_out))
+            type(v) in (int, float) and math.isfinite(v) and v > 0 for v in budgets)
             and type(self.max_out) is int and self.max_out > 0)
 
     def describe(self):
@@ -157,15 +213,26 @@ class RemoteBackend(object):
             return None
         return (tin * self.price_in + tout * self.price_out) / 1e6
 
-    def decide(self, prompt):
+    def estimate(self, prompt):
+        """Upper bound of the cost of one request: UTF-8 bytes + 512 as input tokens, full output budget."""
+        return self.cost(len(prompt.encode("utf8")) + 512, self.max_out)
+
+    def decide(self, prompt, request_key=None):
         key = self._key()
         res = DecisionResult(backend=self.kind, model=self.model, timeout=False, error=None)
         mock = getattr(self.transport, "is_mock", False)
-        # Conservative per-instance estimate for small ASCII routing prompts, not a billing cap.
+        # Conservative estimate for small ASCII routing prompts, not a billing cap.
         # Failed/ambiguous calls retain their reservation. Never retry or share a key via logs.
-        reserve = 0.0 if mock else self.cost(len(prompt.encode("utf8")) + 512, self.max_out)
+        eid = None
+        if self.ledger is not None:
+            if request_key is None:
+                raise ValueError("a ledger campaign needs a request_key per decision")
+            eid = self.ledger.reserve(self.campaign, request_key, self.estimate(prompt))   # BudgetStop / AlreadyDone
+            reserve = 0.0
+        else:
+            reserve = 0.0 if mock else self.estimate(prompt)
         with self._budget_lock:
-            if not mock and self.spent + self.reserved + reserve > self.budget:
+            if eid is None and not mock and self.spent + self.reserved + reserve > self.budget:
                 raise PaidAPIDisabled("insufficient estimated budget for next request")
             self.reserved += reserve
         start = _now()
@@ -180,18 +247,30 @@ class RemoteBackend(object):
                 self.reserved -= reserve
                 if c is not None:
                     self.spent += c
+            if eid is not None:
+                self.ledger.commit(eid, c, tin, tout)
+                eid = None
             label, reason = parse_choice(text)
             if self.kind == "anthropic" and final.get("stop_reason") not in (None, "end_turn"):
                 label, reason = None, "incomplete_or_refused"
             res.update(label=label, reason=reason, wall_ms=wall * 1e3, ttft_ms=None,
-                       prompt_tokens=tin, output_tokens=tout, cost_usd=c)
+                       prompt_tokens=tin, output_tokens=tout, cost_usd=c,
+                       new_connection=getattr(self.transport, "last_new_connection", None))
+            if label is None:
+                res["raw"] = (text or "")[:200]          # synthetic routing answer, kept to audit invalid output
         except Exception as exc:
             timed_out = isinstance(getattr(exc, "reason", exc), (TimeoutError, socket.timeout))
             error = "timeout" if timed_out else "transport_or_response_error"
+            billed = "unknown"
             if isinstance(exc, urllib.error.HTTPError):
                 error = "http_%d" % exc.code
+                billed = "no" if exc.code in _ledger.NOT_BILLED_HTTP else "unknown"
                 exc.close()
-            res.update(label=None, reason=error, timeout=timed_out, error=error,
+            elif isinstance(getattr(exc, "reason", exc), (ConnectionRefusedError, socket.gaierror)):
+                billed = "no"                          # never reached the provider
+            if eid is not None:
+                (self.ledger.release if billed == "no" else self.ledger.unknown)(eid, error)
+            res.update(label=None, reason=error, timeout=timed_out, error=error, billed=billed,
                        wall_ms=(_now() - start) * 1e3)
         return res
 
@@ -216,12 +295,37 @@ class OpenAIBackend(RemoteBackend):
 class AnthropicBackend(RemoteBackend):
     kind = "anthropic"
     URL = "https://api.anthropic.com/v1/messages"
+    THINKING = ("auto", "disabled", "adaptive", "omit")
+    EFFORT = (None, "low", "medium", "high", "xhigh", "max")
+
+    def __init__(self, model, key_env, thinking="auto", effort=None, **kw):
+        """thinking: 'auto' keeps the original rule (Haiku 5.5: disabled; others: field omitted), 'disabled',
+        'adaptive' or 'omit'.  Sonnet/Opus 5.6 reject 'disabled' (400) and think by default, so they need a
+        max_output_tokens large enough for thinking + answer.  effort: output_config.effort (None = default)."""
+        if thinking not in self.THINKING or effort not in self.EFFORT:
+            raise ValueError("thinking/effort")
+        RemoteBackend.__init__(self, model, key_env, **kw)
+        self.thinking, self.effort = thinking, effort
+
+    def describe(self):
+        return dict(RemoteBackend.describe(self), thinking=self.thinking, effort=self.effort,
+                    structured=self.structured, max_output_tokens=self.max_out)
 
     def request(self, prompt, key):
         body = dict(model=self.model, max_tokens=self.max_out,
                     messages=[dict(role="user", content=prompt)])
-        if self.model == "claude-haiku-5-5":
-            body["thinking"] = {"type": "disabled"}
+        mode = self.thinking
+        if mode == "auto":
+            mode = "disabled" if self.model == "claude-haiku-5-5" else "omit"
+        if mode != "omit":
+            body["thinking"] = {"type": mode}
+        oc = {}
+        if self.structured:     # same schema as the local Ollama benchmark (site in {A,B,C})
+            oc["format"] = {"type": "json_schema", "schema": SCHEMA}
+        if self.effort:
+            oc["effort"] = self.effort
+        if oc:
+            body["output_config"] = oc
         return self.URL, body, {"x-api-key": key, "anthropic-version": "2023-06-01"}
 
     @staticmethod

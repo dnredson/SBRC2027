@@ -44,3 +44,14 @@ O teste usa Claude Haiku 5.5 com até 64 tokens de saída. `mode=live`, `reason=
 - As travas originais continuam exigindo autorização no código, `FRESHBIND_ALLOW_PAID_API=1` no processo e orçamento positivo com preços válidos. Não exporte a autorização em perfis permanentes. As matrizes rascunho continuam sem aprovação.
 - O controle por instância reserva uma estimativa antes de cada requisição, inclusive as simultâneas, contabilizando bytes do prompt mais uma margem e o máximo de saída. Em falhas ambíguas mantém a reserva. O cálculo não reproduz o tokenizer nem cobre toda modalidade de cobrança. O orçamento não persiste entre processos ou reinícios. Para 1.000 decisões, implementar primeiro contador e orçamento compartilhados e persistentes, incluindo retomadas, limites do workspace e uma regra de parada. Esta mudança não autoriza essa campanha.
 - O arquivo não é um isolamento contra agentes com acesso irrestrito à mesma conta Linux. Não peça ao agente para inspecionar a chave ou listar o ambiente. Use apenas `check` e `mock` para preparar a próxima sessão.
+
+## Complemento da integração (Claude Code, 22/12/2026)
+
+O texto acima, da Aira, foi preservado. Auditoria completa em [CONTINUUM_V2_CREDENTIAL_AUDIT.md](CONTINUUM_V2_CREDENTIAL_AUDIT.md). O pedido do item "Para o integrador" foi atendido:
+
+- **Orçamento persistente e compartilhado:** `freshbind/continuum/ledger.py`. Opções `RemoteBackend(..., ledger=, campaign=)` e `decide(prompt, request_key=)`; no `llm_v2`, `backend.ledger_campaign`. Inclui retomada idempotente, teto de chamadas e por minuto, parada automática persistente, recuperação de órfãos e conciliação de falhas ambíguas. O limite de gastos do workspace no Console continua sendo a rede de segurança externa.
+- **Transporte keep-alive** `PersistentHTTPS`, para medir a latência quente separada do custo de TCP+TLS.
+- **`AnthropicBackend`:** novas opções `thinking`, `effort` e `structured`. O padrão (`auto`, sem effort, sem schema) reproduz exatamente o comportamento descrito acima.
+- **Campanha preparada:** `experiments/continuum_v2/api_campaign.py`. Detalhes em [CONTINUUM_V2_API_CHARACTERIZATION.md](CONTINUUM_V2_API_CHARACTERIZATION.md). Não foi executada.
+
+A verificação desta sessão usou apenas `claude_access check` (resultado `Arquivo local OK (0600)`) e `mock`. O arquivo não foi lido diretamente, e o ambiente não foi listado.
