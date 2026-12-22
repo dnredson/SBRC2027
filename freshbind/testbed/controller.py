@@ -1,4 +1,4 @@
-"""Central binding controller (runs on the desktop / Cloud node).
+"""Central binding controller on the desktop.
 
 Channels (separate sockets):
   telemetry  UDP  --telemetry-port   messages from monitoring agents
@@ -25,6 +25,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from freshbind.testbed.common import JsonlLog, encode, mono, read_request, send_request, wall  # noqa: E402
 from freshbind.testbed.policies import POLICIES, NodeView  # noqa: E402
 from freshbind.testbed.refresh import MODES as REFRESH_MODES, Refresh  # noqa: E402
+from freshbind.testbed.claude_decider import ClaudeDecider, PairedOllama  # noqa: E402
+
+POLICIES.update(claude=ClaudeDecider, ollama_paired=PairedOllama)
 
 K_HISTORY = 3
 
@@ -110,6 +113,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
             # so telemetry keeps flowing and other requests are not serialised behind the model.
             with st.lock:
                 t_dec_start = wall()
+                m_dec_start = mono()
                 snap = [copy.copy(n) for n in st.nodes]
             chosen, detail = policy.select(snap, t_dec_start, horizon=horizon, request=req)
             with st.lock:
@@ -117,6 +121,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
                 snapshot_sample_ts = chosen.sample_ts
                 node.inflight += 1
                 t_dec_compute = wall()
+                m_dec_compute = mono()
         else:
             refresh_rec = None
             ref = st.refresh
@@ -189,8 +194,7 @@ class RequestHandler(socketserver.BaseRequestHandler):
                    age_at_application_s=None if snapshot_sample_ts is None else t_dec_end - snapshot_sample_ts,
                    snapshot=detail, decider=decider,
                    shadow_node=shadow if shadow is not None else node.name)
-        if not getattr(policy, "slow", False):
-            rec["decision_compute_mono_ms"] = (m_dec_compute - m_dec_start) * 1000.0
+        rec["decision_compute_mono_ms"] = (m_dec_compute - m_dec_start) * 1000.0
         if not getattr(policy, "slow", False):
             rec["refresh"] = refresh_rec
         try:
@@ -248,10 +252,11 @@ def main():
     parser.add_argument("--ewma-alpha", type=float, default=0.3)
     parser.add_argument("--model-dir", default="models/freshbind-v0")
     parser.add_argument("--v1-dir", default="models/freshbind-v1")
+    parser.add_argument("--claude-max-calls", type=int, default=None)
     parser.add_argument("--llm-url", default=None)
     parser.add_argument("--llm-model", default=None)
     parser.add_argument("--llm-timeout", type=float, default=None)
-    parser.add_argument("--llm-info", choices=("uncertainty", "last"), default=None)
+    parser.add_argument("--llm-info", choices=("uncertainty", "last", "conventional", "temporal"), default=None)
     parser.add_argument("--llm-fallback", default=None)
     parser.add_argument("--fixed-node", default=None, help="destination of policy 'fixed' (diagnostic)")
     parser.add_argument("--seed", type=int, default=0)
@@ -275,6 +280,13 @@ def main():
     extra = {k: v for k, v in extra.items() if v is not None}
     if args.refresh != "none" and getattr(POLICIES[args.policy], "slow", False):
         raise SystemExit("selective refresh is not implemented for slow (LLM) deciders")
+    if args.policy in ("claude", "ollama_paired"):
+        if args.decision_delay:
+            parser.error("paired LLM pilots require measured decision times")
+        if any(n.get("emulated_rtt_ms") for n in nodes):
+            parser.error("paired LLM pilots reject emulated routes")
+    if args.policy == "claude":
+        extra["claude_max_calls"] = args.claude_max_calls
     policy = POLICIES[args.policy](seed=args.seed, risk_lambda=args.risk_lambda, model_dir=args.model_dir, **extra,
                                    inflight_weight=args.inflight_weight)
     tlog = JsonlLog(os.path.join(args.outdir, "telemetry.jsonl"))
@@ -289,7 +301,8 @@ def main():
     if policy.needs_truth:
         threading.Thread(target=udp_loop, args=(args.oracle_port, lambda r, _: state.truth(r), stop),
                          daemon=True).start()
-    srv = Server(("0.0.0.0", args.request_port), RequestHandler)
+    listen = "127.0.0.1" if args.policy in ("claude", "ollama_paired") else "0.0.0.0"
+    srv = Server((listen, args.request_port), RequestHandler)
     srv.state, srv.policy, srv.decision_delay, srv.task_timeout = state, policy, args.decision_delay, args.task_timeout
     srv.compensate_delay = args.compensate_delay
     srv.decisions = JsonlLog(os.path.join(args.outdir, "decisions.jsonl"), flush_every=20)
