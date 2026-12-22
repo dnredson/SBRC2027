@@ -1,0 +1,457 @@
+{
+ "duration_s": 300,
+ "est_wall_h": 4.32,
+ "guards": [
+  "no LLM / GPU",
+  "no paid API",
+  "no VM: cloud = CPU worker on controller + tc netem delay on the controller's loopback-side veth (requires sudo, prepared separately)",
+  "do not run while other projects use the controller CPU heavily",
+  "records keep no addresses"
+ ],
+ "n_runs": 42,
+ "name": "P-CQS",
+ "outputs": "data/continuum_v2/phys_pilot/<session>/",
+ "runs": [
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 60,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930037,
+   "site": "all"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930019,
+   "site": "fog"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930031,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930029,
+   "site": "fog"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 120,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930040,
+   "site": "all"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930025,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930003,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930009,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930023,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930005,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930016,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930011,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930034,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930001,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930021,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930027,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 0,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930007,
+   "site": "mist"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 0,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930013,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930004,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930017,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930035,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930022,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930028,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930024,
+   "site": "fog"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 60,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930038,
+   "site": "all"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930002,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930006,
+   "site": "mist"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 120,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930041,
+   "site": "all"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930032,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930008,
+   "site": "mist"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 1,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930014,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930030,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.9,
+   "seed": 930012,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "off",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930020,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.3,
+   "seed": 930026,
+   "site": "fog"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "C",
+   "rep": 1,
+   "reps": 2,
+   "rho": 0.6,
+   "seed": 930010,
+   "site": "mist"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930018,
+   "site": "mist"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 120,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930042,
+   "site": "all"
+  },
+  {
+   "T": 1.0,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930036,
+   "site": "fog"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930033,
+   "site": "fog"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "Q",
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930015,
+   "site": "mist"
+  },
+  {
+   "T": 0.25,
+   "background": "e06b",
+   "block": "S",
+   "cloud_rtt_ms": 60,
+   "probe_demand": "low",
+   "probe_interval_s": 2.0,
+   "rep": 2,
+   "reps": 3,
+   "rho": 0.7,
+   "seed": 930039,
+   "site": "all"
+  }
+ ],
+ "sha256": "640f490995950df62aba7373b0b4ad0ae3b7b672c403b72ffc841e61302f6eb0",
+ "status": "prepared-not-executed",
+ "warmup_s": 30
+}

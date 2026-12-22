@@ -74,3 +74,27 @@ A pedido do pesquisador, o assistente:
 Nenhum dado experimental saiu da máquina. Ao provedor foi enviado apenas um prompt sintético do benchmark. Nenhum arquivo foi excluído e nenhuma VM ou serviço foi contratado.
 
 **Desvio:** um processo de análise do próprio assistente competiu por CPU com parte do E1. As execuções afetadas foram preservadas e repetidas, e o desvio está documentado em `reports/CONTINUUM_V2_E1_RESULTS.md`. Resultados e textos aguardam revisão dos autores.
+
+## 22/12/2026 • continuum-v2, quarta etapa (Claude Code, Claude Opus 5.5)
+
+A revisão independente do E1 feita pela Aira (`CONTINUUM_V2_E1_SCOPE_REVIEW.md`) declara ter sido preparada com o
+OpenAI Codex. A pedido do pesquisador, o assistente:
+
+- reproduziu essa revisão e a auditou com código próprio, integrando as correções por errata, sem alterar os dados e
+  scripts congelados do E1;
+- revisou a teoria de d\* com exemplos calculados exatamente;
+- desenvolveu, pré-registrou (publicado antes da avaliação), executou e analisou o E2, um estudo **exclusivamente
+  offline** em simulação;
+- preparou, **sem executar**, a revisão da matriz B e o piloto físico.
+
+**Não houve:**
+- chamada de API, nem paga nem gratuita;
+- uso de LLM no experimento;
+- acesso aos dispositivos;
+- uso de GPU;
+- envio de dados a terceiros;
+- exclusão de arquivos. A única remoção foi um diretório de sondagem de tempo (`data/continuum_v2/e2/timing-probe`),
+  criado pelo próprio assistente segundos antes com uma semente fora do plano. Ele é mencionado aqui por transparência;
+- contratação de recursos.
+
+Resultados e textos aguardam revisão dos autores.

@@ -1,4 +1,28 @@
-# Estado do projeto em 22/12/2026 • continuum-v2 (terceira etapa)
+# Estado do projeto em 22/12/2026 • continuum-v2 (quarta etapa)
+
+> Branch `freshbind/continuum-v2`, que agora inclui os 3 commits da revisão independente da Aira (`45457d9`, `4c83f52`, `ca3a756`, integrados por *fast-forward*). `main` e `paper/testbed-scope` intocadas. Nenhuma API paga, nenhuma VM, nenhum dispositivo usado, nenhum arquivo excluído, nenhuma deduplicação. Os dados e scripts congelados do E1 estão inalterados.
+
+## Quarta etapa em uma tela
+
+| Frente | Resultado |
+|---|---|
+| [Auditoria cruzada do E1](reports/CONTINUUM_V2_E1_CROSSAUDIT.md) | A auditoria da Aira foi reproduzida **byte a byte**, e cada ponto foi verificado com código independente (`e1_crossaudit.py`). **Todos os achados confirmados; nenhum erro encontrado na implementação dela.** Os denominadores das frequências estavam errados (taxas reais 1,000/0,669/1,348 inícios/s, e não 3,10/2,10/4,26); chamadas de aquecimento e encerramento entravam no custo; "GPU-s" era tempo de parede. Os cronogramas de CTX e UNC divergiram dos controles. Houve 21 esgotamentos de latência, sem efeito nos pedidos. Os controles com cronograma fixado reproduzem os publicados no TTL. **Achados novos meus:** o mesmo erro de taxa no LLM síncrono, e um artefato de empate do gatilho CTX (5 s, múltiplo de T; 45 de 692 refreshes). **Conclusão retirada:** "nem o Oracle antecipado vence". A EWMA antecipada fica só +0,6 a +2,0 ms acima da imediata. Errata anexada ao relatório do E1. |
+| [Revisão de d\*](reports/CONTINUUM_V2_DSTAR_THEORY.md#revisão-fase-2-após-a-auditoria-independente-da-aira) | Errata §8 com 6 correções: a igualdade vale **sse Γ = Δ** (não Γ = Δ = 0); com penalidade, κ₊ chega a 1 + w; Δ do E1 mistura histórico e deriva. Novidades: limite por **cordas**, sem derivadas (§9); decomposição B − F = histórico + deriva (§10; semente 203: −0,87 + 1,67); **referencial preditivo** B(𝓘) = E[min_a E[J_a\|𝓘]] com hierarquia, cota E[J_ant] − E[J_h] ≥ 𝒜(ℓ) − M_h e horizonte ℓ\*\* (§11); d\* como primeiro cruzamento, com existência, unicidade e não monotonicidade (§12). Exemplos exatos em `dstar_revision.json`. |
+| [E2 offline](reports/CONTINUUM_V2_E2_RESULTS.md) ([protocolo](reports/CONTINUUM_V2_E2_PROTOCOL.md), publicado antes, `efbefa9`) | 24 células (2^(4−1) × 3 RTTs com sementes comuns) e 805 execuções. **Critério de avanço negativo:** nenhuma regra causal antecipada (EWMA, PQ, PQ0, PC) vence a melhor imediata em idade ≥ 0,25 s, em nenhuma célula. O regret da melhor imediata (22,5 ms) é quase todo **lacuna de informação/modelo** (BAYES com o estado verdadeiro chega a 0,8 ms do Oracle). Com o estado verdadeiro, a antecipação vence com 0,25 s (−1,8 ms), mas perde com 1 s (+5,3 ms): ℓ\*\* fica entre 0,25 e 1 s. O vencedor anterior envelhece 8× mais rápido que a EWMA. Um preditor adaptativo (PC) mostra efeito acumulado grande em malha fechada (viés de seleção). Sob cronograma fixado com invalidação por incerteza, PC é 2,1–2,4 ms melhor que EWMA, mas ainda pior que a regra imediata. |
+| [Matriz B e piloto físico](reports/CONTINUUM_V2_PHYS_PILOT_PROTOCOL.md) | Proposta B v3: 1 braço LLM condicionado; controle `fs_ewma` (cronograma fixado) no lugar do vencedor; `fixed_best`; telemetria de **trabalho remanescente** (`queue_work_ms`) como fator; T de 1/0,25 s; RTT cruzado com sementes. Piloto P-CQS com 42 execuções (~4,3 h): contenção, dinâmica de fila e oportunidade de troca por sondas pareadas, com "nuvem" emulada em CPU (sem VM). Plano e análise testados offline; **o `execute` recusa por construção. Não executado.** |
+
+**Testes:** continuum-v2 com 80 testes (69 + 7 `test_e2_sim` + 4 `test_phys_pilot`), todos passando.
+
+**Pendências e decisões do pesquisador:**
+
+1. **Piloto físico P-CQS:** autorizar ou não. Isso envolve `sudo` para `tc netem` no controlador, cerca de 4,3 h de bancada sem outros projetos na CPU, e a ligação do caminho de execução (revisado antes).
+2. **Matriz B v3:** confirmar a direção (menos LLM, mais telemetria de trabalho remanescente). Será gerada só depois do piloto.
+3. **Telemetria `queue_work_ms`:** autorizar a mudança no agente e a reimplantação com rollback. É o principal candidato a ganho, segundo o E2.
+4. Pendências anteriores sem mudança: crédito da API, deduplicação do disco (não feita) e VM (não autorizada).
+
+---
+
+# Registro anterior: terceira etapa do continuum-v2 (22/12/2026)
 
 > Branch `freshbind/continuum-v2`, publicada após verificação de segredos, dados pessoais e endereços privados. `main` e `paper/testbed-scope` intocadas. Nenhuma VM, nenhuma matriz confirmatória iniciada, nenhum arquivo excluído. **Uma** chamada de API foi feita (recusada por falta de crédito, sem cobrança).
 
