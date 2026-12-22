@@ -41,3 +41,7 @@ O assistente Anthropic Claude Code (modelo Claude Opus 5.5) executou, a pedido d
 - a redação dos relatórios `CONTINUUM_V2_*`, `LOCAL_LLM_CHARACTERIZATION`, `CLOUD_DEPLOYMENT_OPTIONS`.
 
 Nenhuma credencial foi lida ou criada. Nenhuma API paga foi chamada. Nenhum recurso foi contratado. Nenhuma configuração administrativa foi alterada. Nenhum processo ou sessão de outro projeto foi interrompido. Nenhum dado experimental foi enviado a terceiros: a pesquisa de preços usou apenas buscas públicas, sem dados do projeto. Os resultados aguardam revisão dos autores. A auditoria de um assistente sobre o trabalho de outro tem independência parcial.
+
+## 22/12/2026 • acesso local à API na continuum-v2
+
+Codex preparou, em branch separada, a opção de armazenar a chave localmente, o teste sintético individual com autorização explícita e os testes de sessão, reserva de custo e redação de erros. Ver `reports/CONTINUUM_V2_CLAUDE_ACCESS.md`. A validação usou um diretório temporário com credenciais fictícias e transporte simulado. Nenhuma credencial real foi recebida, nenhum serviço foi contratado e nenhuma chamada paga foi executada. Revisão dos autores pendente.
