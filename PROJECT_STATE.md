@@ -1,4 +1,33 @@
-# Estado do projeto em 22/12/2026 • continuum-v2
+# Estado do projeto em 22/12/2026 • continuum-v2 (segunda etapa)
+
+> Branch `freshbind/continuum-v2`. `main` e `paper/testbed-scope` intocadas. Nenhuma campanha confirmatória, nenhuma VM, **nenhuma chamada de API** (nem paga nem gratuita), nenhum arquivo do usuário excluído.
+
+## Segunda etapa em uma tela
+
+| Entregável | Resultado |
+|---|---|
+| [Auditoria do acesso à API (Aira)](reports/CONTINUUM_V2_CREDENTIAL_AUDIT.md) | Implementação sólida: permissões, `O_NOFOLLOW`, travas antes da leitura da chave, sem credencial em redirecionamentos, erros redigidos. **Chave configurada**, conforme `check` (`OK 0600`); autenticação remota não testada. Sete achados (2 médios, 3 baixos, 2 informativos), tratados com adições retrocompatíveis. Os 10 testes dela passam sem mudança. |
+| [Controle financeiro persistente](reports/CONTINUUM_V2_CREDENTIAL_AUDIT.md#4-controle-financeiro-persistente-tarefa-6) | `freshbind/continuum/ledger.py`: SQLite compartilhado entre processos e threads; reserva antes do envio; retomada idempotente; tetos de chamadas e por minuto; **parada automática persistente**; órfãos e falhas ambíguas contados como gasto. 13 testes, incluindo 4 processos e 6 threads concorrentes com o orçamento exato. |
+| [Telemetria de filas (D1) e matriz B v2](reports/CONTINUUM_V2_QUEUE_TELEMETRY.md) | Fluxo worker → agente → controlador, com média e pico por janela e compatibilidade com Python 3.6. Heurísticas `cv2_*` e `llm_v2` usam **as mesmas funções e o mesmo texto** do replay, do benchmark e da API (paridade testada). B v2: 10 braços × 12 blocos = 120 execuções (~14 h), em rascunho. **Não implantada nos dispositivos.** |
+| [Caracterização da API](reports/CONTINUUM_V2_API_CHARACTERIZATION.md) | Preparada, não executada: os mesmos 120 snapshots e o mesmo `render()` e schema do benchmark local; conexão fria e quente, sem schema, com raciocínio, concorrência e horários. **680 chamadas, ≤ US$ 0,125 (esperado US$ 0,04)**. Ledger de US$ 0,20. Pipeline validado com mock. |
+| [d\*, validade e antecipação](reports/CONTINUUM_V2_DSTAR_ANTICIPATION.md) | **Proposição:** sob A1–A3, qualquer decisor bloqueante ganha no máximo R_h − d sobre a heurística h, logo d\* ≤ R_h. Replay: d\* = 11,8 ms [8,1; 16,2] contra `unc_te_b`, cota válida em 100% do bootstrap; falha só além do horizonte de estado congelado, por ≤ 0,2 ms. Uma decisão antecipada com qualidade de Oracle vale até ~1 s. As escolhas **reais** do 35B, mesmo com latência zero, ficam +213/+221 ms piores (convencional/temporal): **o limite atual é a qualidade, não só a latência.** Inclui proposta E1 (replay de traços) e E2 (ao vivo, condicionada a E1). |
+| [Disco do LuffyUB (D5)](reports/LUFFYUB_DISK_DIAGNOSIS.md) | 6,8 G livres (99%). ≈ 12 G seguros e regeneráveis (snaps desativados, journal, apt, guestfs, pip) e **≈ 22 G de blobs Ollama duplicados** num repositório (`~/.ollama`) que o serviço não usa. Os 17 G do cache do uv **não liberam nada** (hardlinks com as venvs). Nada foi excluído. |
+
+**Testes:** 62 nas suítes do continuum-v2, todos passando (claude_access 10, continuum 24, ledger 13, queue_telemetry 8, api_campaign 7). Todas as suítes históricas passam (algumas exigem a `.venv`, e a da e03 roda do próprio diretório, como antes). As análises commitadas de `llm_bench` foram reproduzidas byte a byte depois da mudança no `analyze_bench`.
+
+**Pendências e decisões do pesquisador:**
+
+1. Aprovar a chamada única `probe --live` e configurar no Console o limite de gastos do workspace.
+2. Aprovar o plano `api_campaign.draft.json`, mudando `status` para `approved`, e as janelas das sessões S2 e S3.
+3. Liberar espaço em disco (decidir sobre o `~/.ollama` e o qwen3.5:27b).
+4. Autorizar a implantação do código v2 nos dispositivos (D3) e o smoke da telemetria de filas neles.
+5. Aprovar a VM (D2).
+6. Recalcular as taxas e o dimensionamento da matriz B v2 depois da calibração.
+7. Decidir se E1 (replay de traços para antecipação e reúso) entra antes da matriz B.
+
+---
+
+# Registro anterior: primeira etapa do continuum-v2 (22/12/2026)
 
 > **Branch experimental atual: `freshbind/continuum-v2`** (a partir de `site-replication` `7d03354`; `main` e `paper/testbed-scope` intocadas). Nenhuma campanha confirmatória iniciada, nenhum recurso contratado, nenhuma API paga usada.
 

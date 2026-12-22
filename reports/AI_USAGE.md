@@ -45,3 +45,16 @@ Nenhuma credencial foi lida ou criada. Nenhuma API paga foi chamada. Nenhum recu
 ## 22/12/2026 • acesso local à API na continuum-v2
 
 Codex preparou, em branch separada, a opção de armazenar a chave localmente, o teste sintético individual com autorização explícita e os testes de sessão, reserva de custo e redação de erros. Ver `reports/CONTINUUM_V2_CLAUDE_ACCESS.md`. A validação usou um diretório temporário com credenciais fictícias e transporte simulado. Nenhuma credencial real foi recebida, nenhum serviço foi contratado e nenhuma chamada paga foi executada. Revisão dos autores pendente.
+
+## 22/12/2026 • continuum-v2, segunda etapa (Claude Code, Claude Opus 5.5)
+
+A pedido do pesquisador, o assistente:
+
+- auditou a implementação de acesso local à API feita pela Aira, verificando a chave **só** pela interface `claude_access check` e `mock`, sem ler o arquivo de credenciais nem listar o ambiente;
+- implementou o ledger financeiro persistente, a telemetria de filas e a matriz B v2;
+- preparou a campanha de caracterização da API sem executá-la;
+- diagnosticou o disco do LuffyUB em modo somente leitura;
+- formalizou e validou em replay a latência de equilíbrio d\*;
+- redigiu a proposta de decisões antecipadas e reúso condicionado.
+
+As consultas à documentação oficial da Anthropic (preços, schema de saída, effort, versões da API, contagem de tokens) não enviaram dados do projeto. O único acesso aos dispositivos foi a análise sintática do código pelo Python do Jetson, via stdin, sem gravar arquivos. Nenhuma chamada de API foi feita, nem paga nem gratuita. Nenhum arquivo foi excluído, exceto dois `__init__.py` que o próprio assistente criou por engano minutos antes. Nenhum recurso foi contratado e nenhuma campanha foi iniciada. Os resultados aguardam revisão dos autores.
