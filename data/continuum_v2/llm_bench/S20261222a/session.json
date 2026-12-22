@@ -1,0 +1,45 @@
+{
+ "exploratory": true,
+ "models": {
+  "qwen3.6:35b": {
+   "details": {
+    "context_length": 262144,
+    "embedding_length": 2048,
+    "families": [
+     "qwen35moe"
+    ],
+    "family": "qwen35moe",
+    "format": "gguf",
+    "parameter_size": "35.5B",
+    "parent_model": "qwen3.6-source:35b-a3b-mtp-q4_K_M-20260824",
+    "quantization_level": "Q4_K_M",
+    "runner": "llamacpp"
+   },
+   "digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "ps_after_cold": [
+    {
+     "context_length": 32768,
+     "size": 22230545202,
+     "size_vram": 22230545202
+    },
+    {
+     "context_length": 32768,
+     "size": 22230545202,
+     "size_vram": 22230545202
+    },
+    {
+     "context_length": 32768,
+     "size": 22230545202,
+     "size_vram": 22230545202
+    }
+   ],
+   "size": 22621314381
+  }
+ },
+ "n": 120,
+ "note": "The run aborted at the gate before the second model (transient GPU busy 15% right after unloading qwen3.6:35b; no foreign process or model found on re-check). session.json was rebuilt afterwards from /api/tags and the call log; conc*_wall_s and ps_end were not recorded.",
+ "ollama_version": "0.40.13",
+ "reconstructed_after_abort": true,
+ "snapshot_set_seed": 1,
+ "snapshots": "data/continuum_v2/snapshots/bench.json"
+}

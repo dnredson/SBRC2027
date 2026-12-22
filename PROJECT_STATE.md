@@ -1,4 +1,28 @@
-# Estado do projeto em 22/12/2026 • revisão da bancada
+# Estado do projeto em 22/12/2026 • continuum-v2
+
+> **Branch experimental atual: `freshbind/continuum-v2`** (a partir de `site-replication` `7d03354`; `main` e `paper/testbed-scope` intocadas). Nenhuma campanha confirmatória iniciada, nenhum recurso contratado, nenhuma API paga usada.
+
+## Continuum-v2 em uma tela
+
+| Entregável | Conteúdo principal |
+|---|---|
+| [Auditoria](reports/CONTINUUM_V2_AUDIT.md) | Cálculos da Aira reproduzidos byte a byte e corretos, mas o recorte Pi × Jetson omite o braço do desktop. **Sem o sleep de 80 ms, a CPU do controlador vence 100% dos 2.990 pares, e a oportunidade de decisão histórica era artificial.** Pi está em **Wi-Fi** (não documentado). Onze limitações da verificação estática e do decisor LLM histórico corrigidas. Classificação V/R/S/A de todas as campanhas anteriores. |
+| [Arquitetura](reports/CONTINUUM_V2_ARCHITECTURE.md) | Serviço (mist/fog/cloud real), decisão (heurísticas no controlador, LLM na R9700, API remota), monitoramento e transporte separados. Sem atraso artificial no braço físico, verificado em configuração, `tc` e identidade ao vivo do worker. |
+| [Protocolo (rascunho)](reports/CONTINUUM_V2_PROTOCOL.md) | QP1 (valor da informação temporal) e QP2 (preço da inteligência), latência de equilíbrio d\*, H1–H5, critérios de oportunidade, precisão, Holm/BH, ITT para timeouts, matrizes A (1.080 exec., ~126 h) e B (128 exec., ~15 h). |
+| [Decisor local](reports/LOCAL_LLM_CHARACTERIZATION.md) (exploratório) | qwen3.6:35b na R9700 inteiramente na GPU: quente 336–356 ms p50, frio 21,5 s, 2,6–3,7 decisões/s, 100% válidas sem raciocínio, 55% inválidas com raciocínio (~18 s). Viés de posição. Com a dica de incerteza, copia a heurística (89%). Em snapshots sintéticos, **d\* ≈ 13 ms**, então o custo temporal domina. |
+| [Nuvem](reports/CLOUD_DEPLOYMENT_OPTIONS.md) e [custos](reports/CONTINUUM_V2_COSTS.md) | Recomendado: OpenStack institucional, se existir, ou AWS c7g.large sa-east-1 (~0,12 US$/h; B ≈ 3 US$, A ≈ 17 US$). API: 0,03–2,5 US$ por mil decisões. O limitante é a latência, não o dinheiro. |
+
+**Código novo:** `freshbind/continuum/` (papéis, guardas, snapshots, estratégias, decisores, políticas ao vivo `llm_v2` e `paired_delay`), `experiments/continuum_v2/` (runner com guardas obrigatórias, benchmark, análises, matrizes, 24 testes). Mudanças mínimas e retrocompatíveis em `worker.py` (identidade com hash no `info`), `controller.py` (`--policy-args`), `campaign.py` e `policies.py`. Todas as suítes passam (a da E0.3 só quando rodada do próprio diretório, como antes).
+
+**Verificações já feitas na bancada:** diagnóstico somente leitura dos 3 equipamentos; recibos de sessão válidos nos 3 (kernels e instalações distintos, saídas idênticas inclusive no Python 3.6 do Jetson, nenhum shaping), gerados a partir de diretório temporário removido em seguida; smoke local ao vivo de `llm_v2` e `paired_delay` (48/48 pareadas).
+
+**Bloqueios antes do registro (protocolo §11):** D1 telemetria de fila no agente; D2 VM aprovada; D3 implantação do código v2 nos sites; D4 decisão sobre API remota; D5 espaço em disco no LuffyUB (6,6 GB livres).
+
+**Decisões pendentes do pesquisador:** (1) nuvem institucional existe? (2) aprovar VM (c7g.large sa-east-1, e opcionalmente us-east-1); (3) aprovar smoke de latência de API em snapshots sintéticos (< 1 US$); (4) escolher a matriz B ou A; (5) liberar a implantação do código nos dispositivos; (6) liberar espaço em disco.
+
+---
+
+# Registro anterior: revisão da bancada (22/12/2026)
 
 > **Revisão de escopo de 22/12.** [Resultados recalculados, inventário das campanhas afetadas e plano de repetição](reports/SITE_REPLICATION.md). O identificador histórico `cloud-luffyub` corresponde à CPU do desktop local com atraso artificial nas rotas fixas. A GPU R9700 foi usada em testes separados do decisor. Não há medida de execução do serviço agrícola em nuvem. As recomendações históricas de avanço ficam suspensas até validar o ambiente novo.
 

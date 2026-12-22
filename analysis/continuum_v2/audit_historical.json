@@ -1,0 +1,424 @@
+{
+  "routes": {
+    "fixed-routes": {
+      "blocks": {
+        "S83101": {
+          "G3_ms": 0.0,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 1.320487147230806,
+            "exec_p95_ms": 1.5658002979762387,
+            "handler_mean_ms": 82.84528724745851,
+            "handler_minus_sleep_mean_ms": 2.8452872474585194,
+            "handler_p95_ms": 85.19347800393007,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 65.2717218125869,
+            "exec_p95_ms": 82.33020490006311,
+            "handler_mean_ms": 72.51560690323258,
+            "handler_minus_sleep_mean_ms": 72.51560690323258,
+            "handler_p95_ms": 88.07320630003233,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 20.221530990017094,
+            "exec_p95_ms": 26.822512308717673,
+            "handler_mean_ms": 31.625011900010016,
+            "handler_minus_sleep_mean_ms": 31.625011900010016,
+            "handler_p95_ms": 40.09868209759588,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "mist-ros": 299
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S83102": {
+          "G3_ms": 0.0,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 1.3335236019893304,
+            "exec_p95_ms": 1.6173692034499252,
+            "handler_mean_ms": 82.863346284321,
+            "handler_minus_sleep_mean_ms": 2.8633462843209907,
+            "handler_p95_ms": 85.10495649534278,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 69.44060769558178,
+            "exec_p95_ms": 85.2112809981918,
+            "handler_mean_ms": 76.66468196627851,
+            "handler_minus_sleep_mean_ms": 76.66468196627851,
+            "handler_p95_ms": 90.6229285945301,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 19.615452116967358,
+            "exec_p95_ms": 24.149595298513304,
+            "handler_mean_ms": 30.826695260782003,
+            "handler_minus_sleep_mean_ms": 30.826695260782003,
+            "handler_p95_ms": 40.02446209924528,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "mist-ros": 299
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S83103": {
+          "G3_ms": 0.0,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 1.2647656489858237,
+            "exec_p95_ms": 1.5542857021500822,
+            "handler_mean_ms": 82.59558935461249,
+            "handler_minus_sleep_mean_ms": 2.5955893546124815,
+            "handler_p95_ms": 84.33947879821062,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 67.80644165234014,
+            "exec_p95_ms": 83.55489399837097,
+            "handler_mean_ms": 75.10342210344639,
+            "handler_minus_sleep_mean_ms": 75.10342210344639,
+            "handler_p95_ms": 88.08378729518154,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 19.719986474751977,
+            "exec_p95_ms": 24.359038891270757,
+            "handler_mean_ms": 31.414802960022026,
+            "handler_minus_sleep_mean_ms": 31.414802960022026,
+            "handler_p95_ms": 40.962840696010936,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "mist-ros": 299
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S83104": {
+          "G3_ms": 0.0,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 1.340144719013728,
+            "exec_p95_ms": 1.6848811021191064,
+            "handler_mean_ms": 82.8421345118281,
+            "handler_minus_sleep_mean_ms": 2.8421345118281,
+            "handler_p95_ms": 85.10960849744151,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 67.5002533809985,
+            "exec_p95_ms": 84.43582711042836,
+            "handler_mean_ms": 74.14510554841752,
+            "handler_minus_sleep_mean_ms": 74.14510554841752,
+            "handler_p95_ms": 88.6875387019245,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 21.20316969573398,
+            "exec_p95_ms": 24.86707880161702,
+            "handler_mean_ms": 33.55365871918722,
+            "handler_minus_sleep_mean_ms": 33.55365871918722,
+            "handler_p95_ms": 42.99901840422535,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "mist-ros": 299
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        }
+      },
+      "equal_weight": {
+        "G3_ms": 0.0,
+        "G3_without_sleep_ms": 0.0,
+        "cloud-luffyub": {
+          "exec_mean_ms": 1.314730279304922,
+          "handler_mean_ms": 82.78658934955503,
+          "handler_minus_sleep_mean_ms": 2.786589349555023,
+          "programmed_sleep_ms": 80.0
+        },
+        "fog-jetson": {
+          "exec_mean_ms": 67.50475613537682,
+          "handler_mean_ms": 74.60720413034375,
+          "handler_minus_sleep_mean_ms": 74.60720413034375,
+          "programmed_sleep_ms": 0.0
+        },
+        "mist-ros": {
+          "exec_mean_ms": 20.190034819367604,
+          "handler_mean_ms": 31.855042210000317,
+          "handler_minus_sleep_mean_ms": 31.855042210000317,
+          "programmed_sleep_ms": 0.0
+        }
+      },
+      "notes": [],
+      "totals": {
+        "pairs": 1196,
+        "wins_mist-ros": 1196
+      }
+    },
+    "medium-routes": {
+      "blocks": {
+        "S85101": {
+          "G3_ms": 0.12891043139539704,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 4.759527564930253,
+            "exec_p95_ms": 7.031754204945173,
+            "handler_mean_ms": 86.00054887948046,
+            "handler_minus_sleep_mean_ms": 6.000548879480469,
+            "handler_p95_ms": 88.75543610192835,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 261.03214009994537,
+            "exec_p95_ms": 319.6012458094628,
+            "handler_mean_ms": 268.3658468192264,
+            "handler_minus_sleep_mean_ms": 268.3658468192264,
+            "handler_p95_ms": 329.82559910742566,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 86.10555219069204,
+            "exec_p95_ms": 97.15978589229053,
+            "handler_mean_ms": 100.45994719432785,
+            "handler_minus_sleep_mean_ms": 100.45994719432785,
+            "handler_p95_ms": 116.4014107111143,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 283,
+            "mist-ros": 16
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S85102": {
+          "G3_ms": 0.13023074253004552,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 4.811040287610396,
+            "exec_p95_ms": 7.197880110470577,
+            "handler_mean_ms": 86.0896091172347,
+            "handler_minus_sleep_mean_ms": 6.089609117234705,
+            "handler_p95_ms": 88.7948961026268,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 265.1663049928965,
+            "exec_p95_ms": 312.58636769198347,
+            "handler_mean_ms": 273.37150169570737,
+            "handler_minus_sleep_mean_ms": 273.37150169570737,
+            "handler_p95_ms": 322.0657037993078,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 86.4974191369696,
+            "exec_p95_ms": 104.44430240168002,
+            "handler_mean_ms": 101.5252806596208,
+            "handler_minus_sleep_mean_ms": 101.5252806596208,
+            "handler_p95_ms": 120.7122105945018,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 283,
+            "mist-ros": 16
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S85103": {
+          "G3_ms": 0.3717991472926627,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 4.900642036587657,
+            "exec_p95_ms": 7.208177300344684,
+            "handler_mean_ms": 86.15754368870923,
+            "handler_minus_sleep_mean_ms": 6.157543688709224,
+            "handler_p95_ms": 88.68381020583911,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 276.7836598165093,
+            "exec_p95_ms": 332.40065269928886,
+            "handler_mean_ms": 284.64850225119096,
+            "handler_minus_sleep_mean_ms": 284.64850225119096,
+            "handler_p95_ms": 339.58967240323545,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 84.8861274417598,
+            "exec_p95_ms": 95.45016930351265,
+            "handler_mean_ms": 97.84992083565085,
+            "handler_minus_sleep_mean_ms": 97.84992083565085,
+            "handler_p95_ms": 110.49081250530435,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 276,
+            "mist-ros": 23
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S85104": {
+          "G3_ms": 0.052179491727912364,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 4.889565808690748,
+            "exec_p95_ms": 7.321627702913246,
+            "handler_mean_ms": 86.17347669895749,
+            "handler_minus_sleep_mean_ms": 6.173476698957493,
+            "handler_p95_ms": 89.40878320572665,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 267.180672234094,
+            "exec_p95_ms": 321.82703640137333,
+            "handler_mean_ms": 274.51986105006654,
+            "handler_minus_sleep_mean_ms": 274.51986105006654,
+            "handler_p95_ms": 332.4111425987212,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 87.09615237783504,
+            "exec_p95_ms": 98.48655029491056,
+            "handler_mean_ms": 102.22573117753078,
+            "handler_minus_sleep_mean_ms": 102.22573117753078,
+            "handler_p95_ms": 116.11869440530427,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 290,
+            "mist-ros": 9
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S85105": {
+          "G3_ms": 0.2564834112521055,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 4.911992588868118,
+            "exec_p95_ms": 7.069298096757847,
+            "handler_mean_ms": 86.19748074579852,
+            "handler_minus_sleep_mean_ms": 6.197480745798516,
+            "handler_p95_ms": 88.6804045032477,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 273.6705988762845,
+            "exec_p95_ms": 311.7419210044318,
+            "handler_mean_ms": 281.5800250293165,
+            "handler_minus_sleep_mean_ms": 281.5800250293165,
+            "handler_p95_ms": 319.95239200477954,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 85.91786449223002,
+            "exec_p95_ms": 97.99284720502317,
+            "handler_mean_ms": 98.0708323715778,
+            "handler_minus_sleep_mean_ms": 98.0708323715778,
+            "handler_p95_ms": 113.55865420482584,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 271,
+            "mist-ros": 28
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        },
+        "S85106": {
+          "G3_ms": 0.10785932445713797,
+          "G3_without_sleep_ms": 0.0,
+          "cloud-luffyub": {
+            "exec_mean_ms": 5.168238190482807,
+            "exec_p95_ms": 8.046892394486349,
+            "handler_mean_ms": 86.44398534806744,
+            "handler_minus_sleep_mean_ms": 6.443985348067443,
+            "handler_p95_ms": 89.64433179789921,
+            "programmed_sleep_ms": 80.0
+          },
+          "fog-jetson": {
+            "exec_mean_ms": 269.31594678587794,
+            "exec_p95_ms": 315.33053329767426,
+            "handler_mean_ms": 277.4428313505664,
+            "handler_minus_sleep_mean_ms": 277.4428313505664,
+            "handler_p95_ms": 324.1018206943408,
+            "programmed_sleep_ms": 0.0
+          },
+          "mist-ros": {
+            "exec_mean_ms": 85.95559446408411,
+            "exec_p95_ms": 97.59464721137192,
+            "handler_mean_ms": 101.56845146511567,
+            "handler_minus_sleep_mean_ms": 101.56845146511567,
+            "handler_p95_ms": 116.73250769963487,
+            "programmed_sleep_ms": 0.0
+          },
+          "pairs": 299,
+          "wins_3arm": {
+            "cloud-luffyub": 285,
+            "mist-ros": 14
+          },
+          "wins_3arm_without_programmed_sleep": {
+            "cloud-luffyub": 299
+          }
+        }
+      },
+      "equal_weight": {
+        "G3_ms": 0.17457709144254352,
+        "G3_without_sleep_ms": 0.0,
+        "cloud-luffyub": {
+          "exec_mean_ms": 4.906834412861663,
+          "handler_mean_ms": 86.17710741304131,
+          "handler_minus_sleep_mean_ms": 6.177107413041308,
+          "programmed_sleep_ms": 80.0
+        },
+        "fog-jetson": {
+          "exec_mean_ms": 268.85822046760126,
+          "handler_mean_ms": 276.6547613660124,
+          "handler_minus_sleep_mean_ms": 276.6547613660124,
+          "programmed_sleep_ms": 0.0
+        },
+        "mist-ros": {
+          "exec_mean_ms": 86.07645168392844,
+          "handler_mean_ms": 100.28336061730396,
+          "handler_minus_sleep_mean_ms": 100.28336061730396,
+          "programmed_sleep_ms": 0.0
+        }
+      },
+      "notes": [],
+      "totals": {
+        "pairs": 1794,
+        "wins_cloud-luffyub": 1688,
+        "wins_mist-ros": 106
+      }
+    }
+  },
+  "scope": "Historical CPU fixed routes, three arms, descriptive; desktop arm had a programmed 80 ms sleep and shared the controller host"
+}

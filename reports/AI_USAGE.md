@@ -26,3 +26,18 @@ Diretrizes adotadas:
 ## 22/12/2026 • revisão de escopo da infraestrutura
 
 O assistente OpenAI Codex revisou o código e os registros das rotas de CPU, preparou e executou o recálculo descritivo dos subconjuntos, escreveu uma verificação estática com testes e preparou a proposta em `reports/SITE_REPLICATION.md`. Também revisou as seções de arquitetura, método e resultados em `paper/testbed-scope`. Aguardam revisão dos autores. Nenhuma coleta física, contratação ou consulta experimental a API externa nesta etapa.
+
+## 22/12/2026 • continuum-v2 (auditoria, arquitetura, protocolo, caracterização exploratória)
+
+O assistente Anthropic Claude Code (modelo Claude Opus 5.5) executou, a pedido do pesquisador:
+
+- a auditoria independente da revisão da Aira (Codex), com recálculo por script novo;
+- o diagnóstico não destrutivo dos três equipamentos via SSH, usando as chaves já configuradas;
+- o desenvolvimento de `freshbind/continuum/` e `experiments/continuum_v2/`, com testes e mocks;
+- os recibos de identidade nos três equipamentos, a partir de diretório temporário removido em seguida;
+- o benchmark exploratório do decisor local na R9700, com gate contra uso concorrente da GPU;
+- smoke local;
+- a pesquisa de preços públicos;
+- a redação dos relatórios `CONTINUUM_V2_*`, `LOCAL_LLM_CHARACTERIZATION`, `CLOUD_DEPLOYMENT_OPTIONS`.
+
+Nenhuma credencial foi lida ou criada. Nenhuma API paga foi chamada. Nenhum recurso foi contratado. Nenhuma configuração administrativa foi alterada. Nenhum processo ou sessão de outro projeto foi interrompido. Nenhum dado experimental foi enviado a terceiros: a pesquisa de preços usou apenas buscas públicas, sem dados do projeto. Os resultados aguardam revisão dos autores. A auditoria de um assistente sobre o trabalho de outro tem independência parcial.

@@ -224,6 +224,7 @@ def execute(run, inv, run_dir, dry=False):
                                 "--inflight-weight", run.get("inflight_weight", run.get("inflight_pp", 0.0)),
                                 "--seed", exo, "--duration", total]
                  + (["--fixed-node", run["fixed_node"]] if run.get("fixed_node") else [])
+                 + (["--policy-args", json.dumps(run["policy_args"], sort_keys=True)] if run.get("policy_args") else [])
                  + (["--compensate-delay"] if run.get("compensate_delay") else [])
                  + (["--refresh", run["refresh"], "--interval", run["interval_s"],
                      "--refresh-every", run.get("refresh_every", 4),

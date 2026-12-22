@@ -1,0 +1,52 @@
+{
+ "exploratory": true,
+ "finished": 1797952655.9146514,
+ "models": {
+  "qwen2.5:1.5b-instruct-q4_1": {
+   "conc2_wall_s": 2.014586639998015,
+   "conc4_wall_s": 1.7087598900106968,
+   "details": {
+    "context_length": 32768,
+    "embedding_length": 1536,
+    "families": [
+     "qwen2"
+    ],
+    "family": "qwen2",
+    "format": "gguf",
+    "parameter_size": "1.5B",
+    "parent_model": "",
+    "quantization_level": "Q4_1",
+    "runner": "ggml"
+   },
+   "digest": "4543b48a50859989f19aed0cabe6258001a5f55e1081dd9aed9057d5fe131075",
+   "ps_after_cold": [
+    {
+     "context_length": 32768,
+     "size": 2152831385,
+     "size_vram": 2152831385
+    },
+    {
+     "context_length": 32768,
+     "size": 2152831385,
+     "size_vram": 2152831385
+    },
+    {
+     "context_length": 32768,
+     "size": 2152831385,
+     "size_vram": 2152831385
+    }
+   ],
+   "ps_end": {
+    "context_length": 32768,
+    "size": 2152831385,
+    "size_vram": 2152831385
+   },
+   "size": 1016855618
+  }
+ },
+ "n": 120,
+ "ollama_version": "0.40.13",
+ "snapshot_set_seed": 1,
+ "snapshots": "data/continuum_v2/snapshots/bench.json",
+ "started": 1797952606.86997
+}

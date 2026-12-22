@@ -7,3 +7,4 @@ results/
 *.out
 configs/testbed/inventory.json
 configs/testbed/inventory.refresh-pilot.json
+configs/continuum_v2/inventory.json

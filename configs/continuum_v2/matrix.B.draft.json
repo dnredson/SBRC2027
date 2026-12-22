@@ -1,0 +1,968 @@
+{
+ "arms": {
+  "fixed_cloud": {
+   "fixed_node": "cloud",
+   "policy": "fixed"
+  },
+  "fixed_fog": {
+   "fixed_node": "fog",
+   "policy": "fixed"
+  },
+  "fixed_mist": {
+   "fixed_node": "mist",
+   "policy": "fixed"
+  },
+  "llm_temp": {
+   "policy": "llm_v2",
+   "policy_args": {
+    "backend": {
+     "kind": "ollama",
+     "model": "qwen3.6:35b",
+     "timeout_s": 2.0
+    },
+    "llm_fallback": "last_value",
+    "llm_info": "temporal"
+   }
+  },
+  "llm_unce": {
+   "policy": "llm_v2",
+   "policy_args": {
+    "backend": {
+     "kind": "ollama",
+     "model": "qwen3.6:35b",
+     "timeout_s": 2.0
+    },
+    "llm_fallback": "last_value",
+    "llm_info": "uncertainty"
+   }
+  },
+  "lv": {
+   "policy": "last_value"
+  },
+  "pd_lv_temp": {
+   "policy": "paired_delay",
+   "policy_args": {
+    "base_policy": "last_value",
+    "paired_arm": "llm_temp"
+   }
+  },
+  "pred_unc": {
+   "policy": "cpu_unc_te_b"
+  }
+ },
+ "blocks": [
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920001,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b0"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920002,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b0"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920003,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b1"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920004,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b1"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920005,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b2"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920006,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b2"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920007,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b3"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920008,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b3"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920009,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b4"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920010,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b4"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920011,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b5"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920012,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b5"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920013,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b6"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920014,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b6"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920015,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 3.116,
+    "rho_edge": 0.5
+   },
+   "name": "B-mixed-r0.5-T5-b7"
+  },
+  {
+   "factors": {
+    "arm": [
+     "fixed_cloud",
+     "fixed_fog",
+     "fixed_mist",
+     "llm_temp",
+     "llm_unce",
+     "lv",
+     "pd_lv_temp",
+     "pred_unc"
+    ]
+   },
+   "fixed": {
+    "demand": "medium+high",
+    "exo_seed": 920016,
+    "interval_s": 5,
+    "mix": "mixed",
+    "rate": 5.608,
+    "rho_edge": 0.9
+   },
+   "name": "B-mixed-r0.9-T5-b7"
+  }
+ ],
+ "explicit_order": [
+  [
+   "B-mixed-r0.5-T5-b0",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b0",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b0",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b1",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b1",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b2",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b2",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b3",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b3",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b4",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b4",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b5",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b5",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b6",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b6",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.5-T5-b7",
+   "fixed_mist"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "llm_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "llm_unce"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "pred_unc"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "fixed_cloud"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "lv"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "pd_lv_temp"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "fixed_fog"
+  ],
+  [
+   "B-mixed-r0.9-T5-b7",
+   "fixed_mist"
+  ]
+ ],
+ "fixed": {
+  "align_start_s": 60,
+  "arrivals": "poisson",
+  "cooldown_s": 20,
+  "deadlines": "configs/testbed/deadlines.e1.json",
+  "duration_s": 300,
+  "e06b_load": {
+   "cloud": [
+    "triangle",
+    20,
+    8
+   ],
+   "fog": [
+    "regime_switch",
+    35,
+    18
+   ],
+   "mist": [
+    "regime_switch",
+    45,
+    18
+   ]
+  },
+  "inflight_weight": 1.0,
+  "load_generator": "e06b",
+  "refresh": "none",
+  "warmup_s": 60
+ },
+ "name": "continuum-v2-B",
+ "note": "DRAFT. Provisional rates from historical CPU service times; recompute from session calibration before registration. Requires: cloud VM, queue telemetry (D1), deployed continuum code, approved remote decider for api_* arms.",
+ "status": "draft"
+}

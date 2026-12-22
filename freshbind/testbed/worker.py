@@ -19,6 +19,10 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from freshbind.testbed.common import encode, read_request, wall, mono, host_info  # noqa: E402
 from freshbind.testbed.apps import run_task  # noqa: E402
+try:  # continuum-v2 identity (hashed boot/machine ids, service code hash); absent in older deployments
+    from freshbind.continuum.guards import host_identity as _identity, apps_sha as _apps_sha  # noqa: E402
+except ImportError:  # pragma: no cover
+    _identity = _apps_sha = None
 
 
 def _current_cpu():
@@ -88,6 +92,8 @@ class Handler(socketserver.BaseRequestHandler):
         elif task == "info":
             reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid(),
                          affinity={str(p): _allowed(p) for p in [os.getpid()] + _child_pids(self.server)})
+            if _identity is not None:
+                reply.update(identity=_identity(), apps_sha256=_apps_sha())
         elif task == "affinity":
             try:
                 params = req.get("params") or {}

@@ -1,0 +1,577 @@
+{
+ "api": {
+  "anthropic/claude-haiku-5.5": {
+   "temporal": {
+    "per_decision_usd": 5.33e-05,
+    "per_decision_with_reasoning_usd": 5.33e-05,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 4.3785417,
+      "usd_with_reasoning": 4.3785417
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 13.325000000000001,
+      "usd_with_reasoning": 13.325000000000001
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 1.1193,
+      "usd_with_reasoning": 1.1193
+     },
+     "pilot_10k": {
+      "usd": 0.533,
+      "usd_with_reasoning": 0.533
+     },
+     "smoke_1k": {
+      "usd": 0.0533,
+      "usd_with_reasoning": 0.0533
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 6.21e-05,
+    "per_decision_with_reasoning_usd": 6.21e-05,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 5.101452900000001,
+      "usd_with_reasoning": 5.101452900000001
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 15.525000000000002,
+      "usd_with_reasoning": 15.525000000000002
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 1.3041,
+      "usd_with_reasoning": 1.3041
+     },
+     "pilot_10k": {
+      "usd": 0.621,
+      "usd_with_reasoning": 0.621
+     },
+     "smoke_1k": {
+      "usd": 0.0621,
+      "usd_with_reasoning": 0.0621
+     }
+    }
+   }
+  },
+  "anthropic/claude-opus-5.5": {
+   "temporal": {
+    "per_decision_usd": 0.002132,
+    "per_decision_with_reasoning_usd": 0.002132,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 175.141668,
+      "usd_with_reasoning": 175.141668
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 533.0,
+      "usd_with_reasoning": 533.0
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 44.772000000000006,
+      "usd_with_reasoning": 44.772000000000006
+     },
+     "pilot_10k": {
+      "usd": 21.320000000000004,
+      "usd_with_reasoning": 21.320000000000004
+     },
+     "smoke_1k": {
+      "usd": 2.132,
+      "usd_with_reasoning": 2.132
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 0.002484,
+    "per_decision_with_reasoning_usd": 0.002484,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 204.058116,
+      "usd_with_reasoning": 204.058116
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 621.0,
+      "usd_with_reasoning": 621.0
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 52.164,
+      "usd_with_reasoning": 52.164
+     },
+     "pilot_10k": {
+      "usd": 24.84,
+      "usd_with_reasoning": 24.84
+     },
+     "smoke_1k": {
+      "usd": 2.484,
+      "usd_with_reasoning": 2.484
+     }
+    }
+   }
+  },
+  "anthropic/claude-sonnet-5.5": {
+   "temporal": {
+    "per_decision_usd": 0.001066,
+    "per_decision_with_reasoning_usd": 0.001066,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 87.570834,
+      "usd_with_reasoning": 87.570834
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 266.5,
+      "usd_with_reasoning": 266.5
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 22.386000000000003,
+      "usd_with_reasoning": 22.386000000000003
+     },
+     "pilot_10k": {
+      "usd": 10.660000000000002,
+      "usd_with_reasoning": 10.660000000000002
+     },
+     "smoke_1k": {
+      "usd": 1.066,
+      "usd_with_reasoning": 1.066
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 0.001242,
+    "per_decision_with_reasoning_usd": 0.001242,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 102.029058,
+      "usd_with_reasoning": 102.029058
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 310.5,
+      "usd_with_reasoning": 310.5
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 26.082,
+      "usd_with_reasoning": 26.082
+     },
+     "pilot_10k": {
+      "usd": 12.42,
+      "usd_with_reasoning": 12.42
+     },
+     "smoke_1k": {
+      "usd": 1.242,
+      "usd_with_reasoning": 1.242
+     }
+    }
+   }
+  },
+  "openai/gpt-5-mini": {
+   "temporal": {
+    "per_decision_usd": 0.0001445,
+    "per_decision_with_reasoning_usd": 0.0007445,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 11.8705305,
+      "usd_with_reasoning": 61.1599305
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 36.125,
+      "usd_with_reasoning": 186.125
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 3.0345,
+      "usd_with_reasoning": 15.634500000000001
+     },
+     "pilot_10k": {
+      "usd": 1.4449999999999998,
+      "usd_with_reasoning": 7.445
+     },
+     "smoke_1k": {
+      "usd": 0.1445,
+      "usd_with_reasoning": 0.7445
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 0.0001665,
+    "per_decision_with_reasoning_usd": 0.0007665,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 13.677808500000001,
+      "usd_with_reasoning": 62.967208500000005
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 41.625,
+      "usd_with_reasoning": 191.625
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 3.4965,
+      "usd_with_reasoning": 16.096500000000002
+     },
+     "pilot_10k": {
+      "usd": 1.665,
+      "usd_with_reasoning": 7.665
+     },
+     "smoke_1k": {
+      "usd": 0.1665,
+      "usd_with_reasoning": 0.7665000000000001
+     }
+    }
+   }
+  },
+  "openai/gpt-5-nano": {
+   "temporal": {
+    "per_decision_usd": 2.89e-05,
+    "per_decision_with_reasoning_usd": 0.00014890000000000001,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 2.3741061,
+      "usd_with_reasoning": 12.2319861
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 7.2250000000000005,
+      "usd_with_reasoning": 37.225
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 0.6069,
+      "usd_with_reasoning": 3.1269000000000005
+     },
+     "pilot_10k": {
+      "usd": 0.28900000000000003,
+      "usd_with_reasoning": 1.489
+     },
+     "smoke_1k": {
+      "usd": 0.028900000000000002,
+      "usd_with_reasoning": 0.1489
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 3.3299999999999996e-05,
+    "per_decision_with_reasoning_usd": 0.0001533,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 2.7355617,
+      "usd_with_reasoning": 12.593441700000001
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 8.325,
+      "usd_with_reasoning": 38.325
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 0.6992999999999999,
+      "usd_with_reasoning": 3.2193
+     },
+     "pilot_10k": {
+      "usd": 0.33299999999999996,
+      "usd_with_reasoning": 1.5330000000000001
+     },
+     "smoke_1k": {
+      "usd": 0.033299999999999996,
+      "usd_with_reasoning": 0.15330000000000002
+     }
+    }
+   }
+  },
+  "openai/gpt-5.4-mini": {
+   "temporal": {
+    "per_decision_usd": 0.000411,
+    "per_decision_with_reasoning_usd": 0.001761,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 33.763239,
+      "usd_with_reasoning": 144.664389
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 102.75,
+      "usd_with_reasoning": 440.25
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 8.631,
+      "usd_with_reasoning": 36.981
+     },
+     "pilot_10k": {
+      "usd": 4.11,
+      "usd_with_reasoning": 17.61
+     },
+     "smoke_1k": {
+      "usd": 0.41100000000000003,
+      "usd_with_reasoning": 1.761
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 0.000477,
+    "per_decision_with_reasoning_usd": 0.001827,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 39.185073,
+      "usd_with_reasoning": 150.08622300000002
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 119.25,
+      "usd_with_reasoning": 456.75
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 10.017,
+      "usd_with_reasoning": 38.367000000000004
+     },
+     "pilot_10k": {
+      "usd": 4.77,
+      "usd_with_reasoning": 18.27
+     },
+     "smoke_1k": {
+      "usd": 0.477,
+      "usd_with_reasoning": 1.827
+     }
+    }
+   }
+  },
+  "openai/gpt-5.4-nano": {
+   "temporal": {
+    "per_decision_usd": 0.00011035000000000001,
+    "per_decision_with_reasoning_usd": 0.00048535,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 9.065142150000002,
+      "usd_with_reasoning": 39.87101715
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 27.587500000000002,
+      "usd_with_reasoning": 121.3375
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 2.3173500000000002,
+      "usd_with_reasoning": 10.19235
+     },
+     "pilot_10k": {
+      "usd": 1.1035000000000001,
+      "usd_with_reasoning": 4.8535
+     },
+     "smoke_1k": {
+      "usd": 0.11035000000000002,
+      "usd_with_reasoning": 0.48535
+     }
+    }
+   },
+   "uncertainty": {
+    "per_decision_usd": 0.00012795,
+    "per_decision_with_reasoning_usd": 0.00050295,
+    "totals": {
+     "A_api_arm_82k": {
+      "usd": 10.510964549999999,
+      "usd_with_reasoning": 41.31683955
+     },
+     "A_x3_info_levels_250k": {
+      "usd": 31.987499999999997,
+      "usd_with_reasoning": 125.73749999999998
+     },
+     "B_optional_api_arms_21k": {
+      "usd": 2.68695,
+      "usd_with_reasoning": 10.56195
+     },
+     "pilot_10k": {
+      "usd": 1.2794999999999999,
+      "usd_with_reasoning": 5.0295
+     },
+     "smoke_1k": {
+      "usd": 0.12794999999999998,
+      "usd_with_reasoning": 0.5029499999999999
+     }
+    }
+   }
+  }
+ },
+ "disk_gb": 30,
+ "egress_gb": 5,
+ "reasoning_out": 300,
+ "tokens_in": {
+  "temporal": 458,
+  "uncertainty": 546
+ },
+ "tokens_out": 15,
+ "vm": {
+  "aws/sa-east-1/c7g.large (2 vCPU Graviton3, 4 GiB)": {
+   "10h": {
+    "compute": 1.111,
+    "disk": 0.06246575342465752,
+    "egress": 0.75,
+    "ipv4": 0.05,
+    "total": 1.9734657534246576
+   },
+   "30h": {
+    "compute": 3.333,
+    "disk": 0.18739726027397258,
+    "egress": 0.75,
+    "ipv4": 0.15,
+    "total": 4.4203972602739725
+   },
+   "60h": {
+    "compute": 6.666,
+    "disk": 0.37479452054794515,
+    "egress": 0.75,
+    "ipv4": 0.3,
+    "total": 8.090794520547945
+   },
+   "matrix_A_130h": {
+    "compute": 14.443000000000001,
+    "disk": 0.8120547945205479,
+    "egress": 0.75,
+    "ipv4": 0.65,
+    "total": 16.655054794520552
+   },
+   "matrix_B_16h": {
+    "compute": 1.7776,
+    "disk": 0.09994520547945204,
+    "egress": 0.75,
+    "ipv4": 0.08,
+    "total": 2.707545205479452
+   }
+  },
+  "aws/sa-east-1/t3.medium (2 vCPU burstable, 4 GiB)": {
+   "10h": {
+    "compute": 0.6719999999999999,
+    "disk": 0.06246575342465752,
+    "egress": 0.75,
+    "ipv4": 0.05,
+    "total": 1.5344657534246575
+   },
+   "30h": {
+    "compute": 2.016,
+    "disk": 0.18739726027397258,
+    "egress": 0.75,
+    "ipv4": 0.15,
+    "total": 3.1033972602739723
+   },
+   "60h": {
+    "compute": 4.032,
+    "disk": 0.37479452054794515,
+    "egress": 0.75,
+    "ipv4": 0.3,
+    "total": 5.456794520547945
+   },
+   "matrix_A_130h": {
+    "compute": 8.735999999999999,
+    "disk": 0.8120547945205479,
+    "egress": 0.75,
+    "ipv4": 0.65,
+    "total": 10.948054794520546
+   },
+   "matrix_B_16h": {
+    "compute": 1.0752,
+    "disk": 0.09994520547945204,
+    "egress": 0.75,
+    "ipv4": 0.08,
+    "total": 2.005145205479452
+   }
+  },
+  "aws/us-east-1/c7g.large (WAN-distance level)": {
+   "10h": {
+    "compute": 0.725,
+    "disk": 0.03287671232876712,
+    "egress": 0.44999999999999996,
+    "ipv4": 0.05,
+    "total": 1.257876712328767
+   },
+   "30h": {
+    "compute": 2.175,
+    "disk": 0.09863013698630137,
+    "egress": 0.44999999999999996,
+    "ipv4": 0.15,
+    "total": 2.873630136986301
+   },
+   "60h": {
+    "compute": 4.35,
+    "disk": 0.19726027397260273,
+    "egress": 0.44999999999999996,
+    "ipv4": 0.3,
+    "total": 5.2972602739726025
+   },
+   "matrix_A_130h": {
+    "compute": 9.424999999999999,
+    "disk": 0.4273972602739726,
+    "egress": 0.44999999999999996,
+    "ipv4": 0.65,
+    "total": 10.95239726027397
+   },
+   "matrix_B_16h": {
+    "compute": 1.16,
+    "disk": 0.052602739726027394,
+    "egress": 0.44999999999999996,
+    "ipv4": 0.08,
+    "total": 1.7426027397260273
+   }
+  },
+  "azure/brazilsouth/D2as_v5 (2 vCPU, 8 GiB; range 0.138-0.23)": {
+   "10h": {
+    "compute": 2.3000000000000003,
+    "disk": 0.06164383561643835,
+    "egress": 0.905,
+    "ipv4": 0.05,
+    "total": 3.3166438356164383
+   },
+   "30h": {
+    "compute": 6.9,
+    "disk": 0.18493150684931506,
+    "egress": 0.905,
+    "ipv4": 0.15,
+    "total": 8.139931506849315
+   },
+   "60h": {
+    "compute": 13.8,
+    "disk": 0.3698630136986301,
+    "egress": 0.905,
+    "ipv4": 0.3,
+    "total": 15.374863013698631
+   },
+   "matrix_A_130h": {
+    "compute": 29.900000000000002,
+    "disk": 0.8013698630136986,
+    "egress": 0.905,
+    "ipv4": 0.65,
+    "total": 32.256369863013695
+   },
+   "matrix_B_16h": {
+    "compute": 3.68,
+    "disk": 0.09863013698630137,
+    "egress": 0.905,
+    "ipv4": 0.08,
+    "total": 4.7636301369863014
+   }
+  },
+  "gcp/southamerica-east1/e2-standard-2 (2 vCPU, 8 GiB)": {
+   "10h": {
+    "compute": 1.064,
+    "disk": 0.0410958904109589,
+    "egress": 0.6,
+    "ipv4": 0.05,
+    "total": 1.755095890410959
+   },
+   "30h": {
+    "compute": 3.1919999999999997,
+    "disk": 0.1232876712328767,
+    "egress": 0.6,
+    "ipv4": 0.15,
+    "total": 4.065287671232876
+   },
+   "60h": {
+    "compute": 6.3839999999999995,
+    "disk": 0.2465753424657534,
+    "egress": 0.6,
+    "ipv4": 0.3,
+    "total": 7.530575342465752
+   },
+   "matrix_A_130h": {
+    "compute": 13.831999999999999,
+    "disk": 0.5342465753424658,
+    "egress": 0.6,
+    "ipv4": 0.65,
+    "total": 15.616246575342466
+   },
+   "matrix_B_16h": {
+    "compute": 1.7024,
+    "disk": 0.06575342465753424,
+    "egress": 0.6,
+    "ipv4": 0.08,
+    "total": 2.448153424657534
+   }
+  }
+ }
+}

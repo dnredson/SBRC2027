@@ -292,3 +292,7 @@ try:  # optional LLM decider (needs network access to an Ollama server)
     POLICIES[LLMDecider.name] = LLMDecider
 except ImportError:  # pragma: no cover
     pass
+try:  # continuum-v2 live policies (paired-delay control, anonymised LLM decider)
+    import freshbind.continuum.live  # noqa: F401  (registers paired_delay, llm_v2)
+except ImportError:  # pragma: no cover
+    pass

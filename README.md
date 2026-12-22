@@ -1,5 +1,7 @@
 # FreshBind — SBRC 2027
 
+> **continuum-v2 (22/12/2026).** Arquitetura física sem atraso artificial, auditoria da bancada, protocolo em rascunho e caracterização exploratória do decisor LLM local: ver [PROJECT_STATE.md](PROJECT_STATE.md) e `reports/CONTINUUM_V2_*.md`.
+
 > **Revisão de escopo de 22/12.** [Resultados recalculados, inventário das campanhas afetadas e plano de repetição](reports/SITE_REPLICATION.md). O identificador histórico `cloud-luffyub` corresponde à CPU do desktop local com atraso artificial nas rotas fixas. A GPU R9700 foi usada em testes separados do decisor. Não há medida de execução do serviço agrícola em nuvem. As recomendações históricas de avanço ficam suspensas até validar o ambiente novo.
 
 **Working title** — Context and Uncertainty-Aware Service Binding in the IoT Computing Continuum.

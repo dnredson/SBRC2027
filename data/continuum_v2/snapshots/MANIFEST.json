@@ -1,0 +1,14 @@
+{
+ "bench": {
+  "n": 120,
+  "seed": 1,
+  "sha256": "6465f1d5f19b16a959d3762d64f7f73d371163ebb1785542468b8d2719a39e1e",
+  "tries": 1208
+ },
+ "train": {
+  "n": 120,
+  "seed": 2,
+  "sha256": "a90bc37c4efb15ffe2c68cc72ee7de0303a2171365dde42fa61c01412b21969c",
+  "tries": 1964
+ }
+}

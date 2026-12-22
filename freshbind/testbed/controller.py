@@ -254,6 +254,7 @@ def main():
     parser.add_argument("--llm-info", choices=("uncertainty", "last"), default=None)
     parser.add_argument("--llm-fallback", default=None)
     parser.add_argument("--fixed-node", default=None, help="destination of policy 'fixed' (diagnostic)")
+    parser.add_argument("--policy-args", default=None, help="JSON object of extra policy arguments (continuum-v2)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--task-timeout", type=float, default=300.0)
     parser.add_argument("--duration", type=float, default=0.0)
@@ -273,6 +274,10 @@ def main():
     extra = dict(v1_dir=args.v1_dir, llm_url=args.llm_url, llm_model=args.llm_model, llm_timeout=args.llm_timeout,
                  llm_info=args.llm_info, llm_fallback=args.llm_fallback, fixed_node=args.fixed_node)
     extra = {k: v for k, v in extra.items() if v is not None}
+    if args.policy_args:
+        extra.update(json.loads(args.policy_args))
+    if args.policy == "paired_delay":
+        extra.setdefault("run_dir", args.outdir)
     if args.refresh != "none" and getattr(POLICIES[args.policy], "slow", False):
         raise SystemExit("selective refresh is not implemented for slow (LLM) deciders")
     policy = POLICIES[args.policy](seed=args.seed, risk_lambda=args.risk_lambda, model_dir=args.model_dir, **extra,

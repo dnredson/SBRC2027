@@ -1,0 +1,26 @@
+{
+ "schema": "continuum-v2",
+ "_comment": "Example only. Copy to configs/continuum_v2/inventory.json (git-ignored) and fill addresses/SSH aliases locally. Never put credentials here: remote deciders name an environment variable.",
+ "python": "~/freshbind-recovery/SBRC2027/.venv/bin/python",
+ "ports": {"telemetry": 7200, "oracle": 7201, "request": 7000, "truth": 7300},
+ "controller": {"name": "controller", "role": "controller+loadgen", "host": "192.0.2.10", "hardware": "x86_64 desktop (LuffyUB)"},
+ "service_sites": [
+  {"name": "mist", "tier": "mist", "hardware_pattern": "Raspberry Pi 4", "transport": "wifi",
+   "ssh": "ROS", "host": "192.0.2.21", "port": 7100, "python": "python3", "repo": "~/freshbind-tb", "slots": 1, "ncpu": 4},
+  {"name": "fog", "tier": "fog", "hardware_pattern": "Jetson Nano", "power_mode": "5W", "transport": "ethernet",
+   "ssh": "JETSON", "host": "192.0.2.22", "port": 7100, "python": "python3", "repo": "~/freshbind-tb", "slots": 1, "ncpu": 2},
+  {"name": "cloud", "tier": "cloud", "hardware_pattern": "(x86_64|aarch64|Intel|AMD|Graviton|Neoverse)", "transport": "wan",
+   "provider": "TO-BE-APPROVED", "instance_type": "TO-BE-APPROVED", "region": "TO-BE-APPROVED",
+   "ssh": "CLOUDVM", "host": "198.51.100.30", "port": 7100, "python": "python3", "repo": "~/freshbind-tb", "slots": 1, "ncpu": 2}
+ ],
+ "deciders": [
+  {"name": "ctl-cpu", "kind": "heuristic", "site": "controller"},
+  {"name": "llm-local", "kind": "ollama", "site": "controller-gpu", "accelerator": "Radeon AI PRO R9700 32GB",
+   "model": "qwen3.6:35b", "url": "http://192.0.2.10:11434"},
+  {"name": "llm-remote", "kind": "openai", "site": "public-api", "model": "TO-BE-APPROVED",
+   "key_env": "FRESHBIND_REMOTE_KEY", "enabled": false}
+ ],
+ "monitoring": {"interval_s": [1, 5], "agents_on": ["mist", "fog", "cloud"], "store": "controller",
+                "clock_monitor": true, "queue_telemetry": "required (D1)"},
+ "transport": {"physical": true, "emulation": null}
+}
