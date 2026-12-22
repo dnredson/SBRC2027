@@ -56,11 +56,7 @@ The compact Gradient Boosting configuration using age and last observed utilizat
 \subsection{Independent Validation under Distribution Shift}
 \label{subsec:independent-validation}
 
-% PRELIMINARY: numbers transcribed from the researcher-supplied E0.5 report.
-% Verify against the locally recorded commits and raw analysis artifacts
-% before submission. The experimental branch has not yet been published.
-
-The independent E0.5 campaign evaluated frozen estimators across three physical devices, four workload profiles, and three nominal utilization levels (20, 50, and 75\%). Of the 108 original physical executions, 107 satisfied the predefined workload acceptance criterion. The reported sensitivity analysis including all original executions preserved the direction of the results.
+The independent E0.5 campaign evaluated frozen CPU telemetry estimators on the Pi, Jetson and local desktop across four workload profiles and three nominal utilization levels (20, 50, and 75\%). Of the 108 original physical executions, 107 satisfied the predefined workload acceptance criterion. The reported sensitivity analysis including all original executions preserved the direction of the results.
 
 \begin{table}[ht]
 \centering
@@ -83,14 +79,27 @@ As shown in Table~\ref{tab:independent-validation}, the frozen compact Gradient 
 
 The reported stratified results suggest that the utilization level learned during development may explain part of the deterioration: Gradient Boosting A3 performed better than Age-only at the original nominal utilization of 50\%, but worse at 20 and 75\%. This association motivates investigating feature representations that are less dependent on absolute utilization. It does not, by itself, establish a causal explanation.
 
-Any subsequent estimator developed using E0.5 must be evaluated on a new independent campaign. The current results do not establish an operational benefit for uncertainty-aware binding, and the distributed confirmatory evaluation has not yet been conducted.
+We used E0.5 for further development and evaluated the resulting frozen estimators on 120 new runs (E0.6b). The compact TE-B estimator uses a seven-byte descriptor of recent local CPU variation. Relative to Age-only, TE-B reduced the MAE of the estimated absolute telemetry error by 3.80\,pp on average across 12 device--load blocks. The improvement persisted in a post hoc restriction to the eight Pi and Jetson blocks (3.84\,pp). The separate decision test in offline replay failed its prespecified improvement criterion. Prediction accuracy alone therefore provides insufficient evidence of a binding benefit.
 
-% TODO: Verify block-level aggregation, statistical tests, model artifacts,
-% calibration curves and exclusions against the published E0.5 evidence.
-% TODO: Add E0.6 development and independent validation only when completed.
+\subsection{Fixed Routes on Embedded Workers}
+\begin{table}[ht]
+\centering
+\caption{Mean execution time and end-to-end latency (ms) on fixed CPU routes at one request per second. Each block contained 299 matched requests.}
+\label{tab:local-routes}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Execution} & \multicolumn{2}{c}{End-to-end}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Points & Blocks & Pi & Jetson & Pi & Jetson\\
+\midrule
+1,300 & 4 & 20.19 & 67.50 & 32.37 & 75.16\\
+5,100 & 6 & 86.08 & 268.86 & 100.82 & 277.20\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Service Binding Performance}
-% TODO: Physical distributed evaluation; report per-run application metrics.
+The Pi returned the response sooner in all 2,990 matched pairs (Table~\ref{tab:local-routes}). For these two routes, choosing the faster recorded response for each pair yields the same mean as always choosing the Pi. The runs took place separately, so this descriptive comparison cannot establish the latency of a live adaptive policy. The two demand settings also came from different campaigns. These observations support no claim about GPU performance or remote cloud execution.
 
 \subsection{Impact of Decision Latency}
 % TODO: Controlled sensitivity experiment and measured controller latency.
@@ -102,5 +111,5 @@ Any subsequent estimator developed using E0.5 must be evaluated on a new indepen
 \subsection{Limitations and Threats to Validity}
 \label{subsec:validity}
 
-The exploratory traces were obtained from a single physical device under synthetic background workloads. Offline replay assumes instantaneous, lossless, ordered telemetry delivery, and multiple replay schedules do not create independent physical repetitions. The predictive results consequently characterize the observed experimental regimes rather than establishing generalization to arbitrary workloads or heterogeneous devices. Moreover, a reduction in prediction error does not necessarily translate into improved binding decisions.
+The initial E0.3 traces were obtained from a single physical device under synthetic background workloads. Offline replay assumes instantaneous, lossless, ordered telemetry delivery, and multiple replay schedules do not create independent physical repetitions. The predictive results consequently characterize the observed experimental regimes rather than establishing generalization to arbitrary workloads or heterogeneous devices. Moreover, a reduction in prediction error does not necessarily translate into improved binding decisions.
 % TODO: Extend this discussion after completion of the physical experiments.
