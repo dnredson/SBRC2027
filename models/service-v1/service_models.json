@@ -1,0 +1,228 @@
+{
+ "frozen": {
+  "cloud-luffyub/M1": {
+   "chosen": "const",
+   "demand_points": 1300,
+   "device": "cloud-luffyub",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M1",
+   "model": {
+    "const": {
+     "c": 1.0781064920593053
+    },
+    "domain_u": [
+     0.0,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 1.460095809789104,
+     "b1": -0.006806583027724493,
+     "b2": 0.0011024643339152753,
+     "u0": 60
+    }
+   },
+   "net_ms": 81.40263999666786,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 0.79
+  },
+  "cloud-luffyub/M2": {
+   "chosen": "const",
+   "demand_points": 1300,
+   "device": "cloud-luffyub",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M2",
+   "model": {
+    "const": {
+     "c": 1.1391852549422765
+    },
+    "domain_u": [
+     0.0,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 1.503993416325183,
+     "b1": -0.0074946530731096195,
+     "b2": -0.00039144486923176904,
+     "u0": 50
+    }
+   },
+   "net_ms": 81.39836850386928,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 0.79
+  },
+  "fog-jetson/M1": {
+   "chosen": "pwl",
+   "demand_points": 1300,
+   "device": "fog-jetson",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M1",
+   "model": {
+    "const": {
+     "c": 76.4829954932793
+    },
+    "domain_u": [
+     6.0,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 57.88950523815632,
+     "b1": -0.059706768700450885,
+     "b2": 0.6095515586736814,
+     "u0": 30
+    }
+   },
+   "net_ms": 11.65728950581979,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 39.1
+  },
+  "fog-jetson/M2": {
+   "chosen": "pwl",
+   "demand_points": 1300,
+   "device": "fog-jetson",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M2",
+   "model": {
+    "const": {
+     "c": 77.7378129932913
+    },
+    "domain_u": [
+     4.166666666666667,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 55.698097989211014,
+     "b1": 0.053323250209422406,
+     "b2": 0.5667426298069508,
+     "u0": 30
+    }
+   },
+   "net_ms": 12.747646509524202,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 39.1
+  },
+  "mist-ros/M1": {
+   "chosen": "pwl",
+   "demand_points": 1300,
+   "device": "mist-ros",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M1",
+   "model": {
+    "const": {
+     "c": 22.318940500554163
+    },
+    "domain_u": [
+     0.0,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 39.67343800869955,
+     "b1": -0.8655723471689974,
+     "b2": 0.15738991921167925,
+     "u0": 30
+    }
+   },
+   "net_ms": 13.006623496039538,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 12.55
+  },
+  "mist-ros/M2": {
+   "chosen": "pwl",
+   "demand_points": 1300,
+   "device": "mist-ros",
+   "levels": [
+    0,
+    25,
+    50,
+    75,
+    90,
+    100
+   ],
+   "mechanism": "M2",
+   "model": {
+    "const": {
+     "c": 20.06165850616526
+    },
+    "domain_u": [
+     0.0,
+     100.0
+    ],
+    "n_steps": 18,
+    "pwl": {
+     "a": 39.46358666386607,
+     "b1": -2.41286679863885,
+     "b2": 0.059471297882515387,
+     "u0": 10
+    }
+   },
+   "net_ms": 13.049805504124379,
+   "training_sessions": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "us_per_point": 12.55
+  }
+ },
+ "rule": "registered eligibility (PROTOCOL.md); chosen = pwl if eligible else const",
+ "source_summary_sha256": "56e133510d6a20190188b70615f6a4c266daa3f3d2970f2bc4cf3b236771f24c"
+}

@@ -1,5 +1,7 @@
 # Desenho proposto: interação entre frescor da informação e fidelidade do modelo (rascunho para discussão, 22/12/2026)
 
+> **Atualização (22/12/2026):** revisado em `FRESHNESS_FIDELITY_PILOT_PROPOSAL.md`, com um piloto fatorial 2 × 2 de variabilidade. Depois da calibração (`SERVICE_CALIBRATION_RESULTS.md`), a regra de cenário **falha com 1.300 pontos** (o ŝ prevê 0% de troca do melhor destino). Por isso o piloto não deve ser feito nesse cenário.
+
 **Situação:** proposta. **Não autorizada.** Depende de dois passos: o diagnóstico de rotas fixas, que dá a variabilidade entre blocos e mostra se há um problema de decisão, e a calibração de serviço, que dá o modelo validado ŝ (`SERVICE_CALIBRATION_PROTOCOL.md`).
 
 ## Motivação

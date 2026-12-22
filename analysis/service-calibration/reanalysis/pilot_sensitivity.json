@@ -1,0 +1,155 @@
+{
+ "note": "exploratory sensitivity; regret is MODELLED cost with the truth CPU at decision (D4-corrected); frozen analysis/refresh-pilot/refresh_summary.json unchanged",
+ "runs": [
+  {
+   "run_id": "1d269c72f0e4",
+   "block": "T30-d20",
+   "refresh": "age",
+   "n": 299,
+   "regret_v2_ms": 8.90600829770733,
+   "frozen_regret_v2_ms": 8.90600829770733,
+   "regret_calibrated_ms": 26.338644039493097
+  },
+  {
+   "run_id": "2487bd6ae6ea",
+   "block": "T5-d20",
+   "refresh": "none",
+   "n": 299,
+   "regret_v2_ms": 5.196723774217178,
+   "frozen_regret_v2_ms": 5.196723774217178,
+   "regret_calibrated_ms": 28.783942914514036
+  },
+  {
+   "run_id": "2bbec9378ff4",
+   "block": "T5-d20",
+   "refresh": "age",
+   "n": 299,
+   "regret_v2_ms": 2.640743203207069,
+   "frozen_regret_v2_ms": 2.640743203207069,
+   "regret_calibrated_ms": 26.695199705040874
+  },
+  {
+   "run_id": "50d4c6eef35c",
+   "block": "T30-d20",
+   "refresh": "none",
+   "n": 299,
+   "regret_v2_ms": 13.822140030761824,
+   "frozen_regret_v2_ms": 13.822140030761826,
+   "regret_calibrated_ms": 24.362416650504727
+  },
+  {
+   "run_id": "6568e287dc16",
+   "block": "T5-d20",
+   "refresh": "periodic_discard",
+   "n": 299,
+   "regret_v2_ms": 3.4998376854245103,
+   "frozen_regret_v2_ms": 3.49983768542451,
+   "regret_calibrated_ms": 27.738393847375736
+  },
+  {
+   "run_id": "6b1dc9778613",
+   "block": "T30-d20",
+   "refresh": "periodic_discard",
+   "n": 299,
+   "regret_v2_ms": 10.623148399131361,
+   "frozen_regret_v2_ms": 10.623148399131361,
+   "regret_calibrated_ms": 24.592234172825783
+  },
+  {
+   "run_id": "7265ee54ee79",
+   "block": "T5-d0",
+   "refresh": "periodic_discard",
+   "n": 299,
+   "regret_v2_ms": 3.2554746241977943,
+   "frozen_regret_v2_ms": 3.2554746241977943,
+   "regret_calibrated_ms": 28.81460402505225
+  },
+  {
+   "run_id": "993657fb9ef0",
+   "block": "T30-d20",
+   "refresh": "periodic_reuse",
+   "n": 299,
+   "regret_v2_ms": 2.437118301869547,
+   "frozen_regret_v2_ms": 2.437118301869547,
+   "regret_calibrated_ms": 25.394920365079418
+  },
+  {
+   "run_id": "9c55382dc46e",
+   "block": "T30-d0",
+   "refresh": "periodic_discard",
+   "n": 299,
+   "regret_v2_ms": 10.6232236350781,
+   "frozen_regret_v2_ms": 10.623223635078098,
+   "regret_calibrated_ms": 24.599142073408387
+  },
+  {
+   "run_id": "ae2a37c2e87b",
+   "block": "T5-d0",
+   "refresh": "periodic_reuse",
+   "n": 299,
+   "regret_v2_ms": 1.8874467360097644,
+   "frozen_regret_v2_ms": 1.8874467360097642,
+   "regret_calibrated_ms": 26.209308094560743
+  },
+  {
+   "run_id": "b977db7c7366",
+   "block": "T5-d0",
+   "refresh": "age",
+   "n": 299,
+   "regret_v2_ms": 2.7684884794210527,
+   "frozen_regret_v2_ms": 2.7684884794210527,
+   "regret_calibrated_ms": 27.018834092508925
+  },
+  {
+   "run_id": "d3485094d24a",
+   "block": "T30-d0",
+   "refresh": "age",
+   "n": 299,
+   "regret_v2_ms": 9.045614745590496,
+   "frozen_regret_v2_ms": 9.045614745590496,
+   "regret_calibrated_ms": 25.639170332942207
+  },
+  {
+   "run_id": "e5b703d6e9f1",
+   "block": "T5-d0",
+   "refresh": "none",
+   "n": 299,
+   "regret_v2_ms": 5.091765735206769,
+   "frozen_regret_v2_ms": 5.091765735206769,
+   "regret_calibrated_ms": 28.803978261460678
+  },
+  {
+   "run_id": "e8f6db57ddc1",
+   "block": "T5-d20",
+   "refresh": "periodic_reuse",
+   "n": 299,
+   "regret_v2_ms": 1.8197559120311648,
+   "frozen_regret_v2_ms": 1.8197559120311648,
+   "regret_calibrated_ms": 26.818877280046554
+  },
+  {
+   "run_id": "eda50762a327",
+   "block": "T30-d0",
+   "refresh": "none",
+   "n": 299,
+   "regret_v2_ms": 13.976761802893092,
+   "frozen_regret_v2_ms": 13.976761802893092,
+   "regret_calibrated_ms": 24.356875944089005
+  },
+  {
+   "run_id": "f3c4227bff23",
+   "block": "T30-d0",
+   "refresh": "periodic_reuse",
+   "n": 299,
+   "regret_v2_ms": 2.5280940679246244,
+   "frozen_regret_v2_ms": 2.5280940679246244,
+   "regret_calibrated_ms": 25.398517932531753
+  }
+ ],
+ "decisions_outside_domain": {
+  "mist-ros": 0,
+  "fog-jetson": 0,
+  "cloud-luffyub": 0
+ },
+ "non_stationary_source": true
+}
