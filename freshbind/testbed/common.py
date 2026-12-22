@@ -69,6 +69,38 @@ class CpuSampler(object):
         return 100.0 * (dt - di) / dt if dt > 0 else 0.0
 
 
+def read_per_core_times():
+    """{core: (total, idle)} jiffies for every cpuN line of /proc/stat."""
+    out = {}
+    with open("/proc/stat") as f:
+        for line in f:
+            if not line.startswith("cpu"):
+                break
+            name = line.split(None, 1)[0]
+            if name == "cpu":
+                continue
+            values = [int(v) for v in line.split()[1:9]]
+            out[int(name[3:])] = (sum(values), values[3] + values[4])
+    return out
+
+
+class PerCoreSampler(object):
+    """Per-core utilisation (%) between consecutive calls, from /proc/stat."""
+
+    def __init__(self):
+        self.prev = read_per_core_times()
+
+    def sample(self):
+        cur = read_per_core_times()
+        out = {}
+        for c, (t, i) in cur.items():
+            pt, pi = self.prev.get(c, (t, i))
+            dt, di = t - pt, i - pi
+            out[str(c)] = round(100.0 * (dt - di) / dt, 2) if dt > 0 else 0.0
+        self.prev = cur
+        return out
+
+
 def read_temperature_c():
     """CPU temperature (C): thermal zone whose type mentions 'cpu' (Pi: cpu-thermal,
     Jetson: CPU-therm), else hwmon k10temp/coretemp (x86), else max over zones."""

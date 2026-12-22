@@ -18,12 +18,14 @@ import threading
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-from freshbind.testbed.common import CpuSampler, parse_cpus, JsonlLog, encode, parse_hostport, read_temperature_c, wall  # noqa: E402
+from freshbind.testbed.common import (CpuSampler, PerCoreSampler, parse_cpus, JsonlLog, encode, parse_hostport,  # noqa: E402
+                                      read_freq_khz, read_temperature_c, wall)
 
 
 def send(args):
     host, port = parse_hostport(args.server)
     sampler = CpuSampler(parse_cpus(args.cpus))
+    cores = PerCoreSampler() if args.per_core else None
     period = 1.0 / args.hz
     start = wall()
     nxt = start + period
@@ -43,8 +45,13 @@ def send(args):
                     nxt += period
                     seq += 1
                     rec = dict(node=args.node, seq=seq, ts=wall(), cpu=sampler.sample())
+                    if cores is not None:
+                        rec["mono"] = time.monotonic()         # node CLOCK_MONOTONIC, same domain as the worker
+                        rec["cores"] = cores.sample()
                     if seq % int(max(1, args.hz)) == 0:
                         rec["temp_c"] = read_temperature_c()
+                        if cores is not None:
+                            rec["freq_khz"] = read_freq_khz()
                     s.sendall(encode(rec))
                 return
         except OSError as exc:
@@ -101,6 +108,7 @@ def main():
     s.add_argument("--hz", type=float, default=4.0)
     s.add_argument("--duration", type=float, default=0.0)
     s.add_argument("--cpus", default="")
+    s.add_argument("--per-core", action="store_true", help="calibration: per-core CPU, monotonic ts, frequency")
     v = sub.add_parser("serve")
     v.add_argument("--bind", default="0.0.0.0")
     v.add_argument("--port", type=int, default=7300)

@@ -63,8 +63,10 @@ def make_trace_e06b(dynamics, level, amp_pp, seed, device, duration):
                                                                   seconds=int(math.ceil(duration)))]
 
 
-def _pinned_burner(core, trace, t0, stop_at):
-    """E0.2/E0.5 mechanism: pinned to one core, 50 ms duty slices."""
+def _pinned_burner(core, trace, t0, stop_at, parent=None):
+    """E0.2/E0.5 mechanism: pinned to one core, 50 ms duty slices.  Self-terminating: stops at stop_at
+    (wall clock) and, if `parent` is given, as soon as the parent loadgen process is gone (e.g. the SSH
+    session that started it was lost), so load never outlives its controller."""
     if core is not None and hasattr(os, "sched_setaffinity"):
         os.sched_setaffinity(0, {core})
     while True:
@@ -72,6 +74,11 @@ def _pinned_burner(core, trace, t0, stop_at):
         wall_now = time.time()
         if wall_now >= stop_at:
             return
+        if parent:                     # loadgen pid passed explicitly (works with fork and forkserver)
+            try:
+                os.kill(parent, 0)
+            except ProcessLookupError:
+                return
         idx = min(max(0, int(wall_now - t0)), len(trace) - 1)
         end = now + 0.05 * trace[idx] / 100.0
         while time.monotonic() < end:
@@ -109,12 +116,18 @@ def main():
     parser.add_argument("--procs", type=int, default=os.cpu_count())
     parser.add_argument("--start-at", type=float, default=0.0, help="wall-clock start (0 = now)")
     parser.add_argument("--emit-trace", action="store_true")
-    parser.add_argument("--generator", choices=("v0", "e05", "e06b"), default="v0",
+    parser.add_argument("--generator", choices=("v0", "e05", "e06b", "step"), default="v0",
                         help="v0: provisional profiles; e05: validated E0.5 schedules + pinned burners; "
                              "e06b: E0.6b schedule family + pinned burners")
     parser.add_argument("--cpus", default="", help="cores to load (e05 generator); default all in affinity")
+    parser.add_argument("--max-full-load-s", type=float, default=60.0, help="step generator: cap at 100%%")
     args = parser.parse_args()
-    if args.generator == "e05":
+    if args.generator == "step":
+        # calibration: stationary level; full load is capped (bench safety, registered protocol)
+        if args.intensity >= 100.0 and args.duration > args.max_full_load_s:
+            parser.error("full load limited to %.0f s" % args.max_full_load_s)
+        trace = [round(min(100.0, max(0.0, args.intensity)), 2)] * int(math.ceil(args.duration))
+    elif args.generator == "e05":
         trace = make_trace_e05(args.profile, args.intensity, args.seed, args.duration)
     elif args.generator == "e06b":
         trace = make_trace_e06b(args.profile, args.intensity / 100.0, args.amp_pp, args.seed, args.device,
@@ -128,9 +141,10 @@ def main():
     t0 = args.start_at or wall()
     while wall() < t0:
         time.sleep(min(0.05, t0 - wall()))
-    if args.generator in ("e05", "e06b"):
+    if args.generator in ("e05", "e06b", "step"):
         cores = parse_cpus(args.cpus) or sorted(os.sched_getaffinity(0))
-        procs = [mp.Process(target=_pinned_burner, args=(c, trace, t0, t0 + args.duration)) for c in cores]
+        guard = os.getpid() if args.generator == "step" else None
+        procs = [mp.Process(target=_pinned_burner, args=(c, trace, t0, t0 + args.duration, guard)) for c in cores]
     else:
         procs = [mp.Process(target=_burner, args=(trace, t0, t0 + args.duration)) for _ in range(args.procs)]
     for p in procs:

@@ -13,6 +13,7 @@ import socket
 import socketserver
 import sys
 import threading
+import time
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -20,10 +21,56 @@ from freshbind.testbed.common import encode, read_request, wall, mono, host_info
 from freshbind.testbed.apps import run_task  # noqa: E402
 
 
+def _current_cpu():
+    """Core this process last ran on (/proc/self/stat field 39); None if unavailable."""
+    try:
+        with open("/proc/self/stat") as f:
+            data = f.read()
+        return int(data[data.rindex(")") + 2:].split()[36])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def _allowed(pid):
+    """Cpus_allowed_list of a process, read from /proc (independent of the Python call that set it)."""
+    try:
+        with open("/proc/%d/status" % pid) as f:
+            for line in f:
+                if line.startswith("Cpus_allowed_list:"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        return None
+    return None
+
+
 def _execute(task, params):
-    start, m0 = wall(), mono()
+    """Runs in a pool child.  Returns wall start/end, result, monotonic execution time, and the
+    calibration instrumentation (process CPU time, child monotonic start/end on the node's
+    CLOCK_MONOTONIC, shared with the parent, core at start/end, affinity, pid)."""
+    cpu_start = _current_cpu()
+    start, m0, c0 = wall(), mono(), time.process_time()
     result = run_task(task, params)
-    return start, wall(), result, (mono() - m0) * 1000.0
+    c1, m1 = time.process_time(), mono()
+    end = wall()
+    inst = dict(exec_cpu_ms=(c1 - c0) * 1000.0, child_mono_start=m0, child_mono_end=m1,
+                cpu_at_start=cpu_start, cpu_at_end=_current_cpu(), child_pid=os.getpid(),
+                child_allowed=_allowed(os.getpid()))
+    return start, end, result, (m1 - m0) * 1000.0, inst
+
+
+def _child_pids(server):
+    procs = getattr(server.pool, "_processes", None) or {}
+    return sorted(procs)
+
+
+def set_affinity(server, cores):
+    """M1/M2 contention mechanism: set the affinity of the worker and of every pool child, then verify it
+    by reading /proc/<pid>/status.  cores=None restores the affinity the worker started with."""
+    target = set(server.base_affinity if cores is None else cores)
+    pids = [os.getpid()] + _child_pids(server)
+    for pid in pids:
+        os.sched_setaffinity(pid, target)
+    return dict(requested=sorted(target), pids={str(p): _allowed(p) for p in pids}, n_children=len(pids) - 1)
 
 
 class Handler(socketserver.BaseRequestHandler):
@@ -39,15 +86,27 @@ class Handler(socketserver.BaseRequestHandler):
         elif task == "clock":
             reply = dict(t2=t_recv, t3=wall())
         elif task == "info":
-            reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid())
+            reply = dict(info=host_info(), slots=self.server.slots, tag=self.server.tag, pid=os.getpid(),
+                         affinity={str(p): _allowed(p) for p in [os.getpid()] + _child_pids(self.server)})
+        elif task == "affinity":
+            try:
+                params = req.get("params") or {}
+                reply = dict(ok=True, **set_affinity(self.server, params.get("cores")))
+            except Exception as exc:
+                reply = dict(ok=False, error=repr(exc))
         else:
             with self.server.lock:
                 self.server.inflight += 1
                 queued = self.server.inflight
             try:
+                m_submit = mono()
                 fut = self.server.pool.submit(_execute, task, req.get("params"))
-                t_start, t_end, result, exec_ms = fut.result()
-                reply = dict(ok=True, result=result, exec_mono_ms=exec_ms)
+                t_start, t_end, result, exec_ms, inst = fut.result()
+                reply = dict(ok=True, result=result, exec_mono_ms=exec_ms, **inst)
+                # same clock domain (node CLOCK_MONOTONIC): receive -> child start, child end -> parent resumes
+                reply["queue_mono_ms"] = (inst["child_mono_start"] - m_recv) * 1000.0
+                reply["pool_submit_mono_ms"] = (inst["child_mono_start"] - m_submit) * 1000.0
+                reply["return_mono_ms"] = (mono() - inst["child_mono_end"]) * 1000.0
             except Exception as exc:  # report, never crash the server
                 t_start = t_end = wall()
                 reply = dict(ok=False, error=repr(exc))
@@ -79,7 +138,11 @@ def main():
     server.node, server.slots, server.tag = args.node, args.slots, args.tag
     server.pool = ProcessPoolExecutor(args.slots)
     server.lock, server.inflight = threading.Lock(), 0
-    server.pool.submit(_execute, "synthetic", dict(iterations=10)).result()  # warm pool
+    server.base_affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else []
+    # warm (and spawn) every pool child, so that affinity changes reach all of them
+    futs = [server.pool.submit(_execute, "synthetic", dict(iterations=10)) for _ in range(4 * args.slots)]
+    for f in futs:
+        f.result()
     print("worker %s listening on %s:%d slots=%d" % (args.node, args.bind, args.port, args.slots), flush=True)
     try:
         server.serve_forever()

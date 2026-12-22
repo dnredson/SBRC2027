@@ -1,0 +1,54 @@
+{
+ "name": "service-calibration-smoke-loopback",
+ "protocol": "experiments/service_calibration/PROTOCOL.md",
+ "devices": [
+  "mist-emu",
+  "cloud-emu"
+ ],
+ "levels": [
+  0,
+  100
+ ],
+ "mechanisms": [
+  "M1",
+  "M2"
+ ],
+ "m2_core": {
+  "mist-emu": 5,
+  "cloud-emu": 7
+ },
+ "sessions": [
+  {
+   "name": "L1",
+   "seed": 84190
+  }
+ ],
+ "demand": "low",
+ "rate": 1.0,
+ "arrivals": "periodic",
+ "settle_s": 3,
+ "measure_s": 6,
+ "full_load_level": 100,
+ "full_load_settle_s": 2,
+ "full_load_measure_s": 4,
+ "max_full_load_s": 60,
+ "gap_s": 2,
+ "gap_after_full_s": 2,
+ "unit_warmup_s": 6,
+ "interval_s": 5,
+ "truth_hz": 4,
+ "task_timeout_s": 30,
+ "session_gap_s": 0,
+ "thermal_recovery": {
+  "max_rise_over_baseline_c": 3.0,
+  "check_every_s": 60,
+  "max_extra_wait_s": 1800
+ },
+ "safety": {
+  "pi_temp_max_c": 75.0,
+  "worker_silence_s": 30,
+  "monitor_every_s": 10,
+  "kernel_check_every_s": 30,
+  "ssh_silence_s": 60
+ }
+}

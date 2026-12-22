@@ -210,7 +210,9 @@ class RequestHandler(socketserver.BaseRequestHandler):
             rec["handler_mono_ms"] = (m_complete - m_arrival) * 1000.0
             rec["ok"] = bool(reply and reply.get("ok"))
             for k in ("t_worker_recv", "t_exec_start", "t_exec_end", "t_worker_send", "inflight_at_arrival", "error",
-                      "exec_mono_ms", "worker_mono_ms"):
+                      "exec_mono_ms", "worker_mono_ms", "exec_cpu_ms", "queue_mono_ms", "pool_submit_mono_ms",
+                      "return_mono_ms", "cpu_at_start", "cpu_at_end", "child_pid", "child_allowed",
+                      "child_mono_start", "child_mono_end"):
                 if reply and k in reply:
                     rec[k] = reply[k]
         except Exception as exc:

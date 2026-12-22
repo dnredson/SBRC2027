@@ -1,0 +1,32 @@
+{
+  "name": "service-calibration-v1",
+  "protocol": "experiments/service_calibration/PROTOCOL.md",
+  "devices": ["mist-ros", "fog-jetson", "cloud-luffyub"],
+  "levels": [0, 25, 50, 75, 90, 100],
+  "mechanisms": ["M1", "M2"],
+  "m2_core": {"mist-ros": 3, "fog-jetson": 1, "cloud-luffyub": 7},
+  "sessions": [
+    {"name": "C1", "seed": 84101},
+    {"name": "C2", "seed": 84102},
+    {"name": "C3", "seed": 84103}
+  ],
+  "demand": "low",
+  "rate": 1.0,
+  "arrivals": "periodic",
+  "settle_s": 30,
+  "measure_s": 120,
+  "full_load_level": 100,
+  "full_load_settle_s": 15,
+  "full_load_measure_s": 45,
+  "max_full_load_s": 60,
+  "gap_s": 15,
+  "gap_after_full_s": 60,
+  "unit_warmup_s": 20,
+  "interval_s": 5,
+  "truth_hz": 4,
+  "task_timeout_s": 30,
+  "session_gap_s": 1200,
+  "thermal_recovery": {"max_rise_over_baseline_c": 3.0, "check_every_s": 60, "max_extra_wait_s": 1800},
+  "safety": {"pi_temp_max_c": 75.0, "worker_silence_s": 30, "monitor_every_s": 10, "kernel_check_every_s": 30,
+             "ssh_silence_s": 60}
+}
