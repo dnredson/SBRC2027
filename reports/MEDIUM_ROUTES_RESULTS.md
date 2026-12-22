@@ -3,8 +3,8 @@
 **Resultado: negativo.** Neste cenário, a nuvem (80 ms de RTT emulado) domina as três rotas fixas em **6 de 6 blocos**, nos dois regimes de carga do Pi. A economia retrospectiva G_b ficou entre 0,05 e 0,38 ms (média com pesos iguais 0,18 ms). A referência de relevância é de ~4,3 ms. **O critério registrado não foi atendido** (0/6 blocos; nenhuma troca de vencedor entre regimes). Por isso, **não preparei a proposta da calibração física de 5.100 pontos**, conforme a condição da solicitação.
 
 - **Protocolo:** `experiments/medium_routes/PROTOCOL.md` (Aira, `e25bba5`), integrado por fast-forward depois da revisão independente (`reports/MEDIUM_ROUTES_REVIEW.md`).
-- **Complementos registrados antes da coleta:** `8b3ffa6` e `b13827d` (supervisor, critério, figuras, descritivos e reprodução a partir do arquivo).
-- **Coleta:** 22/12, de 08:14:07 a 10:20:23, commit `8b3ffa6`. 18/18 execuções, rc 0, 0 paradas de segurança, sem `failures.jsonl`.
+- **Cronologia verificada nos metadados.** O primeiro `run.json` registra `8b3ffa6`. Os outros 17 registram `b13827d`, que acrescentou apenas `extras.py` e `reproduce_from_archive.py`. Esse commit é das 08:14:45 de Brasília, durante a preparação da primeira execução, antes do início programado da carga às 08:15:00 e da primeira requisição às 08:16:01. A matriz, o executor e a regra de triagem permaneceram iguais.
+- **Coleta:** 22/12, de 08:14:07 a 10:20:23. 18/18 execuções, rc 0, 0 paradas de segurança, sem `failures.jsonl`.
 - **Dados brutos sanitizados:** `data/medium-routes/` (`ARCHIVE.sha256` = `b7d74ead…`).
 - **Resumos derivados:** `analysis/medium-routes/`.
 - **Figuras:** `analysis/medium-routes/figures/`.
@@ -120,7 +120,7 @@ A diferença Pi − nuvem fica entre +6,9 e +11,3 ms no regime baixo e entre +16
 
 1. **Navegador do pesquisador:** o Chrome ficou aberto no LuffyUB durante a coleta, com carga leve. O controlador e a nuvem compartilham essa máquina (a nuvem está fixada no núcleo 7). A latência da nuvem variou só 0,6 ms entre blocos, então não vejo efeito, mas registro a condição.
 2. **Pings de controle:** o supervisor enviou um `info` a cada 10 s ao worker da rota, só dentro da janela medida (R-A3). É uma mensagem de controle, fora do pool de tarefas, e não houve sobreposição no worker.
-3. **R-A1:** `decision_opportunity.py` continua falhando no repositório por causa do hash com `\n` extra. Não alterei o script da Aira.
+3. **R-A1.** Na publicação original, `decision_opportunity.py` falhava porque o hash esperado incluía uma quebra de linha extra no fim da cópia local do modelo. Na revisão posterior, `d4e482b` e `cd3e82c` corrigiram o hash esperado e o campo de proveniência da saída. O arquivo congelado e os valores das métricas permanecem idênticos.
 4. **R-A2 a R-A9:** ver `reports/MEDIUM_ROUTES_REVIEW.md`. A nota de R-A6 está corrigida na §1 acima. As violações previstas em R-A9 não ocorreram (0/5.382).
 5. **Sanitização:** 92 arquivos tiveram endereços de LAN e o caminho do usuário substituídos. A reprodução a partir do arquivo usa `reproduce_from_archive.py` (R-A8), que certifica cada arquivo sanitizado pelo hash bruto em `RAW_SHA256SUMS`. Resultado:
    - campanha principal: 408 arquivos idênticos ao manifesto e 78 certificados;
