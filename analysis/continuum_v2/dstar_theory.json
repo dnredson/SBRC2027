@@ -1,0 +1,245 @@
+{
+ "N": 25,
+ "bench_decomposition_ms": {
+  "all": {
+   "25.0": {
+    "delta": 0.0,
+    "gamma": 1.2106437499999885,
+    "increase": 26.21064374999999
+   },
+   "50.0": {
+    "delta": -0.7092506250000099,
+    "gamma": 3.3076434374999764,
+    "increase": 54.016894062499986
+   },
+   "100.0": {
+    "delta": -0.7326164583333252,
+    "gamma": 25.455331979166672,
+    "increase": 126.1879484375
+   },
+   "250.0": {
+    "delta": -0.7286157291666626,
+    "gamma": 125.33532260416666,
+    "increase": 376.0639383333333
+   },
+   "500.0": {
+    "delta": -0.42958937499999195,
+    "gamma": 336.11232156250003,
+    "increase": 836.5419109375
+   },
+   "1000.0": {
+    "delta": 2.002008333333336,
+    "gamma": 833.9866155208335,
+    "increase": 1831.9846071875002
+   }
+  },
+  "low": {
+   "25.0": {
+    "delta": 0.0,
+    "gamma": 1.8389525316455746,
+    "increase": 26.838952531645575
+   },
+   "50.0": {
+    "delta": 0.0021757911392512597,
+    "gamma": 5.024268512658281,
+    "increase": 55.02209272151903
+   },
+   "100.0": {
+    "delta": -0.037365981012669636,
+    "gamma": 38.66632705696202,
+    "increase": 138.7036930379747
+   },
+   "250.0": {
+    "delta": -0.7303670886075935,
+    "gamma": 189.06842278481008,
+    "increase": 439.7987898734177
+   },
+   "500.0": {
+    "delta": -0.902122626582269,
+    "gamma": 438.8015555379743,
+    "increase": 939.7036781645567
+   },
+   "1000.0": {
+    "delta": 1.2028210443037892,
+    "gamma": 937.1612574367089,
+    "increase": 1935.958436392405
+   }
+  },
+  "medium": {
+   "25.0": {
+    "delta": 0.0,
+    "gamma": 0.0,
+    "increase": 25.0
+   },
+   "50.0": {
+    "delta": -2.080047865853686,
+    "gamma": 0.0,
+    "increase": 52.080047865853686
+   },
+   "100.0": {
+    "delta": -2.072245426829312,
+    "gamma": -5.684341886080802e-14,
+    "increase": 102.07224542682926
+   },
+   "250.0": {
+    "delta": -0.725241158536619,
+    "gamma": 2.532519817073137,
+    "increase": 253.25776097560976
+   },
+   "500.0": {
+    "delta": 0.48090152439019107,
+    "gamma": 138.2477,
+    "increase": 637.7667984756098
+   },
+   "1000.0": {
+    "delta": 3.541905792682911,
+    "gamma": 635.1866957317072,
+    "increase": 1631.6447899390241
+   }
+  }
+ },
+ "cases": [
+  {
+   "R_h_s": 0.04033974117407865,
+   "at_dstar": {
+    "delta": 8.326672684688674e-17,
+    "gamma": 2.492256401254167e-12,
+    "increase": 0.04033974117213818
+   },
+   "bound_holds": true,
+   "case": "C0 stationary (PASTA), slope 1",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.04033974117409364,
+   "dstar_s": 0.040339741169646004,
+   "kappa_plus": 3.715445463422426e-13,
+   "note": "A1-A3 hold: the bound must hold",
+   "pointwise_share_below_d": 0.2999996543656995,
+   "ratio": 0.9999999998901171
+  },
+  {
+   "R_h_s": 0.04957447002807561,
+   "at_dstar": {
+    "delta": 0.012508523967730584,
+    "gamma": 8.378020499577588e-13,
+    "increase": 0.04957447002615173
+   },
+   "bound_holds": false,
+   "case": "C1 selection on congestion (x1+x2>=6)",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.06696960106151814,
+   "dstar_s": 0.06208299399304451,
+   "kappa_plus": 0.25974667248597477,
+   "note": "A2 fails: E[phi(X_d)] < E[phi(X_0)] (regression to the mean)",
+   "pointwise_share_below_d": 0.7279419298897173,
+   "ratio": 1.2523178554987058
+  },
+  {
+   "R_h_s": 0.023691640327166003,
+   "at_dstar": {
+    "delta": 0.009060532525253517,
+    "gamma": -4.078959392472825e-13,
+    "increase": 0.023691640327972552
+   },
+   "bound_holds": false,
+   "case": "C1 selection on congestion (x1+x2>=10)",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.0343808772452968,
+   "dstar_s": 0.032752172853633965,
+   "kappa_plus": 0.310906462387985,
+   "note": "A2 fails: E[phi(X_d)] < E[phi(X_0)] (regression to the mean)",
+   "pointwise_share_below_d": 0.7891211963200492,
+   "ratio": 1.3824358466255589
+  },
+  {
+   "R_h_s": 0.010027514983536615,
+   "at_dstar": {
+    "delta": 6.5503158452884236e-15,
+    "gamma": -0.002154645667815633,
+    "increase": 0.010027514983441801
+   },
+   "bound_holds": false,
+   "case": "C3a saturating cost g=min(e, 0.15 s)",
+   "drift_bound_holds": false,
+   "drift_bound_s": 0.01002751498354758,
+   "dstar_s": 0.012182160651263985,
+   "kappa_plus": 1.0936217865522531e-12,
+   "note": "slope 0 beyond the cap: a doomed request pays nothing for waiting",
+   "pointwise_share_below_d": 0.2999996543656995,
+   "ratio": 1.2148733431228886
+  },
+  {
+   "R_h_s": 0.23045014363185914,
+   "at_dstar": {
+    "delta": -1.2932710458102292e-13,
+    "gamma": 0.20249970539188222,
+    "increase": 0.2624997053928665
+   },
+   "bound_holds": true,
+   "case": "C3b deadline-miss only g=1{e>0.2 s}",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.23045014363185914,
+   "dstar_s": 0.060000000000854925,
+   "kappa_plus": 0.0,
+   "note": "J in miss units: waiting is free while the slack lasts; R and d* not commensurable",
+   "pointwise_share_below_d": 0.03749994897264921,
+   "ratio": 0.2603600026247069
+  },
+  {
+   "R_h_s": 0.6587916602579935,
+   "at_dstar": {
+    "delta": -2.5709989692757063e-13,
+    "gamma": 0.5988491838239537,
+    "increase": 0.6587916602496872
+   },
+   "bound_holds": true,
+   "case": "C4 deadline penalty w=20, D=0.15 s",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.6587916602579935,
+   "dstar_s": 0.05994247642547634,
+   "kappa_plus": 0.0,
+   "note": "Gamma > 0: d* strictly below R",
+   "pointwise_share_below_d": 0.0008766248200402304,
+   "ratio": 0.0909885173743728
+  },
+  {
+   "R_h_s": 0.04033974118353692,
+   "at_dstar": {
+    "delta": 0.011400717125997828,
+    "gamma": 0.0,
+    "increase": 0.040339741183270605
+   },
+   "bound_holds": false,
+   "case": "C5 background stops after t0 (drain)",
+   "drift_bound_holds": true,
+   "drift_bound_s": 0.06375831947589378,
+   "dstar_s": 0.05174045830926843,
+   "kappa_plus": 0.3673023141899329,
+   "note": "favourable drift (kappa+ > 0): waiting is partly free; d* > R but d* <= R/(1-kappa+)",
+   "pointwise_share_below_d": 0.5981861821807294,
+   "ratio": 1.282617507977078
+  },
+  {
+   "E_D_s": 0.09892240985849653,
+   "case": "C2 latency correlated with difficulty",
+   "delta": 0.002475777907372495,
+   "increase": 0.09644663195606862,
+   "increase_if_independent": 0.09892240986460789,
+   "increase_minus_ED": -0.0024757779024279086,
+   "note": "hard = congested states (x1 + x2 >= k): the decider thinks longer exactly where queues regress to the mean",
+   "p_hard": 0.10871646635221456
+  },
+  {
+   "Jstar_no_interference": 0.1754545187951594,
+   "Jstar_with_interference": 0.18133601996870985,
+   "case": "C6 opportunity cost: co-located inference halves mu_1 during d=50 ms",
+   "note": "the decider can only be worse than J*(d): the bound tightens"
+  }
+ ],
+ "method": "exact matrix exponentials (scipy.linalg.expm); bisection for d*",
+ "pointwise_C0": {
+  "0.01": 0.2999996543656995,
+  "0.05": 0.2999996543656995,
+  "0.1": 0.2999996543656995,
+  "0.25": 0.2999996543656995
+ }
+}

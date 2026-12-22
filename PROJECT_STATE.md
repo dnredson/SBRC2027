@@ -1,4 +1,31 @@
-# Estado do projeto em 22/12/2026 • continuum-v2 (segunda etapa)
+# Estado do projeto em 22/12/2026 • continuum-v2 (terceira etapa)
+
+> Branch `freshbind/continuum-v2`, publicada após verificação de segredos, dados pessoais e endereços privados. `main` e `paper/testbed-scope` intocadas. Nenhuma VM, nenhuma matriz confirmatória iniciada, nenhum arquivo excluído. **Uma** chamada de API foi feita (recusada por falta de crédito, sem cobrança).
+
+## Terceira etapa em uma tela
+
+| Frente | Resultado |
+|---|---|
+| Push | Os 10 commits (6 da Aira e 4 da segunda etapa) foram verificados e publicados. Varredura das linhas adicionadas: nenhuma chave, e-mail, IP privado, MAC, caminho pessoal ou valor do inventário; a única coincidência foi `127.0.0.1` em teste. Nenhum `inventory.json`, SQLite ou arquivo de chave versionado. |
+| [API Anthropic](reports/CONTINUUM_V2_API_CHARACTERIZATION.md#terceira-etapa-22122026-chamada-real-de-integração-e-pré-registro) | Uma sonda real (Haiku 5.5, API 2026-10-21) passou pelo ledger persistente, com teto de **US$ 0,50 incluindo a sonda**. Resposta **HTTP 400 "credit balance too low"**: chave aparentemente reconhecida, nenhuma cobrança, ledger com gasto 0. **Condição não satisfeita: a campanha não foi iniciada.** Plano pré-registrado (`preregistered`, SHA-256 `c6812eff…`), com agenda S1/S2/S3 proposta. |
+| [Implantação e telemetria física](reports/CONTINUUM_V2_QUEUE_TELEMETRY.md#validação-física-terceira-etapa-22122026) | Código implantado no Pi e no Jetson com cópia de rollback e hashes verificados; recibos validados nos três hosts (correção do PATH do `tc`). Validação independente via `/proc/net/tcp`: contadores **exatos** (925, 3627, 311, 625 de 925, 3627, 311, 625), média por janela com correlação ≥ 0,99995. Overhead +0,3% (Pi) e +0,7% (Jetson) de um núcleo, sem efeito detectável no tempo de execução. Resultados **idênticos** entre a instalação antiga e a nova. |
+| [Disco](reports/LUFFYUB_DISK_DIAGNOSIS.md#confirmação-dos-modelos-e-blocos-recuperáveis-terceira-etapa-22122026) | O serviço usa os 4 modelos de `/usr/share/ollama`, sem órfãos (o "órfão" de 1,19 GiB era o `placement-ctl`). **21,66 GiB duplicados confirmados por SHA-256**, recuperáveis por hardlink sem remover modelo algum. `~/.ollama` foi lido em 14–15/12 por algum processo e não deve ser tratado como abandonado. qwen3.5:27b preservado. Nada foi alterado. |
+| [Teoria de d\*](reports/CONTINUUM_V2_DSTAR_THEORY.md) | Hipóteses, prova, condições de igualdade (Γ = 0 e Δ = 0), identidade J\*(D) − J\*(0) = E[D] + Γ − Δ e generalização com **módulo de deriva**: d\* ≤ R_h/(1 − κ₊). Contraexemplos **exatos**: seleção (d\*/R = 1,25 e 1,38), dreno (1,28), custo saturante (1,21), latência correlacionada (−2,5 ms), penalidade forte (0,09), interferência. Nenhum contraexemplo com A1–A3 satisfeitas. As "violações" antigas eram efeitos de reamostragem. |
+| [E1](reports/CONTINUUM_V2_E1_RESULTS.md) ([protocolo](reports/CONTINUUM_V2_E1_PROTOCOL.md), registrado antes) | **Negativo.** Nenhuma política com LLM supera a melhor heurística imediata (A_LLM − H_imm entre +12,6 e +16,9 ms, IC > 0). **Nem o Oracle antecipado vence** (+3,7 a +6,9 ms), porque o custo da obsolescência (18–21 ms) supera R_h (14 ms). A heurística antecipada decide melhor que o LLM com o mesmo cronograma (−14,9 ms). O LLM síncrono perde por ~1,1 s. A antecipação elimina a latência, mas não supera o limite. Houve um desvio por interferência minha, corrigido por repetição; as execuções contaminadas estão preservadas. |
+
+**Testes:** 69 nas suítes do continuum-v2 (62 anteriores + 7 de `test_e1_sim`), todos passando.
+
+**Pendências e decisões do pesquisador:**
+
+1. **API:** adicionar crédito (mínimo de US$ 5 no Console), fixar o limite do workspace e manter a recarga automática desligada. Depois, autorizar uma nova sonda; se ela passar, aprovar o plano (`approved`) e as datas de S1–S3.
+2. **Matriz B:** revisar conforme o E1. Prioridade para as heurísticas `q_*`, LLM síncrono apenas como controle negativo e braços antecipados fora da confirmatória.
+3. **E2 offline (sem LLM)**, a pré-registrar: curva S(ℓ) de obsolescência, telemetria a 0,25 s, decisões por contexto e acionamento seletivo.
+4. **Disco:** autorizar ou não a deduplicação por hardlink (21,66 GiB) e a limpeza regenerável (~12 GiB). Identificar quem usa `~/.ollama`.
+5. VM (D2), ainda não autorizada.
+
+---
+
+# Registro anterior: segunda etapa do continuum-v2 (22/12/2026)
 
 > Branch `freshbind/continuum-v2`. `main` e `paper/testbed-scope` intocadas. Nenhuma campanha confirmatória, nenhuma VM, **nenhuma chamada de API** (nem paga nem gratuita), nenhum arquivo do usuário excluído.
 

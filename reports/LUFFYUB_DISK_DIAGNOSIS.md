@@ -48,3 +48,60 @@ Nenhuma foi executada. Tudo depende de aprovação. Os comandos são indicativos
 ## Recomendação para o D5
 
 Para uma sessão da matriz B, o subtotal seguro (≈ 12 G) mais a remoção das duplicatas do Ollama (≈ 22 G) levam o uso a ~92%, com ~40 G livres. Isso é suficiente para o continuum-v2 sem tocar em projetos de terceiros. A decisão sobre o `~/.ollama` depende de o qwen3.5:27b ainda ser usado por algum projeto.
+
+## Confirmação dos modelos e blocos recuperáveis (terceira etapa, 22/12/2026)
+
+O levantamento foi feito somente com leitura: API do Ollama, `journalctl -u ollama`, manifestos, `stat` e `sha256sum`. Nenhum
+arquivo foi excluído, movido nem religado. Os tempos de acesso foram lidos **antes** do cálculo dos hashes, porque a
+leitura do hash atualiza o `atime`.
+
+### Modelos efetivamente usados pelo serviço
+
+O único servidor em execução é `/usr/local/bin/ollama serve` (usuário `ollama`). Não há segundo `ollama serve` e o
+`lsof` não mostra nenhum arquivo aberto em `~/.ollama`. O serviço lê apenas `/usr/share/ollama/.ollama/models`.
+Agora não há modelo carregado (`/api/ps` vazio).
+
+A tabela relaciona cada modelo servido ao blob de pesos, segundo `/api/show`, e às cargas registradas no journal do serviço
+desde 23/10/2026.
+
+| Modelo servido | Blob de pesos | Tamanho | Cargas no journal |
+|---|---|---:|---|
+| `qwen2.5:1.5b-instruct-q4_1` | `9b159c656c44` | 0,95 GiB | o mais carregado (336 menções ao blob) |
+| `qwen3.6:35b` | `d372de8e9348` + projetor `a62390d25b4b` | 20,23 + 0,84 GiB | 130 + 56 menções |
+| `placement-ctl-qwen3-1.7b-q4km:latest` | `d2387ca2dbfe` | 1,19 GiB | 8 menções |
+| `qwen3-embedding:0.6b` | `06507c7b4268` | 0,60 GiB | nenhuma carga registrada no período |
+
+O manifesto do `placement-ctl` não é legível pelo meu usuário. Por isso a primeira varredura classificou seu blob de
+1,19 GiB como "órfão". **Esse resultado estava errado.** A consulta a `/api/show` confirmou que o blob é o peso do modelo
+servido. **Não existem blobs órfãos no repositório do serviço.**
+
+### Duplicatas confirmadas byte a byte
+
+Os três blobs grandes presentes nos dois repositórios foram verificados por SHA-256. Nos dois lados, o hash do conteúdo
+coincide com o nome do arquivo, então as cópias são idênticas.
+
+| Blob | Tamanho | Repositório do serviço | `~/.ollama` | Inodes |
+|---|---:|---|---|---|
+| `d372de8e9348` (qwen3.6:35b) | 20,23 GiB | referenciado | referenciado | distintos, `nlink = 1` |
+| `a62390d25b4b` (projetor qwen3.6) | 0,84 GiB | referenciado | referenciado | distintos, `nlink = 1` |
+| `06507c7b4268` (embedding) | 0,60 GiB | referenciado | referenciado | distintos, `nlink = 1` |
+| 8 blobs pequenos (< 1 MiB: config/template/licença) | — | — | — | — |
+
+O total duplicado é de **21,66 GiB alocados duas vezes**. Esses são os únicos blocos de armazenamento cuja recuperação
+não exige remover nenhum modelo: os modelos continuam disponíveis com uma única cópia física.
+
+`~/.ollama` também guarda 16,28 GiB exclusivos, essencialmente o `qwen3.5:27b`, que **deve ser preservado**. Esse
+repositório não é servido, mas foi lido recentemente: o `atime` do blob do `qwen3.5:27b` é 15/12 19:18 e o do qwen3.6:35b
+em `~/.ollama` é 14/12 22:46. Logo, algum processo usou esse repositório na semana passada, provavelmente um
+`ollama serve` de usuário ou outro projeto. **Não é seguro tratar `~/.ollama` como abandonado.**
+
+### Recuperável, sem excluir modelos (não executado)
+
+| Opção | Ganho | Risco | Observação |
+|---|---:|---|---|
+| Substituir as 3 cópias de `~/.ollama` por **hardlinks** para os blobs do serviço | 21,66 GiB | baixo | Os dois repositórios continuam íntegros. Os blobs são imutáveis e endereçados por conteúdo. Um `ollama rm` em um repositório apenas remove um nome. Exige que os arquivos do serviço sejam legíveis pelo usuário (são) e que os dois diretórios estejam no mesmo sistema de arquivos (estão, `nvme1n1p2`). |
+| Apontar o uso de `~/.ollama` para o repositório do serviço e então retirar as duplicatas | 21,66 GiB | médio | Requer saber quem usa `~/.ollama`. |
+| Itens regeneráveis já listados acima (snaps desativados, journal, apt, guestfs, pip, lixeira) | ~12 GiB | baixo | Independe do Ollama. |
+
+O **hardlink** é a forma de recuperar os 21,66 GiB preservando os dois repositórios e todos os modelos ativos e o
+`qwen3.5:27b`. A execução depende de autorização explícita. Nada foi feito nesta etapa.

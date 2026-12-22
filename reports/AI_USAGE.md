@@ -58,3 +58,19 @@ A pedido do pesquisador, o assistente:
 - redigiu a proposta de decisões antecipadas e reúso condicionado.
 
 As consultas à documentação oficial da Anthropic (preços, schema de saída, effort, versões da API, contagem de tokens) não enviaram dados do projeto. O único acesso aos dispositivos foi a análise sintática do código pelo Python do Jetson, via stdin, sem gravar arquivos. Nenhuma chamada de API foi feita, nem paga nem gratuita. Nenhum arquivo foi excluído, exceto dois `__init__.py` que o próprio assistente criou por engano minutos antes. Nenhum recurso foi contratado e nenhuma campanha foi iniciada. Os resultados aguardam revisão dos autores.
+
+## 22/12/2026 • continuum-v2, terceira etapa (Claude Code, Claude Opus 5.5)
+
+A pedido do pesquisador, o assistente:
+
+- verificou e publicou a branch experimental;
+- fez **uma** chamada real à API da Anthropic (Haiku 5.5, prompt sintético, chave obtida só pela interface `key_store`, registrada no ledger persistente). A chamada foi recusada por falta de crédito e não houve cobrança;
+- pré-registrou o plano da campanha, que **não** foi executada;
+- implantou o código no Pi e no Jetson, preservando a instalação anterior para rollback, e fez testes físicos de telemetria de fila;
+- confirmou em modo somente leitura os modelos e as duplicatas do Ollama;
+- aprofundou a teoria de d\* com contraexemplos calculados exatamente;
+- registrou o protocolo do E1, executou o E1 com o modelo local `qwen3.6:35b` sob a guarda de GPU e analisou os resultados.
+
+Nenhum dado experimental saiu da máquina. Ao provedor foi enviado apenas um prompt sintético do benchmark. Nenhum arquivo foi excluído e nenhuma VM ou serviço foi contratado.
+
+**Desvio:** um processo de análise do próprio assistente competiu por CPU com parte do E1. As execuções afetadas foram preservadas e repetidas, e o desvio está documentado em `reports/CONTINUUM_V2_E1_RESULTS.md`. Resultados e textos aguardam revisão dos autores.

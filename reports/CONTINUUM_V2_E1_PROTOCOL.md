@@ -1,6 +1,6 @@
 # E1 — Replay exploratório de decisões antecipadas (protocolo registrado)
 
-**Status:** registrado em 22/12/2026, antes de qualquer execução de avaliação com LLM.
+**Status:** registrado em 22/12/2026 (commit `f150050`), antes de qualquer execução de avaliação com LLM. Executado; resultados em `CONTINUUM_V2_E1_RESULTS.md`, com o desvio documentado lá.
 **Natureza:** exploratório (não confirmatório). Não substitui a matriz B; seus resultados servirão para revisá-la.
 **Código congelado:** `experiments/continuum_v2/e1_sim.py` e `experiments/continuum_v2/e1_analyze.py`, cujos SHA-256 ficam
 registrados no commit deste protocolo e em `meta.json` da sessão. A sessão de avaliação é `E1-S20261222`.
