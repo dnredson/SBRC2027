@@ -78,3 +78,76 @@ Antes do registro, ainda é preciso:
 - calibrar `us_per_point` por site;
 - implantar o código nos dispositivos (D3);
 - ter a VM em nuvem (D2).
+
+## Validação física (terceira etapa, 22/12/2026)
+
+### Implantação com rollback
+
+- **Script:** `experiments/continuum_v2/deploy_devices.py`, com registro em `data/continuum_v2/deploy/20261222*.json`.
+- **Rollback:** em cada dispositivo, a instalação anterior foi copiada para `~/freshbind-tb.rollback-20261222`, com o hash da
+  árvore `.py` registrado. O script recusa sobrescrever uma cópia de rollback existente e oferece `--rollback`.
+- **O que foi enviado:** apenas código (29 arquivos: `freshbind/__init__.py`, `freshbind/testbed/*.py` e
+  `freshbind/continuum/*.py`). O SHA-256 de cada arquivo confere no destino. Python: Pi 3.13.5, Jetson 3.6.9.
+- **Correção encontrada na implantação:** no Pi, o recibo marcava `tc_available = false`, porque o shell não interativo
+  do SSH não tem `/usr/sbin` no PATH. `guards.local_tc` agora tenta também `/usr/sbin/tc` e `/sbin/tc`. Depois de
+  reimplantar (`--update`), `validate_receipts` passou nos três hosts.
+- **Equivalência por recibo** (`data/continuum_v2/receipts/S20261222-deploy.json`): as saídas de referência são idênticas
+  às do recibo anterior à implantação e idênticas entre os três hosts. O `apps.py` e o `boot_id` não mudaram.
+
+### Teste físico
+
+- **Script:** `experiments/continuum_v2/queue_phys_test.py`, com dados em `data/continuum_v2/queue_phys/S20261222/`.
+- **Não é campanha e não faz parte da matriz confirmatória.**
+
+**Validação independente.** No próprio dispositivo, um observador separado amostra `/proc/net/tcp{,6}` a 50 Hz e conta os
+sockets de clientes remotos (ESTABLISHED ou CLOSE_WAIT) na porta do worker. Ele não usa código do worker nem do agente e
+compartilha o relógio do dispositivo com `q_ts`. A carga é Poisson em malha aberta, alternando fases de 10 s a 0,5× e
+1,4× a capacidade.
+
+| Dispositivo | Slots | Leituras | Exato | Erro ≤ 1 | MAE | Viés | Pico observado / reportado | Média por janela: MAE / corr. | Contadores (agente = cliente) |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| Pi 4 | 1 | 96 | 90,6% | 99,0% | 0,10 | −0,04 | 19 / 17 | 0,026 / 0,99996 | 925 = 925 |
+| Pi 4 | 4 | 95 | 68,4% | 95,8% | 0,36 | −0,19 | 171 / 167 | 0,17 / 0,99999 | 3627 = 3627 |
+| Jetson Nano | 1 | 95 | 97,9% | 100% | 0,02 | 0,00 | 18 / 17 | 0,042 / 0,99995 | 311 = 311 |
+| Jetson Nano | 2 | 94 | 93,6% | 100% | 0,06 | −0,06 | 47 / 46 | 0,089 / 0,99997 | 625 = 625 |
+
+- As diferenças instantâneas têm viés ligeiramente negativo. O observador conta a conexão desde o *handshake* TCP, e o
+  worker só conta após ler a requisição. Com fila muito longa (171 no Pi com 4 slots, sob sobrecarga deliberada) e o
+  pareamento de ±15 ms, a concordância exata cai para 68%, mas a média por janela permanece com correlação 0,99999.
+- `q_err` foi 0 em todas as leituras. Nenhuma requisição se perdeu.
+
+**Overhead do monitoramento.** Condições:
+- A: sem leitura de fila;
+- B: leitura de fila a cada relatório de 1 s;
+- C: B com amostragem de CPU a 20 Hz.
+
+Ordem ABC × 3, carga Poisson constante a 0,5× da capacidade, mesma semente por repetição.
+
+| Dispositivo | Condição | CPU do agente (núcleo·s/s) | Exec p50 (ms) | Cliente p50 / p95 (ms) | Falhas |
+|---|---|---:|---:|---:|---:|
+| Pi 4 | A | 0,0043 | 66,4 | 74,2 / 98,9 | 0 |
+| Pi 4 | B | 0,0073 | 66,9 | 74,9 / 100,9 | 0 |
+| Pi 4 | C | 0,0244 | 67,3 | 75,5 / 102,4 | 0 |
+| Jetson | A | 0,0152 | 217,3 | 265,1 / 664,0 | 0 |
+| Jetson | B | 0,0224 | 205,9 | 224,8 / 382,9 | 0 |
+| Jetson | C | 0,0590 | 212,6 | 227,6 / 614,1 | 0 |
+
+- A leitura de fila custa cerca de **+0,3% de um núcleo** no Pi e **+0,7%** no Jetson. Isso equivale a ~3 ms e ~7 ms de
+  CPU por leitura em Python, valores bem maiores que os 0,03 ms do desktop.
+- A medida de CPU tem granularidade de 10 ms, o que explica os valores repetidos entre repetições.
+- **Não há efeito detectável sobre o tempo de execução.** A diferença B − A é de +0,5 ms no Pi e −11 ms no Jetson, dentro
+  da variação entre repetições. O p95 do cliente no Jetson oscila muito entre repetições (383–664 ms), em todas as condições.
+- A condição C mistura o custo da amostragem de CPU a 20 Hz com o da fila. A comparação limpa é B − A.
+- **Falha de instrumento:** a CPU do worker no Jetson não foi medida (aparece como 0,0). O `procps` antigo do Jetson não
+  aceita `ps -o times`. No Pi, a CPU do worker foi igual em A e B (1,508 núcleo·s/s).
+- **Sobreposição:** parte do bloco de overhead rodou enquanto o E1 usava a GPU e um núcleo do controlador. As métricas de
+  CPU são medidas no dispositivo e não são afetadas. As latências do cliente sim, mas igualmente em A, B e C, que são
+  pareadas.
+
+**Equivalência de resultados.** Os mesmos 30 pedidos determinísticos (*medium*, sementes 7000–7029) foram servidos pela
+instalação **anterior** (cópia de rollback) e pela **nova**, na ordem antiga/nova/antiga/nova:
+- resultados **idênticos** nos dois dispositivos;
+- exec p50: Pi 63,7 / 63,5 / 63,9 / 64,3 ms; Jetson 201,4 / 200,6 / 201,7 / 200,0 ms.
+
+**Conclusão:** a telemetria de fila (D1) está validada fisicamente nos dois dispositivos. Ela é exata nos contadores,
+fiel à fila observada e tem overhead pequeno. A matriz confirmatória **não** foi iniciada.

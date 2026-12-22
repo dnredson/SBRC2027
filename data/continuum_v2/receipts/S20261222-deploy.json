@@ -1,0 +1,167 @@
+{
+ "controller": {
+  "apps_sha256": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+  "identity": {
+   "arch": "x86_64",
+   "boot_sha": "b9ff37c628663345cf7b2024d87f70778e6bc27d642f0384199765dde9cbbabd",
+   "cpus": 8,
+   "kernel": "7.0.0-48-generic",
+   "machine_sha": "f7e0140a02f1ad452a40760c2f0e585210b0cd46ded96c3256c53d482b924074",
+   "model": "AMD Ryzen 9 9950X 16-Core Processor",
+   "python": "3.14.4"
+  },
+  "nonce": "c7da5d06ec1b38a01b49fc8b8788801f",
+  "outputs": {
+   "low-90521": {
+    "anomalies": 0,
+    "et_last": 5.4315,
+    "irrigate": true,
+    "mad": 4.8086,
+    "roll_mean_last": 23.862,
+    "soil_forecast_24h": 5.013,
+    "soil_now": 5.011
+   },
+   "low-90522": {
+    "anomalies": 0,
+    "et_last": 5.8553,
+    "irrigate": true,
+    "mad": 4.6676,
+    "roll_mean_last": 24.1572,
+    "soil_forecast_24h": 7.452,
+    "soil_now": 9.129
+   },
+   "medium-90521": {
+    "anomalies": 7,
+    "et_last": 5.6455,
+    "irrigate": true,
+    "mad": 4.5889,
+    "roll_mean_last": 24.0858,
+    "soil_forecast_24h": 4.738,
+    "soil_now": 5.0
+   },
+   "medium-90522": {
+    "anomalies": 2,
+    "et_last": 5.8628,
+    "irrigate": true,
+    "mad": 4.695,
+    "roll_mean_last": 24.2569,
+    "soil_forecast_24h": 5.0,
+    "soil_now": 5.0
+   }
+  },
+  "role": "controller",
+  "session_tag": "445bebe4684fd25fc27cd599c9ce4f241d64c0ef0d88255fca35d4aa97acf6f1",
+  "tc_available": true,
+  "tc_shaping": []
+ },
+ "fog": {
+  "apps_sha256": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+  "identity": {
+   "arch": "aarch64",
+   "boot_sha": "a38e06c5dc884c7733ee9978c0f33f2209edab44a5bb414939255cf0a60b9208",
+   "cpus": 2,
+   "kernel": "4.9.337-tegra",
+   "machine_sha": "4878ba946bfa142603450f849532945a2c2eb198040da62d1f2ba8e971ac55d7",
+   "model": "NVIDIA Jetson Nano Developer Kit",
+   "python": "3.6.9"
+  },
+  "nonce": "c7da5d06ec1b38a01b49fc8b8788801f",
+  "outputs": {
+   "low-90521": {
+    "anomalies": 0,
+    "et_last": 5.4315,
+    "irrigate": true,
+    "mad": 4.8086,
+    "roll_mean_last": 23.862,
+    "soil_forecast_24h": 5.013,
+    "soil_now": 5.011
+   },
+   "low-90522": {
+    "anomalies": 0,
+    "et_last": 5.8553,
+    "irrigate": true,
+    "mad": 4.6676,
+    "roll_mean_last": 24.1572,
+    "soil_forecast_24h": 7.452,
+    "soil_now": 9.129
+   },
+   "medium-90521": {
+    "anomalies": 7,
+    "et_last": 5.6455,
+    "irrigate": true,
+    "mad": 4.5889,
+    "roll_mean_last": 24.0858,
+    "soil_forecast_24h": 4.738,
+    "soil_now": 5.0
+   },
+   "medium-90522": {
+    "anomalies": 2,
+    "et_last": 5.8628,
+    "irrigate": true,
+    "mad": 4.695,
+    "roll_mean_last": 24.2569,
+    "soil_forecast_24h": 5.0,
+    "soil_now": 5.0
+   }
+  },
+  "role": "fog",
+  "session_tag": "bf347c29f69f379cda8bdd5145643f12bebde37eed04340b8fa972c1c97c8312",
+  "tc_available": true,
+  "tc_shaping": []
+ },
+ "mist": {
+  "apps_sha256": "ef0e7c6790114f6b4ac484261b2857c5078785857d058fe2c65c411e4bcc6c36",
+  "identity": {
+   "arch": "aarch64",
+   "boot_sha": "ddeb0a59f252647020cd5af24d05abbb9b94f617d2de1cefef2c3e350b3c2374",
+   "cpus": 4,
+   "kernel": "6.18.50+rpt-rpi-v8",
+   "machine_sha": "4aeea1413cd2e40c5107d5736e99ef6cea692431bbe3bf42493327f8d971dec0",
+   "model": "Raspberry Pi 4 Model B Rev 1.1",
+   "python": "3.13.5"
+  },
+  "nonce": "c7da5d06ec1b38a01b49fc8b8788801f",
+  "outputs": {
+   "low-90521": {
+    "anomalies": 0,
+    "et_last": 5.4315,
+    "irrigate": true,
+    "mad": 4.8086,
+    "roll_mean_last": 23.862,
+    "soil_forecast_24h": 5.013,
+    "soil_now": 5.011
+   },
+   "low-90522": {
+    "anomalies": 0,
+    "et_last": 5.8553,
+    "irrigate": true,
+    "mad": 4.6676,
+    "roll_mean_last": 24.1572,
+    "soil_forecast_24h": 7.452,
+    "soil_now": 9.129
+   },
+   "medium-90521": {
+    "anomalies": 7,
+    "et_last": 5.6455,
+    "irrigate": true,
+    "mad": 4.5889,
+    "roll_mean_last": 24.0858,
+    "soil_forecast_24h": 4.738,
+    "soil_now": 5.0
+   },
+   "medium-90522": {
+    "anomalies": 2,
+    "et_last": 5.8628,
+    "irrigate": true,
+    "mad": 4.695,
+    "roll_mean_last": 24.2569,
+    "soil_forecast_24h": 5.0,
+    "soil_now": 5.0
+   }
+  },
+  "role": "mist",
+  "session_tag": "6fb5c9b3434891163e1b93b30fb3b82646621e642ca1a7c447fda00faf4c5d6e",
+  "tc_available": true,
+  "tc_shaping": []
+ }
+}

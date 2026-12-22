@@ -85,10 +85,13 @@ def shaping_qdiscs(tc_output):
 
 
 def local_tc():
-    try:
-        return subprocess.check_output(["tc", "qdisc", "show"], universal_newlines=True, timeout=10)
-    except (OSError, subprocess.SubprocessError):
-        return None
+    # non-interactive SSH shells often lack /usr/sbin in PATH (seen on the Pi 4, 22/12/2026)
+    for exe in ("tc", "/usr/sbin/tc", "/sbin/tc"):
+        try:
+            return subprocess.check_output([exe, "qdisc", "show"], universal_newlines=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return None
 
 
 def _read(path):

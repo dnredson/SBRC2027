@@ -1,0 +1,350 @@
+{
+ "fog-jetson": {
+  "equivalence": {
+   "exec_ms_median": {
+    "new": 200.5757330043707,
+    "new2": 199.9702094908571,
+    "old": 201.43637149885762,
+    "old2": 201.73440700455103
+   },
+   "n": 30,
+   "results_identical": true
+  },
+  "overhead": [
+   {
+    "agent_cpu_per_s": 0.01588106625332909,
+    "client_ms_median": 222.84436225891113,
+    "client_ms_p95": 361.67120933532715,
+    "cond": "A",
+    "exec_ms_median": 205.42005999595858,
+    "failed": 0,
+    "n": 171,
+    "queue_msgs": 0,
+    "rep": 0,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.022547283997356653,
+    "client_ms_median": 226.63593292236328,
+    "client_ms_p95": 389.62531089782715,
+    "cond": "B",
+    "exec_ms_median": 208.51578898145817,
+    "failed": 0,
+    "n": 171,
+    "queue_msgs": 51,
+    "rep": 0,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.051957287129139974,
+    "client_ms_median": 229.92849349975586,
+    "client_ms_p95": 754.0514469146729,
+    "cond": "C",
+    "exec_ms_median": 213.71345900115557,
+    "failed": 0,
+    "n": 171,
+    "queue_msgs": 51,
+    "rep": 0,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.013527410631637817,
+    "client_ms_median": 349.78365898132324,
+    "client_ms_p95": 1287.165880203247,
+    "cond": "A",
+    "exec_ms_median": 240.91194200445898,
+    "failed": 0,
+    "n": 181,
+    "queue_msgs": 0,
+    "rep": 1,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.0221538160316616,
+    "client_ms_median": 224.91836547851562,
+    "client_ms_p95": 415.8351421356201,
+    "cond": "B",
+    "exec_ms_median": 204.01200599735603,
+    "failed": 0,
+    "n": 181,
+    "queue_msgs": 51,
+    "rep": 1,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.05783765630567321,
+    "client_ms_median": 227.05793380737305,
+    "client_ms_p95": 722.1560478210449,
+    "cond": "C",
+    "exec_ms_median": 211.3128310011234,
+    "failed": 0,
+    "n": 181,
+    "queue_msgs": 51,
+    "rep": 1,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.016273051988866923,
+    "client_ms_median": 222.74792194366455,
+    "client_ms_p95": 343.0595397949219,
+    "cond": "A",
+    "exec_ms_median": 205.69929099292494,
+    "failed": 0,
+    "n": 166,
+    "queue_msgs": 0,
+    "rep": 2,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.022351097789151078,
+    "client_ms_median": 222.7846384048462,
+    "client_ms_p95": 343.0972099304199,
+    "cond": "B",
+    "exec_ms_median": 205.1824520167429,
+    "failed": 0,
+    "n": 166,
+    "queue_msgs": 50,
+    "rep": 2,
+    "worker_cpu_per_s": 0.0
+   },
+   {
+    "agent_cpu_per_s": 0.06724458372372476,
+    "client_ms_median": 225.94797611236572,
+    "client_ms_p95": 366.1763668060303,
+    "cond": "C",
+    "exec_ms_median": 212.76319499884266,
+    "failed": 0,
+    "n": 166,
+    "queue_msgs": 51,
+    "rep": 2,
+    "worker_cpu_per_s": 0.0
+   }
+  ],
+  "validation_slots1": {
+   "counts": {
+    "agent_last_q_arr": 311,
+    "agent_last_q_done": 311,
+    "client_answered": 311,
+    "client_sent": 311
+   },
+   "instantaneous": {
+    "bias": 0,
+    "exact": 0.9789473684210527,
+    "mae": 0.021052631578947368,
+    "n": 95,
+    "observed_max": 18,
+    "reported_max": 17,
+    "within1": 1.0
+   },
+   "messages_with_queue": 96,
+   "q_err_max": 0,
+   "window": {
+    "corr_mean": 0.9999497907342871,
+    "mean_abs_err": 0.04245452764290732,
+    "n": 95,
+    "peak_abs_err": 0.042105263157894736,
+    "peak_exact": 0.9578947368421052
+   }
+  },
+  "validation_slots2": {
+   "counts": {
+    "agent_last_q_arr": 625,
+    "agent_last_q_done": 625,
+    "client_answered": 625,
+    "client_sent": 625
+   },
+   "instantaneous": {
+    "bias": -0.06382978723404255,
+    "exact": 0.9361702127659575,
+    "mae": 0.06382978723404255,
+    "n": 94,
+    "observed_max": 47,
+    "reported_max": 46,
+    "within1": 1.0
+   },
+   "messages_with_queue": 95,
+   "q_err_max": 0,
+   "window": {
+    "corr_mean": 0.9999742592028982,
+    "mean_abs_err": 0.08915136908164376,
+    "n": 94,
+    "peak_abs_err": 0.0425531914893617,
+    "peak_exact": 0.9574468085106383
+   }
+  }
+ },
+ "mist-ros": {
+  "equivalence": {
+   "exec_ms_median": {
+    "new": 63.54207900585607,
+    "new2": 64.26476449996699,
+    "old": 63.65651698433794,
+    "old2": 63.93584951001685
+   },
+   "n": 30,
+   "results_identical": true
+  },
+  "overhead": [
+   {
+    "agent_cpu_per_s": 0.0043136823956205364,
+    "client_ms_median": 73.4245777130127,
+    "client_ms_p95": 99.0593433380127,
+    "cond": "A",
+    "exec_ms_median": 66.33047800278291,
+    "failed": 0,
+    "n": 1033,
+    "queue_msgs": 0,
+    "rep": 0,
+    "worker_cpu_per_s": 1.5386847290136973
+   },
+   {
+    "agent_cpu_per_s": 0.007254829313968254,
+    "client_ms_median": 74.08690452575684,
+    "client_ms_p95": 103.35183143615723,
+    "cond": "B",
+    "exec_ms_median": 66.71075799386017,
+    "failed": 0,
+    "n": 1033,
+    "queue_msgs": 51,
+    "rep": 0,
+    "worker_cpu_per_s": 1.538646862201767
+   },
+   {
+    "agent_cpu_per_s": 0.02450959309572661,
+    "client_ms_median": 75.6235122680664,
+    "client_ms_p95": 102.93030738830566,
+    "cond": "C",
+    "exec_ms_median": 67.13610500446521,
+    "failed": 0,
+    "n": 1033,
+    "queue_msgs": 51,
+    "rep": 0,
+    "worker_cpu_per_s": 1.5605878990534312
+   },
+   {
+    "agent_cpu_per_s": 0.004313681951974727,
+    "client_ms_median": 74.54097270965576,
+    "client_ms_p95": 98.93560409545898,
+    "cond": "A",
+    "exec_ms_median": 66.30717949883547,
+    "failed": 0,
+    "n": 1022,
+    "queue_msgs": 0,
+    "rep": 1,
+    "worker_cpu_per_s": 1.5360327194469658
+   },
+   {
+    "agent_cpu_per_s": 0.007254823005769966,
+    "client_ms_median": 75.73914527893066,
+    "client_ms_p95": 101.84907913208008,
+    "cond": "B",
+    "exec_ms_median": 67.37465549667832,
+    "failed": 0,
+    "n": 1022,
+    "queue_msgs": 51,
+    "rep": 1,
+    "worker_cpu_per_s": 1.5360708193364982
+   },
+   {
+    "agent_cpu_per_s": 0.02470564951340629,
+    "client_ms_median": 76.19428634643555,
+    "client_ms_p95": 102.9517650604248,
+    "cond": "C",
+    "exec_ms_median": 67.56214248889592,
+    "failed": 0,
+    "n": 1022,
+    "queue_msgs": 51,
+    "rep": 1,
+    "worker_cpu_per_s": 1.5578164013747426
+   },
+   {
+    "agent_cpu_per_s": 0.0043136811050148004,
+    "client_ms_median": 74.57935810089111,
+    "client_ms_p95": 98.74701499938965,
+    "cond": "A",
+    "exec_ms_median": 66.52158850920387,
+    "failed": 0,
+    "n": 974,
+    "queue_msgs": 0,
+    "rep": 2,
+    "worker_cpu_per_s": 1.4497655519677153
+   },
+   {
+    "agent_cpu_per_s": 0.007450902298745203,
+    "client_ms_median": 74.97203350067139,
+    "client_ms_p95": 97.6109504699707,
+    "cond": "B",
+    "exec_ms_median": 66.56212599773426,
+    "failed": 0,
+    "n": 974,
+    "queue_msgs": 51,
+    "rep": 2,
+    "worker_cpu_per_s": 1.4498148753106546
+   },
+   {
+    "agent_cpu_per_s": 0.024117442086585766,
+    "client_ms_median": 74.64981079101562,
+    "client_ms_p95": 101.20868682861328,
+    "cond": "C",
+    "exec_ms_median": 67.06077999842819,
+    "failed": 0,
+    "n": 974,
+    "queue_msgs": 51,
+    "rep": 2,
+    "worker_cpu_per_s": 1.4718085075404255
+   }
+  ],
+  "validation_slots1": {
+   "counts": {
+    "agent_last_q_arr": 925,
+    "agent_last_q_done": 925,
+    "client_answered": 925,
+    "client_sent": 925
+   },
+   "instantaneous": {
+    "bias": -0.041666666666666664,
+    "exact": 0.90625,
+    "mae": 0.10416666666666667,
+    "n": 96,
+    "observed_max": 19,
+    "reported_max": 17,
+    "within1": 0.9895833333333334
+   },
+   "messages_with_queue": 96,
+   "q_err_max": 0,
+   "window": {
+    "corr_mean": 0.9999629229810185,
+    "mean_abs_err": 0.02604974371988056,
+    "n": 95,
+    "peak_abs_err": 0.08421052631578947,
+    "peak_exact": 0.9157894736842105
+   }
+  },
+  "validation_slots4": {
+   "counts": {
+    "agent_last_q_arr": 3627,
+    "agent_last_q_done": 3627,
+    "client_answered": 3627,
+    "client_sent": 3627
+   },
+   "instantaneous": {
+    "bias": -0.18947368421052632,
+    "exact": 0.6842105263157895,
+    "mae": 0.35789473684210527,
+    "n": 95,
+    "observed_max": 171,
+    "reported_max": 167,
+    "within1": 0.9578947368421052
+   },
+   "messages_with_queue": 95,
+   "q_err_max": 0,
+   "window": {
+    "corr_mean": 0.9999931811796096,
+    "mean_abs_err": 0.1744731959387829,
+    "n": 94,
+    "peak_abs_err": 0.3191489361702128,
+    "peak_exact": 0.7021276595744681
+   }
+  }
+ }
+}
