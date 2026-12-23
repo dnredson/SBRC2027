@@ -1,3 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
-% TODO
+
+A queue estimate can become more accurate without changing which worker should handle a request. In our physical pilot, a count rule with 250\,ms updates already recovered 78--99\% of the retrospective switching opportunity. Remaining-work reports improved waiting-time estimates and added 57\% to message size. Subtracting report age from estimated work increased cost at one second. The pilot lacked the precision to resolve small benefits of unadjusted work.
+
+In simulation, advance inference reduced blocking delay, yet a moving average on the same schedule cost less. Under the stated assumptions, the improvement available over an immediate rule bounds the time worth spending on a decision.
