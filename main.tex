@@ -12,16 +12,22 @@
 
 \sloppy
 
-\title{Uncertainty-Aware Service Binding in the IoT Computing Continuum}
+\title{Telemetry Quality and Decision Latency for Service Binding in the IoT Computing Continuum}
 \author{Anonymous Authors}
 \address{}
+\renewcommand{\instnum}{} % Suppress orphan affiliation marker in anonymous draft.
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% TODO: Write the abstract after the experimental evaluation.
+Service binding assigns each request to a running service instance using reports that age while the controller decides. We separate the value of additional telemetry from prediction error and decision latency. In a 28-run physical pilot, we measured the mean absolute error of predicted waiting times. Reporting remaining work reduced the median error across runs from 200 to 68\,ms on a Raspberry Pi and from 91 to 63\,ms on a Jetson Nano. Messages grew by 57\%, and the pilot established no consistent routing advantage. In a separate simulation with local language model inference, advance decisions reduced blocking delay but raised penalized cost by 12.6--16.9\,ms relative to an immediate moving average.
 \end{abstract}
+
+% Portuguese counterpart for the authors. The English manuscript uses the abstract above.
+% \begin{resumo}
+% A vinculação de serviços seleciona uma instância para cada requisição com base em informações que envelhecem durante a decisão. Separamos o valor da telemetria adicional do erro de previsão e da latência de decisão. Em um piloto físico de 28 execuções, informar o trabalho restante reduziu a mediana do erro de estimação da espera de 200 para 68\,ms no Raspberry Pi e de 91 para 63\,ms no Jetson Nano. As mensagens cresceram 57\%, sem vantagem consistente na seleção da instância. Em uma simulação com inferência local, antecipar decisões reduziu o bloqueio, mas o custo superou o da média móvel imediata em 12,6 a 16,9\,ms.
+% \end{resumo}
 
 \input{sections/01-introduction}
 \input{sections/02-background}
