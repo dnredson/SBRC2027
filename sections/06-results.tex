@@ -1,115 +1,112 @@
 \section{Results and Discussion}
 \label{sec:results}
 
-\subsection{Telemetry Risk Prediction}
-\label{subsec:prediction-results}
+\subsection{Queue estimates and worker selection}
 
-The exploratory prediction experiment (E0.3) used the five physical campaigns described in Section~\ref{subsec:e0-characterization}. Two feature acquisition scenarios were investigated: (A) descriptors derived exclusively from telemetry received by the controller and (B) descriptors derived from higher-frequency local observations preceding the last transmitted sample. Three historical windows (10, 30, and 60\,s) and six estimators were compared. All configurations used the same 681,192 reconstructed decision instances. These instances are correlated because they originate from the same physical traces under alternative monitoring schedules.
+All 28 physical runs completed without request failures or queue-count violations. We first checked whether a controller could benefit from switching workers at all. Table~\ref{tab:opportunity} shows the mean gap $G$ between the best fixed worker in hindsight in each run and the worker that finished each probe first. We also show how much of this gap the mix count rule recovered. We calculated this descriptive fraction after screening as the ratio of the mean reduction relative to the same fixed reference to mean $G$. The fixed reference in this calculation can vary by run. The fixed worker selected during development was the Pi.
 
-The evaluation employed leave-one-seed-out validation, training each estimator on four campaigns and evaluating it on the remaining campaign. Preprocessing parameters were fitted exclusively on the training partition. Workload identifiers, seeds, and future workload schedules were excluded from the model inputs. Reported metrics are averages of the five campaign-level measurements.
-
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption{Exploratory prediction MAE (pp) for alternative feature sources and historical windows.}
-\label{tab:prediction-mae}
+\caption{Switching opportunity and the mix count rule at 250\,ms. Costs include the deadline penalty. Each row averages three screening runs.}
+\label{tab:opportunity}
 \small
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
- & \multicolumn{3}{c}{Controller (A)} & \multicolumn{3}{c}{Local agent (B)} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-\textbf{Estimator} & 10\,s & 30\,s & 60\,s & 10\,s & 30\,s & 60\,s \\
+$\rho$ & Load allocation & $G$ (ms) & Reduction vs.\ fixed (ms) & Fraction of $G$ \\
 \midrule
-Constant & 21.41 & 21.41 & 21.41 & 21.41 & 21.41 & 21.41 \\
-Age-only & 18.76 & 18.76 & 18.76 & 18.76 & 18.76 & 18.76 \\
-Age + volatility & 18.75 & 18.41 & 17.99 & 17.64 & 16.30 & 16.26 \\
-Ridge & 19.25 & 18.84 & 18.37 & 18.85 & 18.05 & 18.02 \\
-Random Forest & 13.90 & 13.91 & 13.95 & 13.35 & 13.67 & 13.54 \\
-Gradient Boosting & 14.61 & 14.66 & 14.59 & 14.21 & 14.22 & 14.16 \\
+0.5 & Balanced & 118.3 & 105.1 & 88.9\% \\
+0.5 & Pi-heavy & 76.7 & 67.1 & 87.5\% \\
+0.8 & Balanced & 2,114.3 & 2,102.7 & 99.5\% \\
+0.8 & Pi-heavy & 40.4 & 31.4 & 77.8\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:prediction-mae} shows that Random Forest achieved the lowest MAE in all six combinations of feature source and historical window. With controller-side features and a 10\,s window, Random Forest and Gradient Boosting reduced the prediction MAE by approximately 25.9\% and 22.1\%, respectively, relative to the Age-only estimator. The corresponding RMSE values were 20.37 and 20.56\,pp, compared with 23.90\,pp for Age-only. Their mean campaign-level $R^2$ values were 0.365 and 0.353, indicating substantial residual variability.
+The largest gap occurred when both workers experienced bursts at high load. In this condition, using queue counts every 250\,ms left a mean gap of just 11.6\,ms to the retrospective minimum. The distinction between the total opportunity and the part left after a practical baseline is crucial. A policy can substantially outperform a fixed worker and still have little room to improve on a dispatcher that observes the queues.
 
-Additional local descriptors reduced the 10\,s Random Forest MAE by 0.55\,pp, but required an estimated additional payload of 28 bytes per telemetry message. This estimate excludes framing, feature computation, and quantization effects. The multivariate Ridge estimator with a 10\,s window performed worse than Age-only in both scenarios. These findings indicate that neither adding historical descriptors nor increasing model complexity necessarily improves predictions.
+To measure estimation accuracy, we compared the last local queue reading before each background request reached the worker with its observed wait from receipt to service start. We computed mean absolute error (MAE) within each run and took the median across the 12 screening runs. On the Pi, reporting remaining work reduced this median from 200 to 68\,ms. On the Jetson it fell from 91 to 63\,ms. This diagnostic uses the count multiplied by the worker's reported service estimate. The binding contrast uses the development mix, reports delivered to the controller and the paired probe population. The two measurements therefore answer different questions.
 
-Historical feature availability also depends on the relationship between the update interval and the historical window. For controller-side features with a 10\,s window, historical standard deviation was unavailable in all decisions associated with the 15 and 30\,s update intervals. This limitation motivates evaluating compact estimators that do not depend on densely sampled telemetry.
+\subsection{How the controller uses a work report}
 
-% TODO: Insert the empirical predicted-versus-observed figure from independent
-% E0.5 evaluation. Keep E0.3 visualizations explicitly labeled exploratory.
-% TODO: Report independent generalization metrics without refitting on test traces.
+Figure~\ref{fig:contrasts} shows the primary contrasts between mix count and age-adjusted work. At 250\,ms the estimates ranged from $-3.2$ to $+3.1$\,ms, and all four intervals included zero. In the prespecified high-load Pi-heavy condition, light and medium requests yielded $-4.8$ and $+0.6$\,ms, respectively. The data did not support a benefit for both classes. The proposed advantage of mix count over class count for light requests also failed to materialize in three of the four conditions.
 
-\subsection{Feature Ablation and Model Selection}
-\label{subsec:ablation-results}
-
-The exploratory comparison does not isolate the incremental contribution of historical resource dynamics: the tree-based estimators differ from the Age-only reference in both model class and available features. Therefore, a subsequent ablation (E0.4) compares tree-based models using age alone, the last observed utilization alone, their combination, and additional historical descriptors under the same campaign-level partitions.
-
-The ablation reported by the experimental implementation indicates that the combination of age and last observed utilization accounts for most of the observed improvement. Additional historical descriptors produced only small and inconsistent changes in MAE. The current evidence therefore does not establish that the estimator learns the temporal dynamics of the resources. Because the original workload profiles share a nominal mean utilization of 50\%, the last observation may also provide information about the particular synthetic workload regimes rather than transferable temporal behavior.
-
-The compact Gradient Boosting configuration using age and last observed utilization is consequently a candidate for independent validation. Random Forest provides an accuracy-oriented reference, and a statistical lookup estimator provides a lightweight alternative. The final selection must consider generalization, calibration, and computational cost, rather than prediction MAE alone.
-
-% TODO: Verify E0.4 numerical results and exact feature groups against
-% the published ablation artifacts before adding the quantitative table.
-% TODO: Report independent E0.5 results, including changes in utilization level,
-% temporal patterns and hardware, and distinguish exploratory from confirmatory evidence.
-
-\subsection{Independent Validation under Distribution Shift}
-\label{subsec:independent-validation}
-
-The independent E0.5 campaign evaluated frozen CPU telemetry estimators on the Pi, Jetson and local desktop across four workload profiles and three nominal utilization levels (20, 50, and 75\%). Of the 108 original physical executions, 107 satisfied the predefined workload acceptance criterion. The reported sensitivity analysis including all original executions preserved the direction of the results.
-
-\begin{table}[ht]
+\begin{figure}[htbp]
 \centering
-\caption{Reported prediction MAE (pp) before and after independent validation.}
-\label{tab:independent-validation}
-\begin{tabular}{lrr}
-\toprule
-\textbf{Estimator} & \textbf{E0.4} & \textbf{E0.5} \\
-\midrule
-Age-only & 18.76 & 14.32 \\
-Constant & 21.41 & 16.16 \\
-Statistical v0 & 14.96 & 16.58 \\
-Gradient Boosting A3 & 14.62 & 16.67 \\
-Gradient Boosting A6 & 14.61 & 17.63 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{tikzpicture}[x=.074cm,y=1.05cm,font=\small]
+\definecolor{deep}{RGB}{22,76,117}
+\definecolor{burnt}{RGB}{166,68,17}
+\foreach \x in {-90,-75,-60,-45,-30,-15,0,15,30}{
+  \draw[black!16] (\x,-.47) -- (\x,3.48);
+  \node[below,font=\footnotesize] at (\x,-.47) {$\x$};
+}
+\draw[black!70,thick] (0,-.47) -- (0,3.48);
+\foreach \y/\lab in {3/Balanced,2/Pi-heavy,1/Balanced,0/Pi-heavy}{
+  \node[anchor=east] at (-96,\y) {\lab};
+}
+\node[anchor=east] at (-130,2.5) {$\rho=0.5$};
+\node[anchor=east] at (-130,.5) {$\rho=0.8$};
+\draw[black!25] (-154,1.5) -- (30,1.5);
+\foreach \lo/\avg/\hi/\y/\col/\shape in {
+-10.797/-2.514/5.768/3.155/deep/circle,
+-61.220/-23.873/13.475/2.845/burnt/rectangle,
+-17.134/-3.185/10.764/2.155/deep/circle,
+-31.758/-29.624/-27.489/1.845/burnt/rectangle,
+-17.605/3.148/23.902/1.155/deep/circle,
+-28.262/-8.410/11.442/0.845/burnt/rectangle,
+-10.683/-2.155/6.373/0.155/deep/circle,
+-91.361/-49.514/-7.667/-0.155/burnt/rectangle}{
+  \draw[draw=\col,line width=1pt] (\lo,\y) -- (\hi,\y);
+  \draw[draw=\col] (\lo,\y-.065) -- (\lo,\y+.065) (\hi,\y-.065) -- (\hi,\y+.065);
+  \node[\shape,fill=\col,inner sep=2.3pt] at (\avg,\y) {};
+}
+\node[deep,circle,fill=deep,inner sep=2.3pt] at (-72,3.88) {};
+\node[anchor=west] at (-69,3.88) {250\,ms};
+\node[rectangle,fill=burnt,inner sep=2.3pt] at (-17,3.88) {};
+\node[anchor=west] at (-14,3.88) {1\,s};
+\node at (-30,-1.12) {Mix count minus age-adjusted work (ms)};
+\end{tikzpicture}
+\caption{Paired cost differences and marginal 95\% intervals. Positive values favor age-adjusted work. Symbols distinguish reporting periods.}
+\label{fig:contrasts}
+\end{figure}
 
-As shown in Table~\ref{tab:independent-validation}, the frozen compact Gradient Boosting estimator did not retain its exploratory advantage over Age-only. Its reported MAE was 2.35\,pp higher in the independent evaluation. The statistical estimator similarly underperformed Age-only by 2.26\,pp. The two candidates failed the predefined utility criterion.
+At one second, all four point estimates favored mix count. The change in contrast $C_{0.25}-C_1$ was positive in every condition, opposite to the anticipated direction. In the lower-load Pi-heavy condition it was 26.4\,ms (95\% interval 14.5 to 38.4, Holm-adjusted $p=0.032$). This was the only interaction that survived adjustment within its condition. In the lower-load balanced condition, the intervals also extended beyond the prespecified equivalence margin. The results leave open small gains and losses.
 
-The reported stratified results suggest that the utilization level learned during development may explain part of the deterioration: Gradient Boosting A3 performed better than Age-only at the original nominal utilization of 50\%, but worse at 20 and 75\%. This association motivates investigating feature representations that are less dependent on absolute utilization. It does not, by itself, establish a causal explanation.
+A descriptive comparison of the precomputed rule costs helps explain the interaction. At a one-second interval, using the work estimate directly reduced mean cost relative to mix count by 0.7--8.2\,ms across conditions. Applying the age correction to that same estimate increased cost by 16.6--50.2\,ms. For instance, if a report lists 300\,ms of work and is 500\,ms old at dispatch, the correction predicts an idle worker. A burst during those 500\,ms can leave substantial work ahead of the new request. This example illustrates the failure mode of the drain assumption. It does not establish how much of the observed difference each intervening arrival caused.
 
-We used E0.5 for further development and evaluated the resulting frozen estimators on 120 new runs (E0.6b). The compact TE-B estimator uses a seven-byte descriptor of recent local CPU variation. Relative to Age-only, TE-B reduced the MAE of the estimated absolute telemetry error by 3.80\,pp on average across 12 device--load blocks. The improvement persisted in a post hoc restriction to the eight Pi and Jetson blocks (3.84\,pp). The separate decision test in offline replay failed its prespecified improvement criterion. Prediction accuracy alone therefore provides insufficient evidence of a binding benefit.
+\subsection{Communication cost and feasibility}
 
-\subsection{Fixed Routes on Embedded Workers}
-\begin{table}[ht]
+Detailed instrumentation increased full messages from 386--396 to 606--621 bytes, about 57\%. Median estimation times across measurement pairs ranged from 73 to 106\,$\mu$s on the Pi and 175 to 423\,$\mu$s on the Jetson. A secondary comparison approximated an equal byte rate using serialized field subsets. Rounding the count interval down to the 250\,ms grid yielded 750\,ms, slightly favoring count in communication budget. Age-adjusted work at one second cost 13.4--51.4\,ms more than mix count at 750\,ms. Both streams were reconstructed from the same measurements.
+
+The instrumentation block retained the worker pool's internal queue and recorded service boundaries in the child process. We detected no consistent increase in execution time. Bursty waiting times prevented the client-side comparison from resolving a 3\,ms overhead. The protocol allowed advancement on the basis of the tested implementation change. This condition provides no numerical upper bound on end-to-end overhead.
+
+All conditions exceeded the 5\,ms opportunity threshold. Only one screening mean met the 1\,ms advantage threshold, at high balanced load ($+3.1$\,ms, 95\% interval $-17.6$ to $+23.9$). The largest standard deviation used for planning was 15.16\,ms. The sizing rule returned 452 runs per condition, exceeding the cap of ten. We therefore ended the physical study after screening. The pilot does not resolve a 2\,ms effect, and its paired probes cannot establish the performance of a deployed closed-loop policy.
+
+\subsection{Decision latency and advance computation}
+
+The inference replay addresses a different cost. Median model call times ranged from 315 to 324\,ms, while the immediate EWMA's mean excess cost over the instantaneous oracle was 14.0\,ms. The latter describes potential improvement on a reference trajectory. Equation~\ref{eq:budget} does not by itself predict closed-loop performance when dispatches change future queues.
+
+\begin{table}[htbp]
 \centering
-\caption{Mean execution time and end-to-end latency (ms) on fixed CPU routes at one request per second. Each block contained 299 matched requests.}
-\label{tab:local-routes}
+\caption{Local inference in a simulated three-site continuum. Costs include deadline penalties. The last column gives the paired difference from immediate EWMA, with 95\% intervals from a 30\,s block bootstrap.}
+\label{tab:llm}
 \small
-\begin{tabular}{rrrrrr}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{Execution} & \multicolumn{2}{c}{End-to-end}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Points & Blocks & Pi & Jetson & Pi & Jetson\\
+Rule & Mean $J$ (ms) & Miss rate & Difference (ms) \\
 \midrule
-1,300 & 4 & 20.19 & 67.50 & 32.37 & 75.16\\
-5,100 & 6 & 86.08 & 268.86 & 100.82 & 277.20\\
+Immediate EWMA & 108.6 & 0.4\% & --- \\
+Advance LLM, uncertainty & 121.2 & 0.7\% & $+12.6$ [4.0, 26.5] \\
+Advance LLM, context & 122.5 & 0.9\% & $+13.9$ [6.3, 23.3] \\
+Advance LLM, periodic & 125.5 & 0.9\% & $+16.9$ [10.5, 24.8] \\
+Synchronous LLM & 1,220 & 35.1\% & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The Pi returned the response sooner in all 2,990 matched pairs (Table~\ref{tab:local-routes}). For these two routes, choosing the faster recorded response for each pair yields the same mean as always choosing the Pi. The runs took place separately, so this descriptive comparison cannot establish the latency of a live adaptive policy. The two demand settings also came from different campaigns. These observations support no claim about GPU performance or remote cloud execution.
+Computing choices in advance removed most of the synchronous penalty (Table~\ref{tab:llm}). The model still incurred higher cost than immediate EWMA under every trigger. With the same periodic refresh schedule, advance EWMA cost 14.9\,ms less than the model (95\% interval 8.6 to 22.6). Across matched schedules the moving average came within 0.6--2.0\,ms of its immediate version. A comparison with the fastest worker at an earlier instant would conflate a poor predictor with the cost of using an older context.
 
-\subsection{Impact of Decision Latency}
-% TODO: Controlled sensitivity experiment and measured controller latency.
+The broader simulation yielded no cell in which the same causal predictor at the same lead time beat the immediate reference under both one-step and closed-loop evaluation by the specified criterion. Weighting all 24 cells equally, the immediate reference incurred 22.5\,ms above the one-step oracle (95\% interval 22.10 to 22.88\,ms, resampling shared seeds together). The privileged predictor using current state came within 0.8\,ms of the oracle. With a 250\,ms lead it still beat the immediate reference by 1.8\,ms on average, but at one second it trailed by 5.3\,ms. Operational predictors outperformed the approximate privileged predictor in 30 of 360 comparisons under the study's consistency check. Its crossing therefore illustrates sensitivity to lead time, without identifying an exact horizon.
 
-\subsection{Monitoring and Computational Overhead}
-% TODO: Matched monitoring budgets, actual transmitted bytes and isolated
-% inference measurements on the target hardware.
+\subsection{Scope of the evidence}
 
-\subsection{Limitations and Threats to Validity}
-\label{subsec:validity}
-
-The initial E0.3 traces were obtained from a single physical device under synthetic background workloads. Offline replay assumes instantaneous, lossless, ordered telemetry delivery, and multiple replay schedules do not create independent physical repetitions. The predictive results consequently characterize the observed experimental regimes rather than establishing generalization to arbitrary workloads or heterogeneous devices. Moreover, a reduction in prediction error does not necessarily translate into improved binding decisions.
-% TODO: Extend this discussion after completion of the physical experiments.
+The pilot covers one CPU-based application, synthetic traffic and one slot per worker. Device and access technology vary together. Probes perturb the queues, and sampling phases share runs. The replay covers one model, one prompt configuration and three seeds. The second simulation separates RTT from seed but retains modeled queues and a fractional design. The cloud site exists only in simulation.
